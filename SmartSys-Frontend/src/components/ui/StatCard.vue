@@ -1,35 +1,57 @@
-<template>
-  <div :class="['bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all', shadow ? 'shadow-sm' : '']">
-    <div class="min-w-0">
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 truncate">{{ label }}</p>
-      <p :class="['font-bold text-slate-900 tracking-tighter', mono ? 'font-mono' : '', valueSizeClass]">{{ value }}</p>
-    </div>
-    <div
-      :class="[bg, color, 'w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shrink-0']"
-    >
-      <i :class="['fas', icon]" aria-hidden="true"></i>
-    </div>
-  </div>
-</template>
-
 <script setup>
-import { computed } from 'vue'
-
-const props = defineProps({
+// Shared KPI/stat card. Reproduces the existing in-view markup exactly so
+// views can be migrated without visual change. Props cover the per-view
+// variations found across the app (icon format, icon shadow, value color/size).
+defineProps({
   label: { type: String, required: true },
   value: { type: [String, Number], default: '' },
-  icon: { type: String, default: 'fa-circle' },
-  /** Text color class for the icon badge (e.g. 'text-blue-600'). */
-  color: { type: String, default: 'text-blue-600' },
-  /** Background color class for the icon badge (e.g. 'bg-blue-50'). */
-  bg: { type: String, default: 'bg-blue-50' },
-  /** Value font size: '2xl' (default) or 'xl' for denser layouts. */
+  // Icon class. If `iconIsFullClass` is false (default), `fas` is prefixed,
+  // so pass only the glyph class e.g. "fa-box". If true, pass the full class
+  // e.g. "fas fa-users" (used by Customers/Suppliers via a computed).
+  icon: { type: String, required: true },
+  iconIsFullClass: { type: Boolean, default: false },
+  // Icon box colors.
+  color: { type: String, default: 'text-red-500' },
+  bg: { type: String, default: 'bg-gray-50' },
+  // Icon box shadow: 'inner' | 'sm' | 'none'.
+  iconShadow: { type: String, default: 'inner' },
+  // Value text size.
   valueSize: { type: String, default: '2xl' },
-  /** Use a monospace font for the value (matches most existing cards). */
+  // Value color class (gray-900 default; some views use slate-900).
+  valueColor: { type: String, default: 'text-gray-900' },
+  // Whether the value uses the monospace font.
   mono: { type: Boolean, default: true },
-  /** Add the subtle shadow-sm used by some pages. */
+  // Whether the card itself has a shadow.
   shadow: { type: Boolean, default: false }
 })
 
-const valueSizeClass = computed(() => (props.valueSize === 'xl' ? 'text-xl' : 'text-2xl'))
+const iconClass = (props) => (props.iconIsFullClass ? props.icon : `fas ${props.icon}`)
+const shadowClass = (s) => (s === 'inner' ? 'shadow-inner' : s === 'sm' ? 'shadow-sm' : '')
+// Literal class strings so Tailwind's scanner detects them (not purged).
+const valueSizeClass = (s) => (s === 'xl' ? 'text-xl' : 'text-2xl')
 </script>
+
+<template>
+  <div
+    class="bg-white rounded-2xl p-6 border border-gray-100"
+    :class="shadow ? 'shadow-sm' : ''"
+  >
+    <div class="flex justify-between items-start">
+      <div class="flex-1">
+        <p class="text-sm font-bold text-gray-500">{{ label }}</p>
+        <p
+          class="mt-2 font-black truncate"
+          :class="[valueSizeClass(valueSize), valueColor, mono ? 'font-mono' : '']"
+        >
+          {{ value }}
+        </p>
+      </div>
+      <div
+        class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+        :class="[bg, color, shadowClass(iconShadow)]"
+      >
+        <i :class="iconClass({ icon, iconIsFullClass })" class="text-2xl"></i>
+      </div>
+    </div>
+  </div>
+</template>
