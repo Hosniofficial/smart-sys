@@ -21,20 +21,12 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div v-for="kpi in [
+        <StatCardB v-for="kpi in [
           { label: 'إجمالي العروض', val: total, icon: 'fa-file-invoice', color: 'text-blue-600', bg: 'bg-blue-50', show: true },
           { label: 'عروض سارية', val: activeQuotationsCount, icon: 'fa-check-circle', color: 'text-emerald-600', bg: 'bg-emerald-50', show: true },
           { label: 'عروض منتهية', val: expiredQuotationsCount, icon: 'fa-times-circle', color: 'text-rose-600', bg: 'bg-rose-50', show: true },
           { label: 'إجمالي القيمة', val: formatPrice(totalQuotationsValue), icon: 'fa-wallet', color: 'text-indigo-600', bg: 'bg-indigo-50', show: true }
-        ].filter(k => k.show)" :key="kpi.label" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-xl font-bold text-slate-900">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        ].filter(k => k.show)" :key="kpi.label" :label="kpi.label" :value="kpi.val" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" :card-shadow="false" />
       </section>
 
       <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row">
@@ -154,6 +146,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import PageHeader from '@/components/PageHeader.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import { useSalesStore } from '@/stores/sales/salesStore';
 import { useToast } from '@/composables/useToast';
 import { formatLocalDateDayEnUS } from '@/utils/formatters/date';

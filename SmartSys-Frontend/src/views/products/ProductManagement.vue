@@ -27,18 +27,18 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div v-for="kpi in [
-          { label: 'إجمالي الأصناف', val: (Array.isArray(products) ? products : []).length, icon: 'fa-box', color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'المنتجات النشطة', val: (Array.isArray(products) ? products : []).filter(p => p.active === 1).length, icon: 'fa-check-double', color: 'text-emerald-600', bg: 'bg-emerald-50' }
-        ]" :key="kpi.label" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-2xl font-bold text-slate-900 font-mono tracking-tighter">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        <StatCard
+          v-for="kpi in [
+            { label: 'إجمالي الأصناف', val: (Array.isArray(products) ? products : []).length, icon: 'fa-box', color: 'text-blue-600', bg: 'bg-blue-50' },
+            { label: 'المنتجات النشطة', val: (Array.isArray(products) ? products : []).filter(p => p.active === 1).length, icon: 'fa-check-double', color: 'text-emerald-600', bg: 'bg-emerald-50' }
+          ]"
+          :key="kpi.label"
+          :label="kpi.label"
+          :value="kpi.val"
+          :icon="kpi.icon"
+          :color="kpi.color"
+          :bg="kpi.bg"
+        />
       </section>
 
       <div class="space-y-6">
@@ -215,6 +215,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ModalHeading from '@/components/ModalHeading.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
+import StatCard from '@/components/ui/StatCard.vue';
 import { useToast } from '@/composables/useToast';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { getLocalDateISO } from '@/utils';

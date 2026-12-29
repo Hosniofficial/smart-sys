@@ -30,16 +30,7 @@
       </PageHeader>
 
       <section class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div v-for="kpi in kpiCards" :key="kpi.label"
-          class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-xl font-bold text-slate-900">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        <StatCardB v-for="kpi in kpiCards" :key="kpi.label" :label="kpi.label" :value="kpi.val" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" :card-shadow="false" />
       </section>
 
       <transition name="slide-down">
@@ -485,6 +476,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
+import StatCardB from '@/components/ui/StatCardB.vue'
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue'
 import PaginationControls from '@/components/ui/PaginationControls.vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue'

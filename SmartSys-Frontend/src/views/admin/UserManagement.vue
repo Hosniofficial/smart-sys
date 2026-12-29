@@ -20,20 +20,12 @@
       </PageHeader>
 
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        <div v-for="kpi in [
+        <StatCardB v-for="kpi in [
           { label: 'إجمالي الموظفين', val: total, icon: 'fa-users', color: 'text-slate-600', bg: 'bg-slate-100' },
           { label: 'نشط حالياً', val: activeCount, icon: 'fa-check-circle', color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'موقوف', val: inactiveCount, icon: 'fa-user-slash', color: 'text-rose-600', bg: 'bg-rose-50' },
           { label: 'الأدوار المعرفة', val: roles.length, icon: 'fa-shield-halved', color: 'text-blue-600', bg: 'bg-blue-50' }
-        ]" :key="kpi.label" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-xl font-bold text-slate-900 font-mono">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        ]" :key="kpi.label" :label="kpi.label" :value="kpi.val" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" mono :tracking="false" icon-shadow />
       </section>
 
       <section class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
@@ -410,6 +402,7 @@
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
+import StatCardB from '@/components/ui/StatCardB.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import ModalHeading from '@/components/ModalHeading.vue'
 import PaginationControls from '@/components/ui/PaginationControls.vue'

@@ -19,19 +19,11 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div v-for="kpi in [
+        <StatCardB v-for="kpi in [
           { label: 'إجمالي الفروع', val: branches.length, icon: 'fa-warehouse', color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'مستودعات مرتبطة', val: branches.filter(w => w.accountId).length, icon: 'fa-link', color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'بانتظار الربط', val: branches.filter(w => !w.accountId).length, icon: 'fa-link-slash', color: 'text-amber-600', bg: 'bg-amber-50' }
-        ]" :key="kpi.label" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        ]" :key="kpi.label" :label="kpi.label" :value="kpi.val" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" mono icon-shadow />
       </section>
 
       <section class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
@@ -149,6 +141,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useAccountStore } from '@/stores/account/accountStore';
 import LoadingButton from '@/components/ui/LoadingButton.vue'
+import StatCardB from '@/components/ui/StatCardB.vue'
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import PageHeader from '@/components/PageHeader.vue';
 

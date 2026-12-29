@@ -28,20 +28,12 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div v-for="kpi in [
+        <StatCardB v-for="kpi in [
           { label: 'إجمالي الجلسات', val: totalItems, icon: 'fa-layer-group', color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'المبيعات المتوقعة', val: formatCurrency(sessions.reduce((s, v) => s + (v.expectedCash || 0), 0)), icon: 'fa-cash-register', color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'صافي الفروقات', val: formatCurrency(sessions.reduce((s, v) => s + (v.varianceAmount || 0), 0)), icon: 'fa-scale-unbalanced', color: 'text-rose-600', bg: 'bg-rose-50' },
           { label: 'جلسات نشطة', val: sessions.filter(s => s.status === 'open').length, icon: 'fa-clock', color: 'text-amber-600', bg: 'bg-amber-50' }
-        ]" :key="kpi.label" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ kpi.val }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-10 h-10 rounded-lg flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        ]" :key="kpi.label" :label="kpi.label" :value="kpi.val" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" mono />
       </section>
 
       <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
@@ -310,6 +302,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import { formatCurrency, getLocalDateISO, formatDateTime } from '@/utils';
 
 import { useSessionStore } from '@/stores/session/sessionStore';
