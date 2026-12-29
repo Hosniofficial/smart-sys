@@ -54,6 +54,15 @@ class BaseHandler
         return $this->accounting ??= new AccountingService($this->db);
     }
 
+    /**
+     * Resolve a tenant GL account ID by its code through AccountingService.
+     * Shared helper — previously duplicated privately in several handlers.
+     */
+    protected function getGLAccountByCode(int $tenantId, string $code): ?int
+    {
+        return $this->accounting->getAccountByCode($tenantId, $code);
+    }
+
     protected function getSettingsRepo(): SettingsRepository
     {
         return $this->settingsRepo ??= new SettingsRepository($this->db);
