@@ -410,8 +410,10 @@ const filteredContacts = computed(() => {
 // Pagination (using useTableFilters composable)
 const filters = useTableFilters('suppliers_filters');
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(filteredContacts, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedContacts = computed(() => {
-  filters.totalCount.value = filteredContacts.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return filteredContacts.value.slice(start, end);

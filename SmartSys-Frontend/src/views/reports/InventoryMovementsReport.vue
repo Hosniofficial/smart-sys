@@ -342,8 +342,10 @@ const sortedMovements = computed(() => {
   });
 });
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedMovements, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedMovements = computed(() => {
-  filters.totalCount.value = sortedMovements.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sortedMovements.value.slice(start, end);

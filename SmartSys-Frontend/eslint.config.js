@@ -25,6 +25,9 @@ export default [
       // Page/view components are intentionally single-word (route names); this
       // rule is stylistic and would flag every view, so it is disabled.
       'vue/multi-word-component-names': 'off',
+      // Route transitions wrap a dynamic <component :is> that toggles by route
+      // change, not by v-if/v-show — a valid pattern this rule mis-flags.
+      'vue/require-toggle-inside-transition': 'off',
     },
   },
 

@@ -364,8 +364,9 @@ const users = ref([]);
 
 // Pagination (using useTableFilters composable)
 const filters = useTableFilters('audit_logs_filters');
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 const paginatedLogs = computed(() => {
-  filters.totalCount.value = sortedLogs.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sortedLogs.value.slice(start, end);

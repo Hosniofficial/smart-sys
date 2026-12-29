@@ -243,8 +243,10 @@ const filteredBranches = computed(() => {
   return result;
 });
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(filteredBranches, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedBranches = computed(() => {
-  filters.totalCount.value = filteredBranches.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return filteredBranches.value.slice(start, end);

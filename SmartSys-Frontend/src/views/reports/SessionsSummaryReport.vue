@@ -308,7 +308,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import { formatCurrency, getLocalDateISO, formatDateTime } from '@/utils';
 
@@ -378,8 +378,10 @@ const selectedBranch = computed({
 const cashiers = ref([]);
 const terminals = ref([]);
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sessions, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedSessions = computed(() => {
-  filters.totalCount.value = sessions.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sessions.value.slice(start, end);
