@@ -49,13 +49,18 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: curl, gd, mbstring, mysqli, pdo_mysql, pdo_sqlite, sodium, xml, zip
           coverage: none
-          tools: composer:v2
+          tools: composer:v2, php-cs-fixer
       - name: Validate Composer files
         run: composer validate --no-check-publish
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
       - name: Audit PHP dependencies
         run: composer audit --no-interaction
+      # Informational only: reports style diffs without modifying files and
+      # never blocks the pipeline. Make it a hard gate once the code is formatted.
+      - name: Lint PHP (informational)
+        continue-on-error: true
+        run: php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
       - name: Run PHP tests
         run: vendor/bin/phpunit --colors=never
 
@@ -76,6 +81,12 @@ jobs:
       - name: Audit frontend dependencies
         working-directory: SmartSys-Frontend
         run: npm audit
+      # Informational only: never blocks the pipeline. Tighten to a hard gate
+      # once the reported issues are resolved.
+      - name: Lint frontend (informational)
+        continue-on-error: true
+        working-directory: SmartSys-Frontend
+        run: npm run lint
       - name: Run frontend tests
         working-directory: SmartSys-Frontend
         run: npm test
