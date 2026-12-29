@@ -21,15 +21,7 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div v-for="kpi in kpis" :key="kpi.title" class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.title }}</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ kpi.value }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i :class="kpi.icon"></i>
-          </div>
-        </div>
+        <StatCardB v-for="kpi in kpis" :key="kpi.title" :label="kpi.title" :value="kpi.value" :icon="kpi.icon" bg="bg-blue-50" color="text-blue-600" mono icon-shadow />
       </section>
 
       <section class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
@@ -370,6 +362,7 @@ import { useTableFilters } from '@/composables/useTableFilters';
 import { getLocalDateISO } from '@/utils';
 import { useRouter } from 'vue-router';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import AlertService from '@/services/AlertService';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { useSessionExemption } from '@/composables/useCashierSessionGuard';
@@ -462,9 +455,9 @@ const kpis = computed(() => {
   const totalReceivable = debtors.reduce((sum, c) => sum + Number(c.balance || 0), 0);
   const topDebtor = [...debtors].sort((a, b) => Number(b.balance) - Number(a.balance))[0];
   return [
-    { title: 'إجمالي الذمم المدينة', value: formatPrice(totalReceivable), icon: 'fas fa-file-invoice-dollar' },
-    { title: 'عملاء مدينين حالياً', value: debtors.length, icon: 'fas fa-user-clock' },
-    { title: 'أكبر رصيد مدين', value: topDebtor ? `${topDebtor.name} (${formatPrice(Number(topDebtor.balance))})` : 'لا يوجد', icon: 'fas fa-arrow-trend-up' }
+    { title: 'إجمالي الذمم المدينة', value: formatPrice(totalReceivable), icon: 'fa-file-invoice-dollar' },
+    { title: 'عملاء مدينين حالياً', value: debtors.length, icon: 'fa-user-clock' },
+    { title: 'أكبر رصيد مدين', value: topDebtor ? `${topDebtor.name} (${formatPrice(Number(topDebtor.balance))})` : 'لا يوجد', icon: 'fa-arrow-trend-up' }
   ];
 });
 
