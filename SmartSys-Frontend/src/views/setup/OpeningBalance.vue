@@ -635,9 +635,6 @@ function selectUnit(idx, unit) {
   autoSave()
 }
 
-function filteredbranchs(idx) { return items.value[idx]?.filteredbranchs || [] }
-function filteredProducts(idx) { return items.value[idx]?.filteredProducts || [] }
-function filteredUnits(idx) { return items.value[idx]?.filteredUnits || [] }
 
 function autoSave() {
   const data = {

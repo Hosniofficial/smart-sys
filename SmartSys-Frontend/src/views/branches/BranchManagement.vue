@@ -210,8 +210,6 @@ const selectedBranch = ref(null);
 const isLoading = ref(false);
 const error = ref(null);
 const searchQuery = ref('');
-const currentPage = ref(1);
-const itemsPerPage = ref(10);
 
 const fetchBranches = async () => {
   isLoading.value = true;
@@ -257,7 +255,6 @@ onMounted(() => fetchBranches());
 const openAddModal = () => { selectedBranch.value = null; showFormModal.value = true; };
 const openEditModal = (branch) => { selectedBranch.value = { ...branch }; showFormModal.value = true; };
 const handleFormSuccess = () => { showFormModal.value = false; fetchBranches(); };
-const goToPage = (page) => { if (page >= 1 && page <= filters.totalPages.value) filters.page.value = page; };
 
 const handleDelete = async (branchId) => {
   if (await AlertService.confirm('هل أنت متأكد من حذف هذا الفرع؟ سيتم تعطيله في النظام.', 'حذف الفرع')) {

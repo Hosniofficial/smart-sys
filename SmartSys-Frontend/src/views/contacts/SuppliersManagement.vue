@@ -321,7 +321,6 @@ import { useBreadcrumb } from '@/composables/useBreadcrumb';
 
 const { showToast } = useToast(); 
 const router = useRouter();
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useSupplierStore } from '@/stores/supplier/supplierStore';
 import { usePaymentStore } from '@/stores/payment/paymentStore';
@@ -334,19 +333,12 @@ import ModalHeading from '@/components/ModalHeading.vue';
 // Logic Initialization
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 const { breadcrumb } = useBreadcrumb();
-const authStore = useAuthStore();
 const branchStore = useBranchStore();
 const branchIsolation = useBranchIsolation();
 const canSelectBranches = branchIsolation.isExempt;
 
 // ✅ Use branchStore directly (removed useUserBranchPreference)
 const branches = computed(() => branchStore.branches);
-const currentBranchName = computed(() => {
-  if (!branchStore.selectedBranchId) return 'غير محدد';
-  const branch = branches.value.find(b => String(b.id) === String(branchStore.selectedBranchId));
-  return branch?.name || 'غير محدد';
-});
-
 // Use unified branch store - single source of truth
 const selectedBranch = computed({
   get: () => branchStore.selectedBranchId,

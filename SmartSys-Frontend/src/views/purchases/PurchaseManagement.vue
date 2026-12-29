@@ -367,11 +367,9 @@ import { useAuthStore } from '@/stores/auth/authStore'
 import { useBranchStore } from '@/stores/branch/branchStore'
 import { useBranchIsolation } from '@/composables/useBranchIsolation'
 import { useProductStore } from '@/stores/product/productStore'
-import { usePaymentStore } from '@/stores/payment/paymentStore'
 import { useSessionStore } from '@/stores/session/sessionStore'
 import { usePurchaseStore } from '@/stores/purchase/purchaseStore'
 import { ensureCashSupplier } from '@/services/suppliers'
-import { useSettingsStore } from '@/stores/settings/settingsStore'
 import { useBootstrapStore } from '@/stores/bootstrap/bootstrapStore'
 import AlertService from '@/services/AlertService'
 import { formatDateTimeWithSqlSpace } from '@/utils/formatters/date'
@@ -395,10 +393,8 @@ const canDeletePurchase = computed(() =>
 const branchStore = useBranchStore()
 const branchIsolation = useBranchIsolation()
 const productStore = useProductStore()
-const paymentStore = usePaymentStore()
 const sessionStore = useSessionStore()
 const purchaseStore = usePurchaseStore()
-const settingsStore = useSettingsStore()
 const bootstrapStore = useBootstrapStore()
 const { isExempt, ensureLoaded: ensureExemptionLoaded } = useSessionExemption()
 const effectiveBranchId = computed(() =>

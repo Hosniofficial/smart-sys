@@ -728,10 +728,6 @@ const filteredInventory = computed(() => {
   return filtered;
 });
 
-const totalInventoryValue = computed(() =>
-  inventory.value.reduce((sum, item) => sum + getPrice(item) * (parseInt(item.quantity) || 0), 0)
-);
-
 // Keep pagination total in sync without a side effect inside a computed.
 watch(filteredInventory, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 

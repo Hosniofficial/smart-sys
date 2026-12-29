@@ -532,14 +532,12 @@ import { useReportsStore } from '@/stores/reports/reportsStore'
 import { useAccountStore } from '@/stores/account/accountStore'
 import { useBranchStore } from '@/stores/branch/branchStore';
 
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import PageLoadingBar from '@/components/ui/PageLoadingBar.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import FinancialDrilldownModal from '@/components/reports/FinancialDrilldownModal.vue';
 import AlertService from '@/services/AlertService';
 
-const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const branches = computed(() => branchStore.branches);
 const selectedBranch = computed({

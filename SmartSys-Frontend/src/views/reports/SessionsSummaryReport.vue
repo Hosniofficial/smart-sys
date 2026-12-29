@@ -320,7 +320,6 @@ import { useBranchIsolation } from '@/composables/useBranchIsolation';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useTableFilters } from '@/composables/useTableFilters';
-import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
@@ -332,7 +331,6 @@ const authStore = useAuthStore();
 const canSelectBranch = useBranchIsolation().isExempt;
 const sessionStore = useSessionStore();
 const { breadcrumb } = useBreadcrumb();
-const { fetchSettings } = useCompanyCurrency();
 
 const isLoading = ref(true);
 const error = ref(null);

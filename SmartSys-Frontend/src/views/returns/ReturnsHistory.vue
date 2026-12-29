@@ -285,8 +285,6 @@ import { resolvePrintOptions } from '@/utils/printTemplates/branchPrintSettings'
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import {
-  formatDateUsingNativeLocale,
-  formatDateTimeUsingNativeLocale,
   formatReturnDateTime
 } from '@/utils/formatters/date';
 
@@ -377,8 +375,6 @@ const kpiDiscount = computed(() => {
 const totalPages = computed(() => Math.max(1, Math.ceil((filters.total.value || 0) / filters.perPage.value)));
 
 const formatPrice = formatCurrencyLocale;
-const formatDate = (date) => formatDateUsingNativeLocale(date, 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const formatDateTime = (date) => formatDateTimeUsingNativeLocale(date, 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
 const isPurchaseReturn = computed(() => {
   const returnType = String(selectedReturn.value?.returnType || selectedReturn.value?.type || '').toLowerCase();
   return type.value === 'purchases'

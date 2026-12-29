@@ -273,7 +273,6 @@ import { useProductStore } from '@/stores/product/productStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { formatNumberEnUS } from '@/utils/formatters/numbers';
 import { formatDateUsingNativeLocale } from '@/utils/formatters/date';
 
@@ -281,11 +280,9 @@ ChartJS.register(Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale
 
 const reportsStore = useReportsStore();
 const branchStore = useBranchStore();
-const { breadcrumb } = useBreadcrumb();
 const productStore = useProductStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 const isLoading = ref(true);
-const error = ref(null);
 
 const startDate = ref(getLocalDateISO(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)));
 const endDate = ref(getLocalDateISO());

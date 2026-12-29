@@ -388,7 +388,7 @@ const router = useRouter();
 
 // Logic Initialization
 const { formatCurrencyLocale, fetchCurrencySettings } = useCompanyCurrency();
-const { ensureLoaded: ensureExemptionLoaded, isExempt } = useSessionExemption();
+const {ensureLoaded: ensureExemptionLoaded} = useSessionExemption();
 const { breadcrumb } = useBreadcrumb();
 const authStore = useAuthStore();
 const canCollectCustomerPayment = computed(() =>
@@ -405,12 +405,6 @@ const paymentStore = usePaymentStore();
 // ✅ Use branchStore directly (removed useUserBranchPreference)
 const branches = computed(() => branchStore.branches);
 const canSelectBranches = computed(() => branchIsolation.isExempt.value);
-const currentBranchName = computed(() => {
-  if (!branchStore.selectedBranchId) return 'غير محدد';
-  const branch = branches.value.find(b => String(b.id) === String(branchStore.selectedBranchId));
-  return branch?.name || 'غير محدد';
-});
-
 // Use unified branch store - single source of truth
 const selectedBranch = computed({
   get: () => branchStore.selectedBranchId,
@@ -438,7 +432,6 @@ const pendingCustomerPayment = usePendingIdempotentRequest('customer-payment');
 const hasPendingCustomerPayment = computed(() => !!pendingCustomerPayment.pending.value);
 
 // Date input refs
-const paymentDateRef = ref(null);
 const paymentMethods = ref([]);
 const collectiblePaymentMethods = computed(() =>
   paymentMethods.value.filter(method => String(method.kind || '').toLowerCase() !== 'credit')

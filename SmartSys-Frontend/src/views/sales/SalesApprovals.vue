@@ -640,7 +640,6 @@ const viewDetails = async (id) => {
 }
 
 // isMounting flag: يمنع watch(selectedBranch) من إطلاق fetch أثناء onMounted
-let isMounting = true;
 
 onMounted(async () => {
   const hadPriorBranchChoice = localStorage.getItem('selectedBranchId') !== null

@@ -365,7 +365,7 @@ const removeItemRow = (idx) => localForm.value.items.splice(idx, 1);
 
 const updateTotals = () => { /* computed تعيد الحساب تلقائياً */ };
 
-const onProductChange = (item, idx) => {
+const onProductChange = (item) => {
 
   const p = props.products.find(x => x.id === item.productId);
 

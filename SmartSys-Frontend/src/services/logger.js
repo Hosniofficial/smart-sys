@@ -27,23 +27,6 @@ const shouldLog = (level) => {
 };
 
 /**
- * Format log message with timestamp and structure
- */
-const formatMessage = (level, message, data = {}) => {
-  const logEntry = {
-    timestamp: new Date().toISOString(),
-    level: level.toUpperCase(),
-    message,
-    data,
-    env: APP_ENV,
-    url: window.location.href,
-    userAgent: navigator.userAgent
-  };
-
-  return JSON.stringify(logEntry, null, 2);
-};
-
-/**
  * Core logging function
  */
 const log = (level, message, data = {}) => {
@@ -51,7 +34,6 @@ const log = (level, message, data = {}) => {
     return;
   }
 
-  const formattedMessage = formatMessage(level, message, data);
   const prefix = `[${level.toUpperCase()}]`;
 
   switch (level) {
@@ -155,7 +137,7 @@ const logger = {
     }
   },
 
-  table: (data, label = 'Table') => {
+  table: (data) => {
     if (shouldLog('debug')) {
       console.table(data);
     }

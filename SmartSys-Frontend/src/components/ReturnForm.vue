@@ -576,7 +576,6 @@ watch([returnItems, isFullReturn, refundMode, selectedInvoice], () => {
 const quantityKey = computed(() => 'quantity');
 const priceKey = computed(() => 'returnUnitPrice');
 const displayPriceKey = priceKey;
-const placeholderText = computed(() => props.type === 'sales' ? 'أدخل رقم فاتورة المبيعات أو ID...' : 'أدخل رقم فاتورة المشتريات أو ID...');
 
 const formatPrice = formatPriceEnUSMinimumTwoDecimals;
 

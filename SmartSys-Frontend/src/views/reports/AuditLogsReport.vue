@@ -310,7 +310,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useUserStore } from '@/stores/user/userStore';
@@ -331,7 +330,6 @@ ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale,
 
 const reportsStore = useReportsStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
-const authStore = useAuthStore();
 const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const branches = computed(() => branchStore.branches);

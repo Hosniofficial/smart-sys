@@ -170,14 +170,12 @@
 <script setup>
 // [بقاء المنطق البرمجي كما هو بنسبة 100%]
 import { ref, computed, onMounted, watch } from 'vue';
-import { useReportsStore } from '@/stores/reports/reportsStore';
 import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement } from 'chart.js';
 
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { getLocalDateISO } from '@/utils';
 import { formatDateUsingNativeLocale } from '@/utils/formatters/date';
 import { useVoucherStore } from '@/stores/voucher/voucherStore';
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useBranchIsolation } from '@/composables/useBranchIsolation';
 import { useAuthStore } from '@/stores/auth/authStore';
@@ -187,8 +185,6 @@ import { isCancelledCashVoucher, summarizeCashVouchers } from '@/utils/cashVouch
 
 ChartJS.register(Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement);
 
-const reportsStore = useReportsStore();
-const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const authStore = useAuthStore();
 const branchIsolation = useBranchIsolation();

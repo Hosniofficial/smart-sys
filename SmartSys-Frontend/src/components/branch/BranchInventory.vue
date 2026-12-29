@@ -212,7 +212,6 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['inventory-updated']);
 const { showToast } = useToast();
 const { formatCurrency, fetchSettings } = useCompanyCurrency();
 

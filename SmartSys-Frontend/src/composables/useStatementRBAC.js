@@ -27,7 +27,6 @@ export function useStatementRBAC(type = 'customers') {
 
   const userRole = computed(() => authStore.user?.role || '');
   const userId = computed(() => authStore.user?.id);
-  const userTenantId = computed(() => authStore.user?.tenantId);
   const hasPermission = permission =>
     Array.isArray(authStore.user?.permissions) && authStore.user.permissions.includes(permission);
 
@@ -159,7 +158,7 @@ export function useStatementRBAC(type = 'customers') {
    * @param {string} ownerId - معرف المالك (لـ checking ownership)
    * @param {string} branchId - معرف الفرع (للـ branch checking)
    */
-  const canViewSpecificStatement = (statementId, ownerId = null, branchId = null) => {
+  const canViewSpecificStatement = (statementId, ownerId = null) => {
     if (!canViewStatement.value) return false;
 
     // Super Admin يرى الكل
