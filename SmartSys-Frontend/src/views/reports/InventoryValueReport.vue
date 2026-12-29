@@ -188,12 +188,10 @@ import { useReportsStore } from '@/stores/reports/reportsStore';
 import { Bar as BarChart } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { formatNumberEnUS } from '@/utils/formatters/numbers';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import PageHeader from '@/components/PageHeader.vue';
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
@@ -315,7 +313,6 @@ const fetchInventoryValue = async () => {
 
 const handleSort = (k) => { if (sortKey.value === k) sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'; else { sortKey.value = k; sortOrder.value = 'asc'; } };
 
-const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const branches = computed(() => branchStore.branches);
 const selectedBranch = computed({

@@ -235,7 +235,7 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, onMounted, onBeforeUnmount, computed, watch } from 'vue'
+import {ref, shallowRef, onMounted, onBeforeUnmount, computed} from 'vue'
 import Chart from 'chart.js/auto'
 import { Filler } from 'chart.js'
 import { useAuthStore } from '@/stores/auth/authStore'
@@ -257,7 +257,7 @@ const analyticsStore = useAnalyticsStore()
 const router = useRouter()
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency()
 const branchStore = useBranchStore()
-const { isExempt, ensureLoaded: ensureExemptionLoaded } = useSessionExemption()
+const { ensureLoaded: ensureExemptionLoaded } = useSessionExemption()
 
 const branches = computed(() => branchStore.branches)
 const selectedBranch = computed({
@@ -287,7 +287,6 @@ const topProductsTotal = ref(0)
 const compactNumberFormat = compactNumberFormatArEG
 
 const username = computed(() => authStore.user?.name || 'مدير المحل')
-const isAdmin = computed(() => authStore.isAdmin)
 
 const isLoading = ref(false)
 const isRefreshing = ref(false)

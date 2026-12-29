@@ -173,7 +173,6 @@
 <script setup>
 // [بقاء المنطق البرمجي كما هو بنسبة 100%]
 import { ref, computed, onMounted, watch } from 'vue';
-import { useReportsStore } from '@/stores/reports/reportsStore';
 import { useAnalyticsStore } from '@/stores/analytics/analyticsStore';
 import { Line as LineChart, Bar as BarChart, Doughnut as DoughnutChart } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, BarElement, CategoryScale, LinearScale, PointElement, ArcElement, Filler } from 'chart.js';
@@ -182,21 +181,18 @@ import { getLocalDateISO } from '@/utils';
 import { formatNumberEnUS } from '@/utils/formatters/numbers';
 import { formatDateUsingNativeLocale } from '@/utils/formatters/date';
 
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 
 ChartJS.register(Title, Tooltip, Legend, LineElement, BarElement, CategoryScale, LinearScale, PointElement, ArcElement, Filler);
 
-const reportsStore = useReportsStore();
 const branchStore = useBranchStore();
 const branches = computed(() => branchStore.branches);
 const selectedBranch = computed({
   get: () => branchStore.selectedBranchId || 'all',
   set: (val) => branchStore.setSelectedBranch(val === 'all' ? null : val)
 });
-const { breadcrumb } = useBreadcrumb();
 const analyticsStore = useAnalyticsStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 const isLoading = ref(true);

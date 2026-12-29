@@ -1047,7 +1047,6 @@ import { useCatalogStore } from '@/stores/catalog/catalogStore';
 import { useCustomerStore } from '@/stores/customer/customerStore';
 import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useTerminalStore } from '@/stores/terminal/terminalStore';
-import { useAnalyticsStore } from '@/stores/analytics/analyticsStore';
 import { useBootstrapStore } from '@/stores/bootstrap/bootstrapStore';
 import AlertService from '@/services/AlertService';
 
@@ -1061,7 +1060,6 @@ const catalogStore = useCatalogStore();
 const customerStore = useCustomerStore();
 const paymentStore = usePaymentStore();
 const terminalStore = useTerminalStore();
-const analyticsStore = useAnalyticsStore();
 const productStore = useProductStore();
 const inventoryStore = useInventoryStore();
 const salesStore = useSalesStore();
@@ -1494,12 +1492,6 @@ const saleStatus = computed(() => {
   return 'due';
 });
 
-const currentPaymentMethodName = computed(() => {
-  const id = Number(selectedPaymentMethod.value || 0);
-  const m = (paymentMethods.value || []).find(pm => Number(pm.id) === id);
-  return m?.name || 'غير محددة';
-});
-
 const effectiveNetUnitPrice = (item) => {
   const quantity = Number(item.selectedQuantity) || 0;
   if (quantity <= 0) return 0;
@@ -1893,7 +1885,7 @@ const onSerialChange = item => {
 };
 let customerDebounceTimer = null;
 const debouncedCustomerSearch = () => { clearTimeout(customerDebounceTimer); customerDebounceTimer = setTimeout(searchCustomers, 300); };
-const searchCustomers = async (q) => {
+    const searchCustomers = async () => {
   customerSearchAbortCtrl?.abort();
   customerSearchAbortCtrl = new AbortController();
   const searchRequestId = (customerSearchRequestId += 1);

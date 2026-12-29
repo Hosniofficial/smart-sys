@@ -356,7 +356,6 @@ import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import PurchaseForm from '@/components/PurchaseForm.vue'
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -368,11 +367,9 @@ import { useAuthStore } from '@/stores/auth/authStore'
 import { useBranchStore } from '@/stores/branch/branchStore'
 import { useBranchIsolation } from '@/composables/useBranchIsolation'
 import { useProductStore } from '@/stores/product/productStore'
-import { usePaymentStore } from '@/stores/payment/paymentStore'
 import { useSessionStore } from '@/stores/session/sessionStore'
 import { usePurchaseStore } from '@/stores/purchase/purchaseStore'
 import { ensureCashSupplier } from '@/services/suppliers'
-import { useSettingsStore } from '@/stores/settings/settingsStore'
 import { useBootstrapStore } from '@/stores/bootstrap/bootstrapStore'
 import AlertService from '@/services/AlertService'
 import { formatDateTimeWithSqlSpace } from '@/utils/formatters/date'
@@ -396,10 +393,8 @@ const canDeletePurchase = computed(() =>
 const branchStore = useBranchStore()
 const branchIsolation = useBranchIsolation()
 const productStore = useProductStore()
-const paymentStore = usePaymentStore()
 const sessionStore = useSessionStore()
 const purchaseStore = usePurchaseStore()
-const settingsStore = useSettingsStore()
 const bootstrapStore = useBootstrapStore()
 const { isExempt, ensureLoaded: ensureExemptionLoaded } = useSessionExemption()
 const effectiveBranchId = computed(() =>

@@ -1135,9 +1135,4 @@ class ProductsHandler extends BaseHandler
         }
     }
 
-    /** Resolve a tenant GL account by code through AccountingService. */
-    private function getGLAccountByCode(int $tenantId, string $code): ?int
-    {
-        return $this->accounting->getAccountByCode($tenantId, $code);
-    }
 }

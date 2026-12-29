@@ -309,7 +309,6 @@ import { useCostCenterStore } from '@/stores/costCenter/costCenterStore';
 import { settingsService } from '@/services/settings';
 import VoucherFormModal from '@/components/VoucherForm.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { getLocalDateISO } from '@/utils';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';

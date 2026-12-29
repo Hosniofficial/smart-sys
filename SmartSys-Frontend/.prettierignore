@@ -1,0 +1,6 @@
+dist
+node_modules
+public
+coverage
+package-lock.json
+*.min.*

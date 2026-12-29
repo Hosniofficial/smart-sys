@@ -14,6 +14,10 @@
 - [LIQUIDITY_POLICY.md](./LIQUIDITY_POLICY.md) — سياسة السيولة والاستقرار المالي.
 - [OWNER_CONTRIBUTIONS.md](./OWNER_CONTRIBUTIONS.md) — ملاحظات المساهمة وصاحب المشروع.
 - [PLATFORM_ADMINISTRATION.md](./PLATFORM_ADMINISTRATION.md) — إدارة المستأجرين، تدقيق المنصة، ومراقبة Railway.
+- [RAILWAY_DEPLOYMENT.md](./RAILWAY_DEPLOYMENT.md) — نشر Railway (API + MySQL + Cloudflare Pages).
+- [RAILWAY_PRODUCTION_SETUP.md](./RAILWAY_PRODUCTION_SETUP.md) — إعداد الإنتاج على Railway.
+- [SCALABILITY.md](./SCALABILITY.md) — السعة والأداء.
+- [multi-currency.md](./multi-currency.md) — دعم العملات المتعددة.
 
 ## مبدأ التنظيم
 
@@ -29,5 +33,4 @@
 2. قراءة [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md)
 3. مراجعة [database/README.md](../database/README.md)
 4. التشغيل المحلي باستخدام تعليمات [README.md](../README.md)
-- [نشر Railway (API + MySQL + Cloudflare Pages)](RAILWAY_DEPLOYMENT.md)
-- [السعة والأداء](SCALABILITY.md)
+5. قبل أي نشر، نفّذ [قائمة النشر وبوابة الإصدار](../DEPLOYMENT_CHECKLIST.md).

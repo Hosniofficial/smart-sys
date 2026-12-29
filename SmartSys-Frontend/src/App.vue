@@ -42,7 +42,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import Layout from './components/layout/Layout.vue'
 import GlobalLoader from './components/ui/GlobalLoader.vue'
 import GlobalToasts from './components/ui/GlobalToasts.vue'
@@ -51,7 +51,6 @@ import { alertState } from './services/AlertService'
 import AlertComponent from './components/common/AlertComponent.vue'
 import { useUiStore } from './stores/ui/uiStore'
 
-const router = useRouter()
 const route = useRoute()
 const uiStore = useUiStore()
 

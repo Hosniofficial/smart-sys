@@ -352,7 +352,6 @@
 import { ref, watch, computed, onMounted, onBeforeUnmount } from 'vue';
 import paymentService from '@/services/payment';
 import returnsService from '@/services/returns';
-import salesService from '@/services/sales';
 import { useToast } from '@/composables/useToast';
 import LoadingButton from '@/components/ui/LoadingButton.vue'
 import BaseSpinner from '@/components/ui/BaseSpinner.vue';
@@ -577,7 +576,6 @@ watch([returnItems, isFullReturn, refundMode, selectedInvoice], () => {
 const quantityKey = computed(() => 'quantity');
 const priceKey = computed(() => 'returnUnitPrice');
 const displayPriceKey = priceKey;
-const placeholderText = computed(() => props.type === 'sales' ? 'أدخل رقم فاتورة المبيعات أو ID...' : 'أدخل رقم فاتورة المشتريات أو ID...');
 
 const formatPrice = formatPriceEnUSMinimumTwoDecimals;
 

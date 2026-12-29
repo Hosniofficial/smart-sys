@@ -51,15 +51,6 @@ import { useUiStore } from '@/stores/ui/uiStore'
 const ui = useUiStore()
 const { toasts } = storeToRefs(ui)
 
-// ✅ مستعادة من النسخة القديمة: دالة toastClass الأصلية (للـ fallback أو الاستخدام المستقبلي)
-const toastClass = (type) => {
-  switch (type) {
-    case 'error': return 'bg-red-500'
-    case 'info': return 'bg-blue-500'
-    default: return 'bg-green-500'
-  }
-}
-
 // طبقة التصميم الجديدة
 const typeTitle = (type) => {
   switch (type) {

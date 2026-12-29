@@ -856,13 +856,6 @@ class ProductBranchHandler extends BaseHandler
         }
     }
 
-    /**
-     * Get GL account ID by code — delegates to AccountingService (single source of truth)
-     */
-    private function getGLAccountByCode(int $tenantId, string $code): ?int
-    {
-        return $this->accounting->getAccountByCode($tenantId, $code);
-    }
 
     /**
      * Log product activation event

@@ -308,11 +308,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import { formatCurrency, getLocalDateISO, formatDateTime } from '@/utils';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { useSessionStore } from '@/stores/session/sessionStore';
 import { downloadCSV } from '@/utils';
 import { useToast } from '@/composables/useToast';
@@ -321,7 +320,6 @@ import { useBranchIsolation } from '@/composables/useBranchIsolation';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useTableFilters } from '@/composables/useTableFilters';
-import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
@@ -333,7 +331,6 @@ const authStore = useAuthStore();
 const canSelectBranch = useBranchIsolation().isExempt;
 const sessionStore = useSessionStore();
 const { breadcrumb } = useBreadcrumb();
-const { fetchSettings } = useCompanyCurrency();
 
 const isLoading = ref(true);
 const error = ref(null);
@@ -378,8 +375,10 @@ const selectedBranch = computed({
 const cashiers = ref([]);
 const terminals = ref([]);
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sessions, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedSessions = computed(() => {
-  filters.totalCount.value = sessions.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sessions.value.slice(start, end);

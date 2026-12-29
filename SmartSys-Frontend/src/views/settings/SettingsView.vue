@@ -628,7 +628,7 @@ import { getImageUrl } from '@/utils';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency'
 import { useToast } from '@/composables/useToast'
 import { useDirtyTracking } from '@/composables/useSettings'
-import { getAvailableCurrencies, getCurrencySymbol, SUPPORTED_CURRENCIES } from '@/config/currencies'
+import {getAvailableCurrencies, SUPPORTED_CURRENCIES} from '@/config/currencies'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
 import AlertService from '@/services/AlertService'
 import { storeToRefs } from 'pinia'
@@ -651,7 +651,6 @@ const settingsStore = useSettingsStore();
 const isLoading = ref(false)
 const isSaving = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
 const logoPreview = ref(null)
 const logoFile = ref(null)
 const logoInput = ref(null)
@@ -967,21 +966,6 @@ const resetLogoDraft = () => {
 onUnmounted(() => {
   if (logoPreview.value?.startsWith('blob:')) URL.revokeObjectURL(logoPreview.value)
 })
-
-// Reset Form
-const resetForm = () => {
-  if (logoPreview.value?.startsWith('blob:')) URL.revokeObjectURL(logoPreview.value)
-  general.value = {
-    businessName: general.value.businessName,
-    email: '', phone: '', address: '',
-    currency: 'EGP', timezone: 'Asia/Riyadh',
-    dateFormat: 'DD/MM/YYYY', timeFormat: '12', logo: null,
-  }
-  logoFile.value = null
-  logoPreview.value = null
-  if (logoInput.value) logoInput.value.value = ''
-  errors.value = {}
-}
 
 // Computed: Access Control
 const hasSettingsAccess = computed(() => {

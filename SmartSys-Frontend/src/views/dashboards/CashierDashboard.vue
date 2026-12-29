@@ -556,15 +556,6 @@ const varianceReasons = [
 let dateTimeInterval = null;
 let dashboardAbortCtrl = null;
 
-// Product Colors
-const getProductColor = (i) => [
-  { bg: 'bg-blue-100', text: 'text-blue-600' },
-  { bg: 'bg-indigo-100', text: 'text-indigo-600' },
-  { bg: 'bg-emerald-100', text: 'text-emerald-600' },
-  { bg: 'bg-amber-100', text: 'text-amber-600' },
-  { bg: 'bg-rose-100', text: 'text-rose-600' }
-][i % 5];
-
 // Computeds
 const expenses = computed(() => dashboardStats.value.expenses || 0);
 const actualCashDrawer = computed(() => cashDrawerTotal.value || 0);

@@ -369,7 +369,7 @@ import { useToast } from '@/composables/useToast';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { useDateValidation } from '@/composables/useDateValidation';
 import { useHistoryFilters } from '@/composables/useHistoryFilters';
-import { getLocalDateISO, printDocument } from '@/utils';
+import {printDocument} from '@/utils';
 import { buildSessionHtml } from '@/utils/printTemplates';
 import { resolvePrintOptions } from '@/utils/printTemplates/branchPrintSettings';
 import {
@@ -377,7 +377,6 @@ import {
   formatTimeUsingNativeLocale
 } from '@/utils/formatters/date';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';

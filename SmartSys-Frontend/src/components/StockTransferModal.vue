@@ -118,7 +118,6 @@
         <button type="button" @click="closeModal" class="px-6 py-3 rounded-xl border-2 border-slate-100 font-black text-slate-400 hover:bg-white transition-all text-xs uppercase tracking-widest">
           إلغاء
         </button>
-        <button 
         <LoadingButton
           text="تأكيد عملية النقل"
           :isLoading="isLoading"

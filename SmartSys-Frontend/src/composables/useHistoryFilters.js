@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue';
+import {ref, computed} from 'vue';
 import { useTableFilters } from './useTableFilters';
 import { useBranchStore } from '@/stores/branch/branchStore';
 
@@ -10,8 +10,7 @@ import { useBranchStore } from '@/stores/branch/branchStore';
  * - دعم الـ Dropdown للعملاء
  */
 export const useHistoryFilters = (
-  storagePrefix = 'history_filters',
-  options = {}
+  storagePrefix = 'history_filters'
 ) => {
   // Get Base Filters from useTableFilters
   const baseFilters = useTableFilters(storagePrefix);

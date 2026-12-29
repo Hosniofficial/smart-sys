@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import {ref} from 'vue';
 import purchasesService from '@/services/purchases';
 import { useStatementStore } from '@/stores/statement/statementStore';
 import { useProductStore } from '@/stores/product/productStore';

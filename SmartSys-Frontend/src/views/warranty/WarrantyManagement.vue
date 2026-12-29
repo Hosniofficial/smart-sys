@@ -476,7 +476,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useCustomerStore } from '@/stores/customer/customerStore';
 import { useSalesStore } from '@/stores/sales/salesStore';
@@ -484,11 +483,9 @@ import { useProductStore } from '@/stores/product/productStore';
 import { useToast } from '@/composables/useToast';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { useDateValidation } from '@/composables/useDateValidation';
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import AlertService from '@/services/AlertService';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { useWarrantyStore } from '@/stores/warranty/warrantyStore';
@@ -496,14 +493,12 @@ import { useWarrantyStore } from '@/stores/warranty/warrantyStore';
 const router = useRouter();
 const route = useRoute();
 const warrantyStore = useWarrantyStore();
-const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const { showToast } = useToast();
 const { validateDateRange } = useDateValidation();
 
 const items = computed(() => warrantyStore.warranties);
 const isLoading = computed(() => warrantyStore.isLoading);
-const error = computed(() => warrantyStore.error);
 const branches = computed(() => branchStore.branches);
 const selectedBranch = computed(() => branchStore.selectedBranchId);
 const userChoseBranch = ref(localStorage.getItem('selectedBranchId') !== null && localStorage.getItem('selectedBranchId') !== 'all');
@@ -555,7 +550,6 @@ const customerQuery = ref('');
 const customerSelectionLabel = ref('');
 const customerStore = useCustomerStore();
 const salesStore = useSalesStore();
-const customers = computed(() => customerStore.customers);
 const customerSearchResults = ref([]);
 const customerActiveIndex = ref(0);
 const filteredCustomerResults = computed(() => {

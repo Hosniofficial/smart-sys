@@ -1,4 +1,4 @@
-import { ref, reactive } from 'vue'
+import {reactive} from 'vue'
 
 // Global alert state
 const alertState = reactive({
@@ -94,7 +94,7 @@ class AlertService {
    * @returns {Promise<boolean>} Resolves to true if confirmed, false if cancelled
    */
   static confirm(message, title = 'تأكيد', options = {}) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.show({
         type: 'confirm',
         title,

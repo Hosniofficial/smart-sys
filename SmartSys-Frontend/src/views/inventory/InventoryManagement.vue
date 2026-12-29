@@ -489,7 +489,6 @@ import { useTableFilters } from '@/composables/useTableFilters';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { getLocalDateISO } from '@/utils';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import BaseSpinner from '@/components/ui/BaseSpinner.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import AlertService from '@/services/AlertService';
@@ -729,12 +728,10 @@ const filteredInventory = computed(() => {
   return filtered;
 });
 
-const totalInventoryValue = computed(() =>
-  inventory.value.reduce((sum, item) => sum + getPrice(item) * (parseInt(item.quantity) || 0), 0)
-);
+// Keep pagination total in sync without a side effect inside a computed.
+watch(filteredInventory, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 
 const paginatedInventory = computed(() => {
-  filters.totalCount.value = filteredInventory.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return filteredInventory.value.slice(start, end);

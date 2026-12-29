@@ -1120,8 +1120,6 @@ const getSaleGross = (s) => {
     : (net * (rate / 100));
   return net + tax;
 };
-const isSaleCanceled = (sale) =>
-  ['canceled', 'cancelled'].includes(String(sale?.status || sale?.dynamicStatus || '').toLowerCase());
 const getSalePaid = (s) => Math.max(0, parseFloat(s?.actualPaidAmount ?? s?.paidAmount ?? 0) || 0);
 const getSaleRemaining = (s) => {
   if (!s || !isSalePaymentEligible(s)) return 0;

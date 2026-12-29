@@ -650,7 +650,7 @@ import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useCustomerStore } from '@/stores/customer/customerStore';
 import { useSupplierStore } from '@/stores/supplier/supplierStore';
 import { usePendingIdempotentRequest } from '@/composables/usePendingIdempotentRequest';
-import { getLocalDateISO, getImageUrl } from '@/utils';
+import {getLocalDateISO} from '@/utils';
 import { formatDateForLocale } from '@/utils/formatters/date';
 import { formatPriceEnUSFixedTwoDecimals } from '@/utils/formatters/numbers';
 import PageHeader from '@/components/PageHeader.vue';
@@ -678,7 +678,6 @@ const breadcrumb = computed(() => ({
 const {
   fetchStatementData,
   loading: statementLoading,
-  error: statementError,
   data: statementData,
   totals,
   invoices,
@@ -687,18 +686,15 @@ const {
   returns,
   agingAnalysis,
   availableCredit,
-  alertStatus,
   page,           // ← جديد: pagination
   perPage,        // ← جديد: pagination
   totalRecords,   // ← جديد: pagination
   totalPages,     // ← جديد: pagination
   currencySymbol: _currencySymbol,
-  formatCurrencyLocale
 } = useStatementData();
 
 // RBAC Composable
 const {
-  canExport,
   canViewSensitiveData,
   canViewAgingAnalysis,
   logAccess,
@@ -771,7 +767,6 @@ const today = new Date();
 const yyyy = today.getFullYear();
 const mm = String(today.getMonth() + 1).padStart(2, '0');
 const dd = String(today.getDate()).padStart(2, '0');
-const startOfMonth = `${yyyy}-${mm}-01`;
 const startOfYear = `${yyyy}-01-01`;
 const todayString = `${yyyy}-${mm}-${dd}`;
 
@@ -795,7 +790,6 @@ const tabs = computed(() => [
 ]);
 
 // Pagination for transactions (if needed)
-const txPage = ref(1);
 const txPageSize = ref(20);
 
 // Computed: Overview Totals (from unified composable)
@@ -892,7 +886,6 @@ const formatDate    = (v) => v ? formatDateForLocale(v, 'en-GB') : '-';
 const formatDateEn  = formatDate;
 const formatPrice   = formatPriceEnUSFixedTwoDecimals;
 const formatPriceEn = formatPrice;
-const formatNumber  = (v) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Number(v) || 0);
 
 const statusText = (s) => {
     const map = {
@@ -1044,25 +1037,6 @@ const paymentSourceLabel = (payment) => {
     return type.value === 'customers' ? 'تحصيل من العميل' : 'دفعة إلى المورد';
 };
 
-// Build flexible params covering all backend key variants
-const contactParams = computed(() => {
-    const pid = id.value;
-    return type.value === 'customers'
-        ? { contactId: pid, customerId: pid, partyId: pid }
-        : { contactId: pid, supplierId: pid, partyId: pid };
-});
-
-// Payload Extraction Helper
-
-const extractContactPayload = (payload) => {
-    if (!payload) return null;
-    if (payload.id)          return payload;
-    if (payload.customer?.id) return payload.customer;
-    if (payload.supplier?.id) return payload.supplier;
-    if (payload.data)        return extractContactPayload(payload.data);
-    return null;
-};
-
 // API: Fetch Contact (3-tier failover)
 
 const fetchContact = async () => {
@@ -1172,7 +1146,7 @@ const setQuickRange = async (kind) => {
 const handleStatementError = (result) => {
     if (!result.error) return;
 
-    const { type, message, retryable, showRetry } = result.error;
+    const { type, message } = result.error;
 
     if (type === 'session_expired') {
         showToast('انتهت جلستك. يرجى تسجيل الدخول من جديد.', 'error');
@@ -1434,7 +1408,7 @@ watch([page, perPage, startDate, endDate], async () => {
 }, { deep: true });
 
 // Reload the relevant data when tab changes
-watch(activeTab, async (tab) => {
+    watch(activeTab, async () => {
     // For tab changes, we don't need to refetch as all data is already loaded from fetchStatementData
     // But if needed for specific tabs, you can conditionally refetch here
 });

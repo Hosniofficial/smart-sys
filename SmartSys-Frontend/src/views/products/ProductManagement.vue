@@ -318,8 +318,10 @@ const filteredProducts = computed(() => {
   return result;
 });
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(filteredProducts, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedProducts = computed(() => {
-  filters.totalCount.value = filteredProducts.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   return filteredProducts.value.slice(start, start + filters.perPage.value);
 });

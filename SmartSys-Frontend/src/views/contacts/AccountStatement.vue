@@ -783,27 +783,18 @@ import { formatPriceEnUSFixedTwoDecimals } from '@/utils/formatters/numbers';
 const route = useRoute();
 const router = useRouter();
 const { showToast } = useToast();
-const { currencySymbol, formatCurrencyLocale, fetchCurrencySettings } = useCompanyCurrency();
+const { currencySymbol, fetchCurrencySettings } = useCompanyCurrency();
 const { validateDateRange } = useDateValidation();
 
 // Unified Statement Data Composable
 const {
   fetchStatementData,
   loading: statementLoading,
-  error: statementError,
   data: statementData,
   invoices,
-  payments,
   transactions,
-  returns,
-  totals,
-  agingAnalysis,
-  availableCredit,
-  alertStatus,
   page,
   perPage,
-  totalRecords,
-  totalPages
 } = useStatementData();
 
 // Stores
@@ -845,7 +836,6 @@ const id = computed(() => Number(route.params.id));
 const {
   canViewStatement,
   canExport,
-  canViewSensitiveData,
   canViewAgingAnalysis,
   logAccess,
   logDenial
@@ -857,7 +847,6 @@ const today = new Date();
 const yyyy = today.getFullYear();
 const mm = String(today.getMonth() + 1).padStart(2, '0');
 const dd = String(today.getDate()).padStart(2, '0');
-const startOfMonth = `${yyyy}-${mm}-01`;
 const startOfYear = `${yyyy}-01-01`;
 const todayString = `${yyyy}-${mm}-${dd}`;
 
@@ -882,13 +871,6 @@ const typeOptions = [
     { value: 'purchase_return', label: 'مرتجعات مشتريات' },
     { value: 'journal', label: 'قيود يومية' }
 ];
-const statusOptions = [
-    { value: 'any', label: 'كل الحالات' },
-    { value: 'paid', label: 'مدفوع' },
-    { value: 'partial', label: 'مدفوع جزئياً' },
-    { value: 'unpaid', label: 'غير مدفوع' }
-];
-
 const paymentMethods = computed(() => paymentStore.paymentMethods);
 const collectiblePaymentMethods = computed(() =>
     paymentMethods.value.filter(method => String(method.kind || '').toLowerCase() !== 'credit')
@@ -900,7 +882,6 @@ const txPage = ref(Number(route.query.txPage || 1));
 const refsPerPage = ref(20);
 const refsPage = ref(1);
 
-const showReferencesLoading = ref(false);
 const referencesSubTab = ref('invoices');
 
 const visibleTransactions = computed(() => {
@@ -1067,7 +1048,6 @@ const breadcrumb = computed(() => ({
   },
   current: { label: title.value }
 }));
-const referencesTabLabel = computed(() => isCustomer.value ? 'مرجع الفواتير والسندات للعميل' : 'مرجع فواتير ومدفوعات المورد');
 
 const groupedByType = computed(() => {
     if (!transactions.value || !Array.isArray(transactions.value)) return [];
@@ -1115,25 +1095,6 @@ const overdueInvoices = computed(() => {
 });
 
 const hasOverdueAlert = computed(() => isCustomer.value && overdueInvoices.value.length > 0);
-
-const invoiceStatusMap = computed(() => {
-    const map = {};
-    try {
-        const items = referencesData.value?.items || salesOnly.value?.items || [];
-        for (const it of items) {
-            const itType = it.type || String(it.reference || '').split('#')[0];
-            if (itType !== 'sale' && itType !== 'purchase') continue;
-            const itId = it.id || it.saleId || it.purchaseId || Number(String(it.reference || '').split('#')[1] || 0) || null;
-            const refNo = String(it.reference || '').includes('#') ? String(it.reference).split('#')[1] : '';
-            const code = paymentStatusFromAmounts(it);
-            if (!code) continue;
-            const label = code === 'paid' ? 'مدفوعة' : code === 'settled' ? 'مسددة' : code === 'partial' ? 'مدفوعة جزئياً' : 'غير مدفوعة';
-            if (itId) map[`${itType}:${itId}`] = { code, label };
-            if (refNo) map[`${itType}#${refNo}`] = { code, label };
-        }
-    } catch { /* ignore */ }
-    return map;
-});
 
 const taxAmount = (r) => {
     try {
@@ -2036,7 +1997,7 @@ watch(referencesSubTab, (v) => {
 
 const handleStatementError = (result) => {
     if (!result.error) return;
-    const { type, message, retryable, showRetry } = result.error;
+    const { type, message } = result.error;
     if (type === 'session_expired') {
         showToast('انتهت جلستك. يرجى تسجيل الدخول من جديد.', 'error');
         setTimeout(() => router.push('/login'), 1500);

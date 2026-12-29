@@ -787,11 +787,6 @@ class OpeningBalanceHandler extends BaseHandler
         }
     }
 
-    /** Resolve an account by code through AccountingService. */
-    private function getGLAccountByCode(int $tenantId, string $code): ?int
-    {
-        return $this->accounting->getAccountByCode($tenantId, $code);
-    }
 
     /** Include the reversal cycle in the per-tenant/product/branch posting key. */
     private function getBulkOpeningBalanceIdempotencyKey(int $tenantId, int $productId, int $branchId): string

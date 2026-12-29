@@ -354,7 +354,6 @@ import { usePaymentStore } from '@/stores/payment/paymentStore'
 import { useProductStore } from '@/stores/product/productStore'
 import { useBranchIsolation } from '@/composables/useBranchIsolation'
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 
@@ -641,7 +640,6 @@ const viewDetails = async (id) => {
 }
 
 // isMounting flag: يمنع watch(selectedBranch) من إطلاق fetch أثناء onMounted
-let isMounting = true;
 
 onMounted(async () => {
   const hadPriorBranchChoice = localStorage.getItem('selectedBranchId') !== null

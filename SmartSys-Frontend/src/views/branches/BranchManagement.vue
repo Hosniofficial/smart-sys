@@ -182,7 +182,6 @@ import { ref, onMounted, computed, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ModalHeading from '@/components/ModalHeading.vue';
 import { useToast } from '@/composables/useToast';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 
 import BranchForm from '@/components/BranchForm.vue';
 import { useBranchStore } from '@/stores/branch/branchStore';
@@ -211,8 +210,6 @@ const selectedBranch = ref(null);
 const isLoading = ref(false);
 const error = ref(null);
 const searchQuery = ref('');
-const currentPage = ref(1);
-const itemsPerPage = ref(10);
 
 const fetchBranches = async () => {
   isLoading.value = true;
@@ -243,8 +240,10 @@ const filteredBranches = computed(() => {
   return result;
 });
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(filteredBranches, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedBranches = computed(() => {
-  filters.totalCount.value = filteredBranches.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return filteredBranches.value.slice(start, end);
@@ -256,7 +255,6 @@ onMounted(() => fetchBranches());
 const openAddModal = () => { selectedBranch.value = null; showFormModal.value = true; };
 const openEditModal = (branch) => { selectedBranch.value = { ...branch }; showFormModal.value = true; };
 const handleFormSuccess = () => { showFormModal.value = false; fetchBranches(); };
-const goToPage = (page) => { if (page >= 1 && page <= filters.totalPages.value) filters.page.value = page; };
 
 const handleDelete = async (branchId) => {
   if (await AlertService.confirm('هل أنت متأكد من حذف هذا الفرع؟ سيتم تعطيله في النظام.', 'حذف الفرع')) {

@@ -310,7 +310,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useUserStore } from '@/stores/user/userStore';
@@ -323,7 +322,6 @@ import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';;
 import { getLocalDateISO } from '@/utils';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { getAuditActionCategory } from '@/utils/auditActions';
@@ -332,7 +330,6 @@ ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale,
 
 const reportsStore = useReportsStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
-const authStore = useAuthStore();
 const { breadcrumb } = useBreadcrumb();
 const branchStore = useBranchStore();
 const branches = computed(() => branchStore.branches);
@@ -364,8 +361,9 @@ const users = ref([]);
 
 // Pagination (using useTableFilters composable)
 const filters = useTableFilters('audit_logs_filters');
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 const paginatedLogs = computed(() => {
-  filters.totalCount.value = sortedLogs.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sortedLogs.value.slice(start, end);

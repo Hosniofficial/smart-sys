@@ -385,7 +385,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import {ref, computed, watch, onMounted} from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -395,20 +395,15 @@ import { useToast } from '@/composables/useToast';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
-import { useCustomerStore } from '@/stores/customer/customerStore';
-import { useSupplierStore } from '@/stores/supplier/supplierStore';
 import { useReturnStore } from '@/stores/return/returnStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { printDocument } from '@/utils';
 import { buildReturnHtml } from '@/utils/printTemplates';
 import { resolvePrintOptions } from '@/utils/printTemplates/branchPrintSettings';
 import {
-  formatDateUsingNativeLocale,
-  formatDateTimeUsingNativeLocale,
   formatReturnDateTime
 } from '@/utils/formatters/date';
 import { useTableFilters } from '@/composables/useTableFilters';
@@ -421,8 +416,6 @@ const { showToast } = useToast();
 const { breadcrumb } = useBreadcrumb();
 const authStore = useAuthStore();
 const branchStore = useBranchStore();
-const customerStore = useCustomerStore();
-const supplierStore = useSupplierStore();
 const returnStore = useReturnStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 
@@ -453,12 +446,9 @@ const {
   isExempt: exemptFromBranch,
   dateFromRef,
   dateToRef,
-  handleBranchChange,
   nextPage,
   previousPage,
-  goToPage,
   loadFromLocalStorage: loadFiltersFromLocalStorage,
-  saveToLocalStorage: saveFiltersToLocalStorage,
   totalCount,
   totalPages,
 } = useTableFilters('returns_mgmt_filters', {
@@ -640,7 +630,6 @@ const returnStatusClass = (status) => {
   return classes[String(status || '').toLowerCase()] || 'bg-slate-100 text-slate-600 border-slate-200';
 };
 const formatDate = (date) => formatDateUsingNativeLocale(date, 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const formatDateTime = (date) => formatDateTimeUsingNativeLocale(date, 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
 // API: Load Returns List
 const loadReturns = async (forceRefresh = false) => {
   isLoading.value = true;

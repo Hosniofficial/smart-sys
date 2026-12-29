@@ -265,7 +265,6 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { Line as LineChart } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement, Filler } from 'chart.js';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { getLocalDateISO, getLocalTimestamp } from '@/utils';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { useReportsStore } from '@/stores/reports/reportsStore';
@@ -274,7 +273,6 @@ import { useProductStore } from '@/stores/product/productStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
-import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { formatNumberEnUS } from '@/utils/formatters/numbers';
 import { formatDateUsingNativeLocale } from '@/utils/formatters/date';
 
@@ -282,11 +280,9 @@ ChartJS.register(Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale
 
 const reportsStore = useReportsStore();
 const branchStore = useBranchStore();
-const { breadcrumb } = useBreadcrumb();
 const productStore = useProductStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 const isLoading = ref(true);
-const error = ref(null);
 
 const startDate = ref(getLocalDateISO(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)));
 const endDate = ref(getLocalDateISO());
@@ -342,8 +338,10 @@ const sortedMovements = computed(() => {
   });
 });
 
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedMovements, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
+
 const paginatedMovements = computed(() => {
-  filters.totalCount.value = sortedMovements.value.length;
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
   return sortedMovements.value.slice(start, end);

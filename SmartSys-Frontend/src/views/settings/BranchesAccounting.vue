@@ -146,7 +146,6 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useAccountStore } from '@/stores/account/accountStore';
 import LoadingButton from '@/components/ui/LoadingButton.vue'

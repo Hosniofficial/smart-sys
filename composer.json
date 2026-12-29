@@ -30,7 +30,11 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "lint": "php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php",
+        "lint:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+        "test:unit": "phpunit --testsuite Unit",
+        "test:integration": "phpunit --testsuite Integration"
     },
     "config": {
         "platform": {
