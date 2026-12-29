@@ -13,8 +13,10 @@ defineProps({
   color: { type: String, default: 'text-slate-500' },
   // Card-level shadow-sm (most views have it).
   cardShadow: { type: Boolean, default: true },
-  // Value uses font-mono tracking-tighter.
+  // Value uses font-mono.
   mono: { type: Boolean, default: false },
+  // When mono, also apply tracking-tighter (some views use font-mono only).
+  tracking: { type: Boolean, default: true },
   // Icon box uses shadow-inner.
   iconShadow: { type: Boolean, default: false }
 })
@@ -27,7 +29,10 @@ defineProps({
   >
     <div>
       <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ label }}</p>
-      <p class="text-xl font-bold text-slate-900" :class="mono ? 'font-mono tracking-tighter' : ''">
+      <p
+        class="text-xl font-bold text-slate-900"
+        :class="mono ? (tracking ? 'font-mono tracking-tighter' : 'font-mono') : ''"
+      >
         {{ value }}
       </p>
     </div>
