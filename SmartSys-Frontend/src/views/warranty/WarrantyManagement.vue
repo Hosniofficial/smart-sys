@@ -476,7 +476,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
 import { useCustomerStore } from '@/stores/customer/customerStore';
 import { useSalesStore } from '@/stores/sales/salesStore';
@@ -488,7 +487,6 @@ import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import AlertService from '@/services/AlertService';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { useWarrantyStore } from '@/stores/warranty/warrantyStore';

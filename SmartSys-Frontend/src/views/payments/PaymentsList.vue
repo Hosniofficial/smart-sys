@@ -267,7 +267,6 @@ import { useUserStore } from '@/stores/user/userStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { useBootstrapStore } from '@/stores/bootstrap/bootstrapStore';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import PageHeader from '@/components/PageHeader.vue';

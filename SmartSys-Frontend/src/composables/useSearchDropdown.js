@@ -28,7 +28,7 @@
  *   onSelectResult(result): يُستدعى عند اختيار نتيجة من القائمة
  */
 
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import {ref, watch, onMounted, onBeforeUnmount} from 'vue';
 
 export const useSearchDropdown = (options = {}) => {
   // States

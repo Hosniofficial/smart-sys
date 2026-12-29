@@ -317,7 +317,6 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import BaseModal from '@/components/BaseModal.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import { useHistoryFilters } from '@/composables/useHistoryFilters';

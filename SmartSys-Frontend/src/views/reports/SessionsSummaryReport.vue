@@ -312,7 +312,6 @@ import { ref, computed, onMounted, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import { formatCurrency, getLocalDateISO, formatDateTime } from '@/utils';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { useSessionStore } from '@/stores/session/sessionStore';
 import { downloadCSV } from '@/utils';
 import { useToast } from '@/composables/useToast';

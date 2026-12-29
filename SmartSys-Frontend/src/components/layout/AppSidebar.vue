@@ -64,8 +64,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { Building, ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue'
+import {ChevronDown, ChevronLeft, ChevronRight} from '@lucide/vue'
 import { useActiveRoute } from '@/composables/useActiveRoute'
 
 defineProps({

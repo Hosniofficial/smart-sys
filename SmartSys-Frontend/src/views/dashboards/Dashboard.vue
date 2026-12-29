@@ -235,7 +235,7 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, onMounted, onBeforeUnmount, computed, watch } from 'vue'
+import {ref, shallowRef, onMounted, onBeforeUnmount, computed} from 'vue'
 import Chart from 'chart.js/auto'
 import { Filler } from 'chart.js'
 import { useAuthStore } from '@/stores/auth/authStore'

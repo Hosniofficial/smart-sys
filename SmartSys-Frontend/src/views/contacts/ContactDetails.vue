@@ -650,7 +650,7 @@ import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useCustomerStore } from '@/stores/customer/customerStore';
 import { useSupplierStore } from '@/stores/supplier/supplierStore';
 import { usePendingIdempotentRequest } from '@/composables/usePendingIdempotentRequest';
-import { getLocalDateISO, getImageUrl } from '@/utils';
+import {getLocalDateISO} from '@/utils';
 import { formatDateForLocale } from '@/utils/formatters/date';
 import { formatPriceEnUSFixedTwoDecimals } from '@/utils/formatters/numbers';
 import PageHeader from '@/components/PageHeader.vue';

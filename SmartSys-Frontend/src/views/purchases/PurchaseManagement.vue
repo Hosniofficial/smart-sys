@@ -356,7 +356,6 @@ import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import PurchaseForm from '@/components/PurchaseForm.vue'
 import HistoryDetailsModal from '@/components/HistoryDetailsModal.vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import BaseModal from '@/components/BaseModal.vue';

@@ -489,7 +489,6 @@ import { useTableFilters } from '@/composables/useTableFilters';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { getLocalDateISO } from '@/utils';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import BaseSpinner from '@/components/ui/BaseSpinner.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import AlertService from '@/services/AlertService';

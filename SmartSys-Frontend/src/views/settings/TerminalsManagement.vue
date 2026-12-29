@@ -211,7 +211,6 @@ import { useToast } from '@/composables/useToast'
 import { useBranchStore } from '@/stores/branch/branchStore'
 import { useTerminalStore } from '@/stores/terminal/terminalStore'
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 
 const { showToast } = useToast()

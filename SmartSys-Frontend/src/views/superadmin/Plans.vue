@@ -272,7 +272,6 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useAdminStore } from '@/stores/admin/adminStore'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
 import AlertService from '@/services/AlertService'
 
 const adminStore = useAdminStore()

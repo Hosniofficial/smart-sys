@@ -265,7 +265,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import {computed, onMounted, reactive, ref} from 'vue';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useTenantContextStore } from '@/stores/tenantContext/tenantContextStore';
 import { useAccountStore } from '@/stores/account/accountStore';

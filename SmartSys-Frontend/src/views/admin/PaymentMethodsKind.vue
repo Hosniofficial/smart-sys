@@ -266,7 +266,6 @@ import { usePaymentStore } from '@/stores/payment/paymentStore';
 import { useAccountStore } from '@/stores/account/accountStore';
 import AlertService from '@/services/AlertService';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';;
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import PageHeader from '@/components/PageHeader.vue';
 import ModalHeading from '@/components/ModalHeading.vue';

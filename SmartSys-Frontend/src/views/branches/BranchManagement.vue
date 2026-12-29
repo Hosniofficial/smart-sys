@@ -182,7 +182,6 @@ import { ref, onMounted, computed, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ModalHeading from '@/components/ModalHeading.vue';
 import { useToast } from '@/composables/useToast';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 
 import BranchForm from '@/components/BranchForm.vue';
 import { useBranchStore } from '@/stores/branch/branchStore';

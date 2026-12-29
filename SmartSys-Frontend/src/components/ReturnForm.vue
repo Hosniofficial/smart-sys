@@ -352,7 +352,6 @@
 import { ref, watch, computed, onMounted, onBeforeUnmount } from 'vue';
 import paymentService from '@/services/payment';
 import returnsService from '@/services/returns';
-import salesService from '@/services/sales';
 import { useToast } from '@/composables/useToast';
 import LoadingButton from '@/components/ui/LoadingButton.vue'
 import BaseSpinner from '@/components/ui/BaseSpinner.vue';

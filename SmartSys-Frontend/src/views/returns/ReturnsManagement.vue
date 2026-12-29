@@ -385,7 +385,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import {ref, computed, watch, onMounted} from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -400,7 +400,6 @@ import { useSupplierStore } from '@/stores/supplier/supplierStore';
 import { useReturnStore } from '@/stores/return/returnStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { printDocument } from '@/utils';

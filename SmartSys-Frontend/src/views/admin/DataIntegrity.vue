@@ -254,7 +254,6 @@
 import { ref, onMounted } from 'vue';
 import { useAdminStore } from '@/stores/admin/adminStore';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 

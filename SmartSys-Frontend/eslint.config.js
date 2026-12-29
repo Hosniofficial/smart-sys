@@ -20,7 +20,13 @@ export default [
     },
     rules: {
       // Keep the baseline quiet so the report focuses on genuine issues.
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // Allow intentionally-unused catch bindings (e.g. `catch (e) { /* ignore */ }`)
+      // and underscore-prefixed args/vars. These are deliberate, not dead code.
+      'no-unused-vars': ['warn', {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrors: 'none',
+      }],
       'no-console': 'off',
       // Page/view components are intentionally single-word (route names); this
       // rule is stylistic and would flag every view, so it is disabled.

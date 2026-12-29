@@ -370,7 +370,6 @@ import { useTableFilters } from '@/composables/useTableFilters';
 import { getLocalDateISO } from '@/utils';
 import { useRouter } from 'vue-router';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import AlertService from '@/services/AlertService';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { useSessionExemption } from '@/composables/useCashierSessionGuard';

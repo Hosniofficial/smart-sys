@@ -323,7 +323,6 @@ import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js';
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';;
 import { getLocalDateISO } from '@/utils';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { getAuditActionCategory } from '@/utils/auditActions';

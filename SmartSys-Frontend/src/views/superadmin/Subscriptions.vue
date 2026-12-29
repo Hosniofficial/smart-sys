@@ -477,9 +477,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import PaginationControls from '@/components/ui/PaginationControls.vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
 import { useAdminStore } from '@/stores/admin/adminStore'
-import { useAuthStore } from '@/stores/auth/authStore'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
 import AlertService from '@/services/AlertService'
 
 const adminStore = useAdminStore()

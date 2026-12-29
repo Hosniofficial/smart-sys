@@ -628,7 +628,7 @@ import { getImageUrl } from '@/utils';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency'
 import { useToast } from '@/composables/useToast'
 import { useDirtyTracking } from '@/composables/useSettings'
-import { getAvailableCurrencies, getCurrencySymbol, SUPPORTED_CURRENCIES } from '@/config/currencies'
+import {getAvailableCurrencies, SUPPORTED_CURRENCIES} from '@/config/currencies'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
 import AlertService from '@/services/AlertService'
 import { storeToRefs } from 'pinia'

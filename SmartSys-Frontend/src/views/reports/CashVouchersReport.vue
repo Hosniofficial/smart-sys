@@ -172,9 +172,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useReportsStore } from '@/stores/reports/reportsStore';
 import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement } from 'chart.js';
-import { Line as LineChart } from 'vue-chartjs';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 import { getLocalDateISO } from '@/utils';
 import { formatDateUsingNativeLocale } from '@/utils/formatters/date';

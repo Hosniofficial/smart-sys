@@ -265,7 +265,6 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { Line as LineChart } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement, Filler } from 'chart.js';
 
-import BaseSkeleton from '@/components/ui/BaseSkeleton.vue';
 import { getLocalDateISO, getLocalTimestamp } from '@/utils';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { useReportsStore } from '@/stores/reports/reportsStore';
