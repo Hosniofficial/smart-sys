@@ -135,3 +135,23 @@ bg-white rounded-2xl p-6 border border-gray-100
 - **لا يوجد خلل وظيفي** في الواجهة؛ كل ما سبق تحسينات اختيارية.
 
 > **ملاحظة:** هذه التحسينات التجميلية اختيارية ولا تؤثر على صحة النظام. يُنصح بتنفيذها تدريجيًا مع معاينة بصرية، وليس دفعة واحدة.
+
+---
+
+## 8. حالة التطبيق (محدّث)
+
+### ✅ رُحِّلت إلى `StatCardB` (18 صفحة — نسخ مطابق، صفر تغيير بصري)
+`ProductManagement` (StatCard/A) · `PurchaseManagement` · `ReturnsManagement` · `CategoriesManagement` · `BranchManagement` · `InventoryManagement` · `SalesHistory` · `SessionsList` · `PurchaseHistory` · `ReturnsHistory` · `SalesQuotations` · `SalesPriceCampaigns` · `BranchesAccounting` · `RepairOrders` · `AuditLogsReport` · `SessionsSummaryReport` · `PaymentMethodsKind` · `RolePermissionsManagement` · `UserManagement`
+
+**التحقق بعد كل دفعة:** ESLint نظيف · اختبارات 55/55 · بناء ناجح.
+
+### ⏸ تُركت inline (sub-variants لا تطابق `StatCardB` حرفيًا — ترحيلها = تغيير بصري أو props معقّدة)
+| السبب | الصفحات |
+|---|---|
+| لون قيمة ديناميكي + `leading-none` | `InventoryValueBybranch`, `InventoryValueReport`, `CashVouchers` |
+| padding/أيقونة مختلفة (`p-6`/`p-4`/`p-3`, `w-12`/`w-14`) | `CashVouchers`, `AccountStatement`, `SalesApprovals`, `BulkDistribution`, `WarrantyManagement`, `CashierDashboard`, `PlatformAudit`, `ContactDetails` |
+| `border-r-4` + لون حدّ ديناميكي | `InventoryValueReport` |
+| أيقونة بصيغة كاملة + ألوان ثابتة | `Customers`, `Suppliers` |
+| بطاقات فردية مكتوبة يدويًا (ليست v-for) | `AccountingReports`, `superadmin/Plans`, `superadmin/Subscriptions`, `superadmin/Operations`, `superadmin/Tenants` |
+
+> **القرار:** هذه الـ sub-variants **لا تُرحَّل** حرفيًا إلى `StatCardB` (يتطلّب props معقّدة أو يغيّر الشكل). تُركت كما هي (متّسقة ضمن تصميمها). يمكن معالجتها لاحقًا بـ props إضافية + تحقق بصري إن لزم.
