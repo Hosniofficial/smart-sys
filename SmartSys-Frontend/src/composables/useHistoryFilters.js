@@ -10,7 +10,9 @@ import { useBranchStore } from '@/stores/branch/branchStore';
  * - دعم الـ Dropdown للعملاء
  */
 export const useHistoryFilters = (
-  storagePrefix = 'history_filters'
+  storagePrefix = 'history_filters',
+  // Retained for compatibility; the composable has never consumed this object.
+  _options = {}
 ) => {
   // Get Base Filters from useTableFilters
   const baseFilters = useTableFilters(storagePrefix);

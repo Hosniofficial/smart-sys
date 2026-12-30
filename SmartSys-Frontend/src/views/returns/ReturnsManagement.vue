@@ -388,6 +388,7 @@ import { useToast } from '@/composables/useToast';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
+import { useProductStore } from '@/stores/product/productStore';
 import { useReturnStore } from '@/stores/return/returnStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 
@@ -397,6 +398,7 @@ import { printDocument } from '@/utils';
 import { buildReturnHtml } from '@/utils/printTemplates';
 import { resolvePrintOptions } from '@/utils/printTemplates/branchPrintSettings';
 import {
+  formatDateUsingNativeLocale,
   formatReturnDateTime
 } from '@/utils/formatters/date';
 import { useTableFilters } from '@/composables/useTableFilters';
@@ -409,6 +411,7 @@ const { showToast } = useToast();
 const { breadcrumb } = useBreadcrumb();
 const authStore = useAuthStore();
 const branchStore = useBranchStore();
+const productStore = useProductStore();
 const returnStore = useReturnStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 

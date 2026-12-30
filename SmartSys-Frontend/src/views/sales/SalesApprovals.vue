@@ -639,8 +639,6 @@ const viewDetails = async (id) => {
   finally { isLoadingDetails.value = false; }
 }
 
-// isMounting flag: يمنع watch(selectedBranch) من إطلاق fetch أثناء onMounted
-
 onMounted(async () => {
   const hadPriorBranchChoice = localStorage.getItem('selectedBranchId') !== null
                                 && localStorage.getItem('selectedBranchId') !== 'all';
@@ -656,7 +654,6 @@ onMounted(async () => {
   paymentStore.fetchPaymentMethods()
   startPolling()
   document.addEventListener('visibilitychange', handleVisibilityChange)
-  isMounting = false;
 })
 onUnmounted(() => {
   stopPolling()

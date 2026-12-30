@@ -354,8 +354,6 @@ const users = ref([]);
 
 // Pagination (using useTableFilters composable)
 const filters = useTableFilters('audit_logs_filters');
-// Keep pagination total in sync without a side effect inside a computed.
-watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 const paginatedLogs = computed(() => {
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
@@ -378,6 +376,9 @@ const sortedLogs = computed(() => {
     return 0;
   });
 });
+
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 
 const chartDataByUser = computed(() => {
     const counts = logs.value.reduce((acc, log) => { acc[log.userName] = (acc[log.userName] || 0) + 1; return acc; }, {});

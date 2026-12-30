@@ -27,7 +27,7 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <StatCard
+        <StatCardB
           v-for="kpi in [
             { label: 'إجمالي الأصناف', val: (Array.isArray(products) ? products : []).length, icon: 'fa-box', color: 'text-blue-600', bg: 'bg-blue-50' },
             { label: 'المنتجات النشطة', val: (Array.isArray(products) ? products : []).filter(p => p.active === 1).length, icon: 'fa-check-double', color: 'text-emerald-600', bg: 'bg-emerald-50' }
@@ -38,6 +38,9 @@
           :icon="kpi.icon"
           :color="kpi.color"
           :bg="kpi.bg"
+          value-size="2xl"
+          mono
+          :card-shadow="false"
         />
       </section>
 
@@ -215,7 +218,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ModalHeading from '@/components/ModalHeading.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import StatCard from '@/components/ui/StatCard.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import { useToast } from '@/composables/useToast';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { getLocalDateISO } from '@/utils';

@@ -212,6 +212,8 @@ const props = defineProps({
   }
 });
 
+// Preserve the component event contract without creating an unused variable.
+defineEmits(['inventory-updated']);
 const { showToast } = useToast();
 const { formatCurrency, fetchSettings } = useCompanyCurrency();
 
