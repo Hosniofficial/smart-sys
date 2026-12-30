@@ -33,19 +33,11 @@
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <div v-for="kpi in [
+        <StatCardB v-for="kpi in [
           { label: 'إجمالي المقبوضات (وارد)', val: totals.receipts, icon: 'fa-arrow-down-long', color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'إجمالي المدفوعات (صادر)', val: totals.payments, icon: 'fa-arrow-up-long', color: 'text-rose-600', bg: 'bg-rose-50' },
           { label: 'صافي الحركة النقدية', val: totals.net, icon: 'fa-scale-balanced', color: 'text-blue-600', bg: 'bg-blue-50' }
-        ]" :key="kpi.label" class="bg-white border border-slate-200 p-6 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{{ kpi.label }}</p>
-            <p :class="[kpi.color, 'text-xl font-bold font-mono tracking-tighter']">{{ formatPrice(kpi.val) }}</p>
-          </div>
-          <div :class="[kpi.bg, kpi.color]" class="w-12 h-12 rounded-lg flex items-center justify-center text-lg opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i :class="['fas', kpi.icon]"></i>
-          </div>
-        </div>
+        ]" :key="kpi.label" :label="kpi.label" :value="formatPrice(kpi.val)" :icon="kpi.icon" :bg="kpi.bg" :color="kpi.color" :value-color="kpi.color" mono icon-shadow card-padding="p-6" icon-size="w-12 h-12" icon-font-size="text-lg" />
 
       </section>
 
@@ -312,6 +304,7 @@ import LoadingButton from '@/components/ui/LoadingButton.vue';
 import { getLocalDateISO } from '@/utils';
 import PageHeader from '@/components/PageHeader.vue';
 import PaginationControls from '@/components/ui/PaginationControls.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 
 const { breadcrumb } = useBreadcrumb();
 const authStore = useAuthStore();

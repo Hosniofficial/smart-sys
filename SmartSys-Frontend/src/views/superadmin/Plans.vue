@@ -36,25 +36,27 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">إجمالي الخطط</p>
-            <p class="text-2xl font-bold font-mono tracking-tighter text-slate-900">{{ plans.length }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm bg-blue-50 text-blue-600 opacity-80 group-hover:opacity-100 transition-opacity">
-            <i class="fas fa-tags"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="إجمالي الخطط"
+          :value="plans.length"
+          icon="fa-tags"
+          bg="bg-blue-50"
+          color="text-blue-600"
+          value-color="text-slate-900"
+          value-size="2xl"
+          mono
+        />
 
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">الخطط النشطة</p>
-            <p class="text-2xl font-bold font-mono tracking-tighter text-emerald-600">{{ Array.isArray(plans) ? plans.filter(p => p.isActive).length : 0 }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm bg-emerald-50 text-emerald-600 opacity-80 group-hover:opacity-100 transition-opacity">
-            <i class="fas fa-check-double"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="الخطط النشطة"
+          :value="Array.isArray(plans) ? plans.filter(p => p.isActive).length : 0"
+          icon="fa-check-double"
+          bg="bg-emerald-50"
+          color="text-emerald-600"
+          value-color="text-emerald-600"
+          value-size="2xl"
+          mono
+        />
       </section>
 
       <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm relative min-h-[400px]">
@@ -272,6 +274,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useAdminStore } from '@/stores/admin/adminStore'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
+import StatCardB from '@/components/ui/StatCardB.vue';
 import AlertService from '@/services/AlertService'
 
 const adminStore = useAdminStore()
