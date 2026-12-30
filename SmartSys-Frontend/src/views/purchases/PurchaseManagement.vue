@@ -922,16 +922,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 /* Form Inputs */
 .filter-input-v2 {
   @apply focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500;
@@ -947,15 +937,8 @@ onMounted(async () => {
 
 /* Pagination */
 /* Scrollbar */
-.custom-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
-}
 
 .animate-fadeIn {
-  animation: fadeIn 0.4s ease-out;
+  animation: fadeInRise 0.4s ease-out;
 }
 </style>

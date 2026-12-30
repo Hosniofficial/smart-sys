@@ -615,16 +615,6 @@ onUnmounted(() => { if (returnsAbortCtrl) returnsAbortCtrl.abort(); if (searchDe
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.98) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Form Inputs */
 .filter-input {
   @apply h-9 w-full bg-white border border-slate-200 rounded-md px-3 text-[11px] font-bold text-slate-700 focus:ring-2 focus:ring-rose-500/10 focus:border-rose-500 outline-none transition-all;
@@ -632,13 +622,6 @@ onUnmounted(() => { if (returnsAbortCtrl) returnsAbortCtrl.abort(); if (searchDe
 
 /* Pagination */
 /* Scrollbar */
-.custom-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
-}
 
 /* Transition Classes */
 .fade-enter-active,

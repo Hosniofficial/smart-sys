@@ -1009,7 +1009,6 @@ defineExpose({ submitReturn, isSubmittingReturn, canSubmitReturn });
 <style scoped>
 /* Transitions */
 .dropdown-enter-active { animation: dropdownIn 0.2s ease-out; }
-@keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 </style>

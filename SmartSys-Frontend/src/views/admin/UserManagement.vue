@@ -731,11 +731,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
 .metadata-label {
   @apply text-[10px] font-bold text-slate-400 uppercase tracking-widest;
 }

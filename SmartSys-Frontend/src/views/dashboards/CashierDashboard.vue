@@ -1355,24 +1355,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.98) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Scrollbar */
-.custom-scroll::-webkit-scrollbar {
-  width: 4px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
-}
 
 .animate-modalIn {
   animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);

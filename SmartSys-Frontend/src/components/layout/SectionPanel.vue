@@ -130,9 +130,6 @@ const groups = computed(() => {
 </script>
 
 <style scoped>
-.custom-scroll::-webkit-scrollbar {
-  width: 4px;
-}
 
 .custom-scroll::-webkit-scrollbar-track {
   background: transparent;

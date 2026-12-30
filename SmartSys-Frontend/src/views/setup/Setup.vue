@@ -518,11 +518,7 @@ export default {
 
 .setting-toggle-row { @apply flex items-center justify-between transition-all; }
 
-.custom-scroll::-webkit-scrollbar { width: 4px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
-
-.animate-fadeIn { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 
 .slide-down-enter-active { transition: all 0.3s ease-out; }
 .slide-down-enter-from { opacity: 0; transform: translateY(-5px); }

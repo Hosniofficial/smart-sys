@@ -88,9 +88,6 @@ const { isActive } = useActiveRoute()
 </script>
 
 <style scoped>
-.custom-scroll::-webkit-scrollbar {
-  width: 4px;
-}
 
 .custom-scroll::-webkit-scrollbar-track {
   background: transparent;

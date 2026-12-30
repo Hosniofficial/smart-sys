@@ -181,10 +181,6 @@ const closeModal = () => emit('cancel');
 }
 
 /* Modal Animations */
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.98) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
 .animate-modalIn {
   animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
