@@ -3,6 +3,8 @@
  * Environment-aware logging for Vue.js application
  */
 
+import { getLocalDateISO } from '@/utils/formatters/date';
+
 // Get environment variables
 const APP_ENV = import.meta.env.VITE_APP_ENV || 'production';
 const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL || (APP_ENV === 'production' ? 'error' : 'debug');
@@ -137,7 +139,8 @@ const logger = {
     }
   },
 
-  table: (data) => {
+  // `_label` remains optional for compatibility with existing callers.
+  table: (data, _label = 'Table') => {
     if (shouldLog('debug')) {
       console.table(data);
     }

@@ -126,6 +126,4 @@ const progressColorClass = (type) => {
   box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.1);
 }
 
-.custom-scroll::-webkit-scrollbar { width: 4px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
 </style>

@@ -60,7 +60,7 @@ class BaseHandler
      */
     protected function getGLAccountByCode(int $tenantId, string $code): ?int
     {
-        return $this->accounting->getAccountByCode($tenantId, $code);
+        return $this->getAccounting()->getAccountByCode($tenantId, $code);
     }
 
     protected function getSettingsRepo(): SettingsRepository

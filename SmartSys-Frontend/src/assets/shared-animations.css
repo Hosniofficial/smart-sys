@@ -1,0 +1,57 @@
+/* ═══════════════════════════════════════════════════
+   shared-animations.css — Keyframes shared across views
+
+   These keyframes were previously duplicated VERBATIM inside SFC
+   <style scoped> blocks. They are defined here ONCE, globally, and
+   imported from main.js.
+
+   NOTE ON VUE SCOPED STYLES:
+   Vue rewrites @keyframes names inside <style scoped> (adding a
+   per-component hash, e.g. `dropdownIn-80e2810a`) and rewrites the
+   matching `animation:` references. Because these blocks are now
+   defined globally instead, the scoped references resolve to the
+   plain global names below — same keyframes, same timing, same
+   visual result, no duplication.
+
+   Files whose local copy used a DIFFERENT value (e.g. fadeIn with
+   translateY(8px) instead of 10px) intentionally keep their own
+   scoped definition so their animation stays byte-identical.
+═══════════════════════════════════════════════════ */
+
+/* ── Dropdown / menu reveal ──────────────────────────── */
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Content fade-in (dominant variant: 10px rise) ─────
+   NOTE: named `fadeInRise`, NOT `fadeIn`, because tailwind.config.js
+   already defines a global `fadeIn` (opacity only) for the
+   `animate-fadeIn` utility. Reusing that name would have hijacked the
+   Tailwind utility across the app. */
+@keyframes fadeInRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Modal / dialog entrance (dominant variant) ──────── */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.98) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ════════════════════════════════════════════════════
+   SCROLLBARS — .custom-scroll
+
+   Slim scrollbar used on scrollable panels/dropdowns. Previously
+   duplicated per-component. Components that need a different width or
+   thumb colour keep their own scoped override, which wins on
+   specificity (attribute selector) — so their look is unchanged.
+═══════════════════════════════════════════════════ */
+.custom-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full;
+}

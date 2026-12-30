@@ -562,15 +562,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@keyframes loading { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-
-.custom-scroll::-webkit-scrollbar { width: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
 
 /* Dashboard Identity Controls */
 .tab-pill { @apply px-8 h-10 rounded-md text-[11px] font-bold transition-all flex items-center gap-2; }
-.animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s ease-out; }
 
 /* Shared Select/Input Logic from LayoutRedesign */
 /* Transitions */

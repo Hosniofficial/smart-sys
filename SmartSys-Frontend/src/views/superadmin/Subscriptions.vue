@@ -36,35 +36,38 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">إجمالي الاشتراكات</p>
-            <p class="text-2xl font-bold font-mono tracking-tighter text-slate-900">{{ (Array.isArray(rows) ? rows.length : 0) }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm bg-blue-50 text-blue-600 opacity-80 group-hover:opacity-100 transition-opacity">
-            <i class="fas fa-id-card"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="إجمالي الاشتراكات"
+          :value="Array.isArray(rows) ? rows.length : 0"
+          icon="fa-id-card"
+          bg="bg-blue-50"
+          color="text-blue-600"
+          value-color="text-slate-900"
+          value-size="2xl"
+          mono
+        />
 
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">تراخيص نشطة</p>
-            <p class="text-2xl font-bold font-mono tracking-tighter text-emerald-600">{{ summary.active }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm bg-emerald-50 text-emerald-600 opacity-80 group-hover:opacity-100 transition-opacity">
-            <i class="fas fa-check-double"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="تراخيص نشطة"
+          :value="summary.active"
+          icon="fa-check-double"
+          bg="bg-emerald-50"
+          color="text-emerald-600"
+          value-color="text-emerald-600"
+          value-size="2xl"
+          mono
+        />
 
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">تراخيص منتهية</p>
-            <p class="text-2xl font-bold font-mono tracking-tighter text-rose-600">{{ summary.expired }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm bg-rose-50 text-rose-600 opacity-80 group-hover:opacity-100 transition-opacity">
-            <i class="fas fa-hourglass-end"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="تراخيص منتهية"
+          :value="summary.expired"
+          icon="fa-hourglass-end"
+          bg="bg-rose-50"
+          color="text-rose-600"
+          value-color="text-rose-600"
+          value-size="2xl"
+          mono
+        />
       </section>
 
       <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
@@ -476,6 +479,7 @@ import BaseModal from '@/components/BaseModal.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PaginationControls from '@/components/ui/PaginationControls.vue'
 import LoadingButton from '@/components/ui/LoadingButton.vue'
+import StatCardB from '@/components/ui/StatCardB.vue';
 import { useAdminStore } from '@/stores/admin/adminStore'
 import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import AlertService from '@/services/AlertService'
@@ -660,17 +664,9 @@ onMounted(() => load())
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
 .filter-input {
   @apply h-9 w-full bg-white border border-slate-200 rounded-md px-3 text-[11px] font-bold text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all;
 }
-
-.custom-scroll::-webkit-scrollbar { width: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
 
 .animate-fadeIn { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

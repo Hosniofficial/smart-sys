@@ -575,11 +575,6 @@ watch(() => form.value.branchId, () => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

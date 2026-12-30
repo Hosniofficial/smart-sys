@@ -706,16 +706,6 @@ onUnmounted(() => { if (purchasesAbortCtrl) purchasesAbortCtrl.abort(); if (sear
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.98) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Form Inputs */
 .filter-input {
   @apply h-9 w-full bg-white border border-slate-200 rounded-md px-3 text-[11px] font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all;
@@ -723,13 +713,6 @@ onUnmounted(() => { if (purchasesAbortCtrl) purchasesAbortCtrl.abort(); if (sear
 
 /* Pagination */
 /* Scrollbar */
-.custom-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
-}
 
 /* Transition Classes */
 .fade-enter-active,

@@ -1008,11 +1008,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0%   { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
 .filter-input {
   @apply h-9 w-full bg-white border border-slate-200 rounded-md px-3 text-[11px] font-bold text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all;
 }

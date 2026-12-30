@@ -91,42 +91,43 @@
       </section>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-label="ملخص التقارير المحاسبية">
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">إجمالي الإيرادات</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ loadingAll ? '...' : fmt(incomeStatement.revenues) }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i class="fas fa-arrow-trend-up"></i>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">إجمالي المصروفات</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ loadingAll ? '...' : fmt(incomeStatement.expenses) }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i class="fas fa-arrow-trend-down"></i>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">صافي الأرباح</p>
-            <p class="text-xl font-bold font-mono tracking-tighter" :class="Number(incomeStatement.netIncome) >= 0 ? 'text-emerald-600' : 'text-rose-600'">{{ loadingAll ? '...' : fmt(incomeStatement.netIncome) }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i class="fas fa-scale-balanced"></i>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl flex items-center justify-between group hover:border-slate-300 transition-all shadow-sm">
-          <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">حسابات ميزان المراجعة</p>
-            <p class="text-xl font-bold text-slate-900 font-mono tracking-tighter">{{ loadingAll ? '...' : trialBalance.length.toLocaleString('en-US') }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 transition-opacity shadow-inner">
-            <i class="fas fa-list-ol"></i>
-          </div>
-        </div>
+        <StatCardB
+          label="إجمالي الإيرادات"
+          :value="loadingAll ? '...' : fmt(incomeStatement.revenues)"
+          icon="fa-arrow-trend-up"
+          bg="bg-emerald-50"
+          color="text-emerald-600"
+          mono
+          icon-shadow
+        />
+        <StatCardB
+          label="إجمالي المصروفات"
+          :value="loadingAll ? '...' : fmt(incomeStatement.expenses)"
+          icon="fa-arrow-trend-down"
+          bg="bg-rose-50"
+          color="text-rose-600"
+          mono
+          icon-shadow
+        />
+        <StatCardB
+          label="صافي الأرباح"
+          :value="loadingAll ? '...' : fmt(incomeStatement.netIncome)"
+          :value-color-class="Number(incomeStatement.netIncome) >= 0 ? 'text-emerald-600' : 'text-rose-600'"
+          icon="fa-scale-balanced"
+          bg="bg-blue-50"
+          color="text-blue-600"
+          mono
+          icon-shadow
+        />
+        <StatCardB
+          label="حسابات ميزان المراجعة"
+          :value="loadingAll ? '...' : trialBalance.length.toLocaleString('en-US')"
+          icon="fa-list-ol"
+          bg="bg-indigo-50"
+          color="text-indigo-600"
+          mono
+          icon-shadow
+        />
       </section>
 
       <div class="space-y-8">
@@ -536,6 +537,7 @@ import PageLoadingBar from '@/components/ui/PageLoadingBar.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
 import FinancialDrilldownModal from '@/components/reports/FinancialDrilldownModal.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import AlertService from '@/services/AlertService';
 
 const branchStore = useBranchStore();
@@ -732,8 +734,6 @@ watch(selectedBranch, () => {
 </script>
 
 <style scoped>
-@keyframes loading { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-
 .filter-input-v2 {
   @apply focus:ring-4 focus:ring-blue-500/5;
 }
@@ -741,8 +741,6 @@ watch(selectedBranch, () => {
 .metadata-label { @apply mb-1; }
 
 .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
 
-.animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s ease-out; }
 </style>

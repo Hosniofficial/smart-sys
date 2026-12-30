@@ -400,8 +400,6 @@ onMounted(async () => { await Promise.all([fetchSettings(), branchStore.fetchBra
 </script>
 
 <style scoped>
-@keyframes loading { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-
 .filter-input-v2 {
   @apply focus:ring-4 focus:ring-blue-500/5;
 }
@@ -409,14 +407,11 @@ onMounted(async () => { await Promise.all([fetchSettings(), branchStore.fetchBra
 .metadata-label { @apply mb-1; }
 
 .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
 
-.animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s ease-out; }
 
 /* Dropdown Animation */
 .dropdown-enter-active { animation: dropdownIn 0.2s ease-out; }
-@keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* Slide Down Animation */
 .slide-down-enter-active { animation: slideDown 0.3s ease-out; }

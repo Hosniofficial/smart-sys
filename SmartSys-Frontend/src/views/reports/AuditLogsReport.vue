@@ -354,8 +354,6 @@ const users = ref([]);
 
 // Pagination (using useTableFilters composable)
 const filters = useTableFilters('audit_logs_filters');
-// Keep pagination total in sync without a side effect inside a computed.
-watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 const paginatedLogs = computed(() => {
   const start = (filters.page.value - 1) * filters.perPage.value;
   const end = start + filters.perPage.value;
@@ -378,6 +376,9 @@ const sortedLogs = computed(() => {
     return 0;
   });
 });
+
+// Keep pagination total in sync without a side effect inside a computed.
+watch(sortedLogs, (list) => { filters.totalCount.value = list.length; }, { immediate: true });
 
 const chartDataByUser = computed(() => {
     const counts = logs.value.reduce((acc, log) => { acc[log.userName] = (acc[log.userName] || 0) + 1; return acc; }, {});
@@ -662,8 +663,6 @@ watch([startDate, endDate, actionType, userId, selectedBranch], () => { clearTim
 </script>
 
 <style scoped>
-@keyframes loading { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-
 .filter-input-v2 {
   @apply focus:ring-4 focus:ring-blue-500/5;
 }
@@ -676,12 +675,6 @@ watch([startDate, endDate, actionType, userId, selectedBranch], () => { clearTim
 
 .status-badge { @apply px-2 py-0.5 rounded text-[9px] font-bold border inline-flex items-center justify-center; }
 
-.custom-scroll::-webkit-scrollbar { width: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
-
-.animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-@keyframes modalIn { from { opacity: 0; transform: scale(0.98) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s ease-out; }
 .animate-modalIn { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 </style>

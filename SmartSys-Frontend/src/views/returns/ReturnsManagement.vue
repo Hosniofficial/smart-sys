@@ -388,6 +388,7 @@ import { useToast } from '@/composables/useToast';
 import { useBreadcrumb } from '@/composables/useBreadcrumb';
 import { useAuthStore } from '@/stores/auth/authStore';
 import { useBranchStore } from '@/stores/branch/branchStore';
+import { useProductStore } from '@/stores/product/productStore';
 import { useReturnStore } from '@/stores/return/returnStore';
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency';
 
@@ -397,6 +398,7 @@ import { printDocument } from '@/utils';
 import { buildReturnHtml } from '@/utils/printTemplates';
 import { resolvePrintOptions } from '@/utils/printTemplates/branchPrintSettings';
 import {
+  formatDateUsingNativeLocale,
   formatReturnDateTime
 } from '@/utils/formatters/date';
 import { useTableFilters } from '@/composables/useTableFilters';
@@ -409,6 +411,7 @@ const { showToast } = useToast();
 const { breadcrumb } = useBreadcrumb();
 const authStore = useAuthStore();
 const branchStore = useBranchStore();
+const productStore = useProductStore();
 const returnStore = useReturnStore();
 const { formatCurrencyLocale, fetchSettings } = useCompanyCurrency();
 
@@ -778,34 +781,12 @@ const printReturnDetails = async () => {
 </script>
 
 <style scoped>
-@keyframes loading {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.98) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Form Inputs */
 /* Pagination */
 /* Scrollbar */
-.custom-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
-}
 
 .animate-fadeIn {
-  animation: fadeIn 0.4s ease-out;
+  animation: fadeInRise 0.4s ease-out;
 }
 
 .animate-modalIn {

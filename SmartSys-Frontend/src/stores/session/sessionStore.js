@@ -216,8 +216,9 @@ export const useSessionStore = defineStore('session', () => {
 
   /**
    * جلب قائمة الجلسات
+   * `_force` remains optional for backward compatibility with existing callers.
    */
-      const fetchSessions = async (params = {}) => {
+  const fetchSessions = async (params = {}, _force = false) => {
     try {
       isLoading.value = true;
       error.value = null;

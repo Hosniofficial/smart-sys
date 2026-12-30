@@ -484,8 +484,6 @@ defineExpose({ handleSubmit, isSaving });
 .metadata-label { @apply block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1; }
 .form-input-v3 { @apply h-10 w-full bg-white border border-slate-200 rounded-md px-3 text-xs font-medium focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all; }
 .custom-scroll::-webkit-scrollbar { width: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
-@keyframes modalIn { from { opacity: 0; transform: scale(0.98) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 .animate-modalIn { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .slide-down-enter-active { transition: all 0.2s ease-out; }
 .slide-down-enter-from { opacity: 0; transform: translateY(-10px); }

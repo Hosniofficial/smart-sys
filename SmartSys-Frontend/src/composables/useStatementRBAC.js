@@ -158,7 +158,8 @@ export function useStatementRBAC(type = 'customers') {
    * @param {string} ownerId - معرف المالك (لـ checking ownership)
    * @param {string} branchId - معرف الفرع (للـ branch checking)
    */
-  const canViewSpecificStatement = (statementId, ownerId = null) => {
+  // `_branchId` is retained for callers using the previous public signature.
+  const canViewSpecificStatement = (statementId, ownerId = null, _branchId = null) => {
     if (!canViewStatement.value) return false;
 
     // Super Admin يرى الكل

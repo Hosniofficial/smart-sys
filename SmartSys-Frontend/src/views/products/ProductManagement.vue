@@ -27,7 +27,7 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <StatCard
+        <StatCardB
           v-for="kpi in [
             { label: 'إجمالي الأصناف', val: (Array.isArray(products) ? products : []).length, icon: 'fa-box', color: 'text-blue-600', bg: 'bg-blue-50' },
             { label: 'المنتجات النشطة', val: (Array.isArray(products) ? products : []).filter(p => p.active === 1).length, icon: 'fa-check-double', color: 'text-emerald-600', bg: 'bg-emerald-50' }
@@ -38,6 +38,9 @@
           :icon="kpi.icon"
           :color="kpi.color"
           :bg="kpi.bg"
+          value-size="2xl"
+          mono
+          :card-shadow="false"
         />
       </section>
 
@@ -215,7 +218,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ModalHeading from '@/components/ModalHeading.vue';
 import LoadingButton from '@/components/ui/LoadingButton.vue';
-import StatCard from '@/components/ui/StatCard.vue';
+import StatCardB from '@/components/ui/StatCardB.vue';
 import { useToast } from '@/composables/useToast';
 import { useTableFilters } from '@/composables/useTableFilters';
 import { getLocalDateISO } from '@/utils';
@@ -426,15 +429,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@keyframes loading { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
-.custom-scroll::-webkit-scrollbar { width: 5px; }
-.custom-scroll::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
-
-.animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-@keyframes modalIn { from { opacity: 0; transform: scale(0.98) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.animate-fadeIn { animation: fadeInRise 0.4s ease-out; }
 .animate-modalIn { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
