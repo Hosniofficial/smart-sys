@@ -6,6 +6,7 @@
 
 - [قائمة النشر وبوابة الإصدار](../DEPLOYMENT_CHECKLIST.md) — المصدر الحالي لحالة الجاهزية والخطوات المطلوبة قبل التسليم.
 - [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md) — دليل التطوير العام، نقطة بداية للمطور الجديد.
+- [ETA_INTEGRATION.md](./ETA_INTEGRATION.md) — أساس تكامل ETA المصري، متطلبات PreProduction وحدود التوقيع والإرسال.
 - [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md) — وصف بنية المشروع وطبقات التطبيق.
 - [AUDIT_TRAIL.md](./AUDIT_TRAIL.md) — سجل المراجعات والتنقيحات المهمة.
 - [PERMISSIONS.md](./PERMISSIONS.md) — نظرة على صلاحيات المستخدم ونطاق الوصول.
