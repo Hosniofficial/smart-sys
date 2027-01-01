@@ -9,8 +9,8 @@ export {
   formatPriceEnUSFixedTwoDecimals,
   formatPercentage,
   formatPrice,
-  formatPriceEn
-} from './numbers.js';
+  formatPriceEn,
+} from './numbers.js'
 
 export {
   getLocalDateISO,
@@ -26,13 +26,13 @@ export {
   formatDateTimeUsingNativeLocale,
   formatDateTimeWithSqlSpace,
   formatReturnDateTime,
-  formatLocalDateDayEnUS
-} from './date.js';
+  formatLocalDateDayEnUS,
+} from './date.js'
 
 export {
   formatTransactionRef,
   getTransactionTypeLabel,
   getTransactionBadgeClass,
   getBalanceDisplay,
-  getBalanceColorClass
-} from './text.js';
+  getBalanceColorClass,
+} from './text.js'

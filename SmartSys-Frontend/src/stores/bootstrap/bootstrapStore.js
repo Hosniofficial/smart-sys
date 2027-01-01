@@ -29,19 +29,19 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Helpers
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Check if cached data is still valid
    */
   const isCacheValid = (timestamp) => {
     if (!timestamp) return false
-    return (Date.now() - timestamp) < CACHE_TTL
+    return Date.now() - timestamp < CACHE_TTL
   }
 
   // ═══════════════════════════════════════════════════════
   // POS Data
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Fetch POS (Point of Sale) page data
    * Returns: branches, categories, paymentMethods, currentSession, settings
@@ -56,7 +56,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
 
       logger.debug('[Bootstrap] Fetching POS data...')
       const response = await bootstrapService.getPosData()
-      
+
       if (response.data.status === 'success') {
         posData.value = response.data.data
         posDataTimestamp.value = Date.now()
@@ -83,7 +83,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Payments Data
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Fetch Payments page data
    * Returns: paymentMethods, customers, suppliers, users, settings
@@ -98,7 +98,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
 
       logger.debug('[Bootstrap] Fetching Payments data...')
       const response = await bootstrapService.getPaymentsData()
-      
+
       if (response.data.status === 'success') {
         paymentsData.value = response.data.data
         paymentsDataTimestamp.value = Date.now()
@@ -125,7 +125,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Sessions Data
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Fetch Sessions page data
    * Returns: branches, users
@@ -140,7 +140,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
 
       logger.debug('[Bootstrap] Fetching Sessions data...')
       const response = await bootstrapService.getSessionsData()
-      
+
       if (response.data.status === 'success') {
         sessionsData.value = response.data.data
         sessionsDataTimestamp.value = Date.now()
@@ -167,7 +167,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Management Data (Purchase/Sale)
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Fetch Management page data
    * @param {string} type - 'purchase' or 'sale'
@@ -176,16 +176,18 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   const fetchManagementData = async (type = 'purchase', forceRefresh = false) => {
     try {
       // Return cached data if valid
-      if (!forceRefresh && 
-          isCacheValid(managementDataTimestamps.value[type]) && 
-          managementData.value[type]) {
+      if (
+        !forceRefresh &&
+        isCacheValid(managementDataTimestamps.value[type]) &&
+        managementData.value[type]
+      ) {
         logger.debug(`[Bootstrap] Using cached ${type} Management data`)
         return managementData.value[type]
       }
 
       logger.debug(`[Bootstrap] Fetching ${type} Management data...`)
       const response = await bootstrapService.getManagementData(type)
-      
+
       if (response.data.status === 'success') {
         managementData.value[type] = response.data.data
         managementDataTimestamps.value[type] = Date.now()
@@ -218,7 +220,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Clear All Cache
   // ═══════════════════════════════════════════════════════
-  
+
   /**
    * Clear all cached data
    */
@@ -233,31 +235,31 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   // ═══════════════════════════════════════════════════════
   // Return
   // ═══════════════════════════════════════════════════════
-  
+
   return {
     // State
     posData,
     paymentsData,
     sessionsData,
     managementData,
-    
+
     // POS
     fetchPosData,
     invalidatePosData,
-    
+
     // Payments
     fetchPaymentsData,
     invalidatePaymentsData,
-    
+
     // Sessions
     fetchSessionsData,
     invalidateSessionsData,
-    
+
     // Management
     fetchManagementData,
     invalidateManagementData,
-    
+
     // Clear all
-    clearAllCache
+    clearAllCache,
   }
 })

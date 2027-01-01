@@ -20,8 +20,8 @@
   -->
   <Teleport to="body">
     <Transition name="modal-fade">
-      <div 
-        v-if="show" 
+      <div
+        v-if="show"
         :class="overlayClass"
         :style="overlayStyle"
         @click.self="closeOnClickOutside && $emit('close')"
@@ -39,9 +39,9 @@
             <div v-if="$slots.header" :id="dialogTitleId">
               <slot name="header"></slot>
             </div>
-            <button 
+            <button
               v-if="showCloseButton"
-              @click="$emit('close')" 
+              @click="$emit('close')"
               class="absolute top-4 left-4 w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-all active:scale-95"
               aria-label="إغلاق"
             >
@@ -67,51 +67,51 @@ import { computed, ref, nextTick, useId, watch, onMounted, onBeforeUnmount } fro
 
 // ✅ تعطيل الـ automatic attribute inheritance لأن المكون يستخدم Teleport
 defineOptions({
-  inheritAttrs: false
+  inheritAttrs: false,
 })
 
 const props = defineProps({
   show: {
     type: Boolean,
-    default: false
+    default: false,
   },
   maxWidth: {
     type: String,
-    default: '2xl' // sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, full
+    default: '2xl', // sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, full
   },
   closeOnClickOutside: {
     type: Boolean,
-    default: true
+    default: true,
   },
   closeOnEscape: {
     type: Boolean,
-    default: true
+    default: true,
   },
   showCloseButton: {
     type: Boolean,
-    default: true
+    default: true,
   },
   // Z-index للـ modal - افتراضي 120 لتجنب التداخل مع Header (z-40) و Mobile Menu (z-50)
   zIndex: {
     type: Number,
-    default: 120
+    default: 120,
   },
   // نوع التصميم: modern (rounded-3xl) أو standard (rounded-xl)
   variant: {
     type: String,
     default: 'standard', // modern, standard
-    validator: (value) => ['modern', 'standard'].includes(value)
+    validator: (value) => ['modern', 'standard'].includes(value),
   },
   // محاذاة المحتوى: start (أعلى تحت Header), center (منتصف), end (أسفل)
   align: {
     type: String,
     default: 'start',
-    validator: (value) => ['start', 'center', 'end'].includes(value)
+    validator: (value) => ['start', 'center', 'end'].includes(value),
   },
   ariaLabel: {
     type: String,
-    default: ''
-  }
+    default: '',
+  },
 })
 
 const emit = defineEmits(['close'])
@@ -127,11 +127,11 @@ const overlayClass = computed(() => [
   props.align === 'start' ? 'items-start pt-20 md:pt-24' : '',
   props.align === 'center' ? 'items-center' : '',
   props.align === 'end' ? 'items-end pb-8' : '',
-  'justify-center'
+  'justify-center',
 ])
 
 const overlayStyle = computed(() => ({
-  zIndex: props.zIndex
+  zIndex: props.zIndex,
 }))
 
 const contentClass = computed(() => [
@@ -150,19 +150,17 @@ const contentClass = computed(() => [
   // Variant
   props.variant === 'modern' ? 'rounded-[2.5rem]' : 'rounded-xl',
   // Max Height - يترك مساحة للـ Header والـ padding
-  props.align === 'start' ? 'max-h-[calc(100vh-6rem)] md:max-h-[calc(100vh-7rem)]' : 'max-h-[90vh]'
+  props.align === 'start' ? 'max-h-[calc(100vh-6rem)] md:max-h-[calc(100vh-7rem)]' : 'max-h-[90vh]',
 ])
 
 const headerClass = computed(() => [
-  'px-6 md:px-8 py-4 md:py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between relative'
+  'px-6 md:px-8 py-4 md:py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between relative',
 ])
 
-const bodyClass = computed(() => [
-  'flex-1 overflow-y-auto p-6 md:p-8'
-])
+const bodyClass = computed(() => ['flex-1 overflow-y-auto p-6 md:p-8'])
 
 const footerClass = computed(() => [
-  'px-6 md:px-8 py-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-end gap-3'
+  'px-6 md:px-8 py-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-end gap-3',
 ])
 
 // Handle ESC key
@@ -176,7 +174,7 @@ const handleFocusTrap = (event) => {
   if (!props.show || event.key !== 'Tab' || !dialogRef.value) return
 
   const focusable = dialogRef.value.querySelectorAll(
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
   )
   if (!focusable.length) {
     event.preventDefault()
@@ -196,19 +194,22 @@ const handleFocusTrap = (event) => {
 }
 
 // منع التمرير في الخلفية عند فتح Modal
-watch(() => props.show, (newVal) => {
-  if (newVal) {
-    previousFocusedElement = document.activeElement
-    previousBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    nextTick(() => dialogRef.value?.focus())
-  } else {
-    document.body.style.overflow = previousBodyOverflow
-    if (previousFocusedElement instanceof HTMLElement) {
-      previousFocusedElement.focus()
+watch(
+  () => props.show,
+  (newVal) => {
+    if (newVal) {
+      previousFocusedElement = document.activeElement
+      previousBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      nextTick(() => dialogRef.value?.focus())
+    } else {
+      document.body.style.overflow = previousBodyOverflow
+      if (previousFocusedElement instanceof HTMLElement) {
+        previousFocusedElement.focus()
+      }
     }
-  }
-})
+  },
+)
 
 onMounted(() => {
   document.addEventListener('keydown', handleEscape)

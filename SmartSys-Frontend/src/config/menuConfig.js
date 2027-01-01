@@ -61,13 +61,38 @@
  */
 
 import {
-  LayoutDashboard, ShoppingCart, FileText, ClipboardCheck,
-  Users, Truck, Wallet, Banknote, Receipt, Shield,
-  Undo2, History, ShoppingBag, Package2, Warehouse,
-  Building2, Share2, CreditCard, Link, TrendingUp, Tags,
-  ArrowLeftRight, Clock, BarChart2, Settings, PieChart,
-  UserCog, ShieldCheck, Layers, BookOpen,
-  ClipboardList, CalendarCheck
+  LayoutDashboard,
+  ShoppingCart,
+  FileText,
+  ClipboardCheck,
+  Users,
+  Truck,
+  Wallet,
+  Banknote,
+  Receipt,
+  Shield,
+  Undo2,
+  History,
+  ShoppingBag,
+  Package2,
+  Warehouse,
+  Building2,
+  Share2,
+  CreditCard,
+  Link,
+  TrendingUp,
+  Tags,
+  ArrowLeftRight,
+  Clock,
+  BarChart2,
+  Settings,
+  PieChart,
+  UserCog,
+  ShieldCheck,
+  Layers,
+  BookOpen,
+  ClipboardList,
+  CalendarCheck,
 } from '@lucide/vue'
 
 /**
@@ -89,7 +114,7 @@ export const menuConfig = [
     name: 'لوحة التحكم',
     path: '/dashboard',
     icon: LayoutDashboard,
-    access: 'admin'
+    access: 'admin',
   },
 
   {
@@ -98,17 +123,62 @@ export const menuConfig = [
     icon: ShoppingCart,
     access: 'user',
     items: [
-      { name: 'نقطة البيع', path: '/sales/pos', icon: ShoppingCart, access: 'user', permission: 'sale.create' },
-      { name: 'سجل المبيعات', path: '/sales/history', icon: FileText, access: 'user', permission: 'sale.view' },
-      { name: 'عروض الأسعار', path: '/sales/quotations', icon: FileText, access: 'user', permission: 'sale.view' },
-      { name: 'حملات الأسعار', path: '/sales/price-campaigns', icon: Tags, access: 'user', permission: 'sale.discount' },
-      { name: 'موافقات المبيعات', path: '/sales/approvals', icon: ClipboardCheck, access: 'user', permission: 'sales.approval.view' },
-      { name: 'لوحة تحكم الكاشير', path: '/cashier', icon: LayoutDashboard, access: 'user', permissions: ['pos.session.open', 'pos.session.close', 'pos.session.manage', 'pos.terminal.manage'] },
-      { name: 'جلسات الكاشير', path: '/sessions', icon: Clock, access: 'user', permission: 'pos.session.manage' },
+      {
+        name: 'نقطة البيع',
+        path: '/sales/pos',
+        icon: ShoppingCart,
+        access: 'user',
+        permission: 'sale.create',
+      },
+      {
+        name: 'سجل المبيعات',
+        path: '/sales/history',
+        icon: FileText,
+        access: 'user',
+        permission: 'sale.view',
+      },
+      {
+        name: 'عروض الأسعار',
+        path: '/sales/quotations',
+        icon: FileText,
+        access: 'user',
+        permission: 'sale.view',
+      },
+      {
+        name: 'حملات الأسعار',
+        path: '/sales/price-campaigns',
+        icon: Tags,
+        access: 'user',
+        permission: 'sale.discount',
+      },
+      {
+        name: 'موافقات المبيعات',
+        path: '/sales/approvals',
+        icon: ClipboardCheck,
+        access: 'user',
+        permission: 'sales.approval.view',
+      },
+      {
+        name: 'لوحة تحكم الكاشير',
+        path: '/cashier',
+        icon: LayoutDashboard,
+        access: 'user',
+        permissions: [
+          'pos.session.open',
+          'pos.session.close',
+          'pos.session.manage',
+          'pos.terminal.manage',
+        ],
+      },
+      {
+        name: 'جلسات الكاشير',
+        path: '/sessions',
+        icon: Clock,
+        access: 'user',
+        permission: 'pos.session.manage',
+      },
     ],
-    relatedRoutes: [
-      { path: '/sales/:id', label: 'تفاصيل المبيعة', access: 'user' },
-    ]
+    relatedRoutes: [{ path: '/sales/:id', label: 'تفاصيل المبيعة', access: 'user' }],
   },
 
   {
@@ -117,10 +187,22 @@ export const menuConfig = [
     icon: Undo2,
     access: 'user',
     items: [
-      { name: 'إدارة المرتجعات', path: '/returns', icon: Undo2, access: 'user', permission: 'return.view' },
-      { name: 'سجل المرتجعات', path: '/returns/history', icon: History, access: 'user', permission: 'return.view' },
+      {
+        name: 'إدارة المرتجعات',
+        path: '/returns',
+        icon: Undo2,
+        access: 'user',
+        permission: 'return.view',
+      },
+      {
+        name: 'سجل المرتجعات',
+        path: '/returns/history',
+        icon: History,
+        access: 'user',
+        permission: 'return.view',
+      },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   {
@@ -129,10 +211,22 @@ export const menuConfig = [
     icon: ClipboardList,
     access: 'user',
     items: [
-      { name: 'طلبات الضمان', path: '/warranty', icon: Shield, access: 'user', permission: 'warranty.view' },
-      { name: 'صيانة الأجهزة', path: '/repairs', icon: CalendarCheck, access: 'user', permission: 'sale.view' },
+      {
+        name: 'طلبات الضمان',
+        path: '/warranty',
+        icon: Shield,
+        access: 'user',
+        permission: 'warranty.view',
+      },
+      {
+        name: 'صيانة الأجهزة',
+        path: '/repairs',
+        icon: CalendarCheck,
+        access: 'user',
+        permission: 'sale.view',
+      },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   {
@@ -141,12 +235,22 @@ export const menuConfig = [
     icon: ShoppingBag,
     access: 'user',
     items: [
-      { name: 'إدارة المشتريات', path: '/purchases', icon: ShoppingBag, access: 'user', permission: 'purchase.view' },
-      { name: 'سجل المشتريات', path: '/purchases/history', icon: History, access: 'user', permission: 'purchase.view' },
+      {
+        name: 'إدارة المشتريات',
+        path: '/purchases',
+        icon: ShoppingBag,
+        access: 'user',
+        permission: 'purchase.view',
+      },
+      {
+        name: 'سجل المشتريات',
+        path: '/purchases/history',
+        icon: History,
+        access: 'user',
+        permission: 'purchase.view',
+      },
     ],
-    relatedRoutes: [
-      { path: '/purchases/:id', label: 'تفاصيل المشتريات', access: 'user' },
-    ]
+    relatedRoutes: [{ path: '/purchases/:id', label: 'تفاصيل المشتريات', access: 'user' }],
   },
 
   {
@@ -155,16 +259,52 @@ export const menuConfig = [
     icon: Package2,
     access: 'user',
     items: [
-      { name: 'إدارة المنتجات', path: '/products', icon: Package2, access: 'user', permission: 'product.view' },
-      { name: 'إدارة المخزون', path: '/inventory', icon: Warehouse, access: 'user', permission: 'inventory.view' },
-      { name: 'إدارة التصنيفات', path: '/inventory/categories', icon: Tags, access: 'user', permission: 'category.view' },
-      { name: 'إدارة الفروع', path: '/branches', icon: Building2, access: 'user', permission: 'branch.view' },
-      { name: 'توزيع جماعي', path: '/branches/bulk-distribution', icon: Share2, access: 'user', permission: 'inventory.transfer' },
-      { name: 'الرصيد الافتتاحي', path: '/opening-balance', icon: CreditCard, access: 'user', permission: 'accounting.opening_balance.commit' },
+      {
+        name: 'إدارة المنتجات',
+        path: '/products',
+        icon: Package2,
+        access: 'user',
+        permission: 'product.view',
+      },
+      {
+        name: 'إدارة المخزون',
+        path: '/inventory',
+        icon: Warehouse,
+        access: 'user',
+        permission: 'inventory.view',
+      },
+      {
+        name: 'إدارة التصنيفات',
+        path: '/inventory/categories',
+        icon: Tags,
+        access: 'user',
+        permission: 'category.view',
+      },
+      {
+        name: 'إدارة الفروع',
+        path: '/branches',
+        icon: Building2,
+        access: 'user',
+        permission: 'branch.view',
+      },
+      {
+        name: 'توزيع جماعي',
+        path: '/branches/bulk-distribution',
+        icon: Share2,
+        access: 'user',
+        permission: 'inventory.transfer',
+      },
+      {
+        name: 'الرصيد الافتتاحي',
+        path: '/opening-balance',
+        icon: CreditCard,
+        access: 'user',
+        permission: 'accounting.opening_balance.commit',
+      },
     ],
     relatedRoutes: [
       { path: '/branches/:id', label: 'تفاصيل الفرع', access: 'user', permission: 'branch.view' },
-    ]
+    ],
   },
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -177,13 +317,25 @@ export const menuConfig = [
     icon: Users,
     access: 'user',
     items: [
-      { name: 'العملاء', path: '/customers', icon: Users, access: 'user', permission: 'customer.view' },
-      { name: 'الموردين', path: '/suppliers', icon: Truck, access: 'user', permission: 'supplier.view' },
+      {
+        name: 'العملاء',
+        path: '/customers',
+        icon: Users,
+        access: 'user',
+        permission: 'customer.view',
+      },
+      {
+        name: 'الموردين',
+        path: '/suppliers',
+        icon: Truck,
+        access: 'user',
+        permission: 'supplier.view',
+      },
     ],
     relatedRoutes: [
       { path: '/contacts/:type/:id/details', label: 'تفاصيل الجهة', access: 'user' },
       { path: '/contacts/:type/:id/statement', label: 'كشف حساب', access: 'user' },
-    ]
+    ],
   },
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -196,13 +348,42 @@ export const menuConfig = [
     icon: Wallet,
     access: 'user',
     items: [
-      { name: 'العمليات المالية', path: '/payments', icon: Banknote, access: 'user', permissions: ['sale.payment.create', 'purchase.payment.create', 'report.financial'] },
-      { name: 'طرق الدفع', path: '/payment-methods', icon: CreditCard, access: 'user', permission: 'payment_method.view' },
-      { name: 'سندات القبض والصرف', path: '/vouchers', icon: Receipt, access: 'user', permission: 'voucher.view' },
-      { name: 'الفترات المحاسبية', path: '/accounting/periods', icon: CalendarCheck, access: 'user', permission: 'accounting.period.manage' },
-      { name: 'مساهمات المالك', path: '/accounting/owner-contributions', icon: Wallet, access: 'admin' },
+      {
+        name: 'العمليات المالية',
+        path: '/payments',
+        icon: Banknote,
+        access: 'user',
+        permissions: ['sale.payment.create', 'purchase.payment.create', 'report.financial'],
+      },
+      {
+        name: 'طرق الدفع',
+        path: '/payment-methods',
+        icon: CreditCard,
+        access: 'user',
+        permission: 'payment_method.view',
+      },
+      {
+        name: 'سندات القبض والصرف',
+        path: '/vouchers',
+        icon: Receipt,
+        access: 'user',
+        permission: 'voucher.view',
+      },
+      {
+        name: 'الفترات المحاسبية',
+        path: '/accounting/periods',
+        icon: CalendarCheck,
+        access: 'user',
+        permission: 'accounting.period.manage',
+      },
+      {
+        name: 'مساهمات المالك',
+        path: '/accounting/owner-contributions',
+        icon: Wallet,
+        access: 'admin',
+      },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   {
@@ -211,18 +392,88 @@ export const menuConfig = [
     icon: BarChart2,
     access: 'user',
     items: [
-      { name: 'تحليلات المبيعات', path: '/reports/sales-analytics', icon: PieChart, access: 'user', permission: 'report.sales', group: 'sales' },
-      { name: 'ملخص المبيعات', path: '/reports/sales-summary', icon: Receipt, access: 'user', permission: 'report.sales', group: 'sales' },
-      { name: 'ملخص الجلسات', path: '/reports/sessions-summary', icon: Clock, access: 'user', permission: 'report.sales', group: 'sales' },
-      { name: 'تقرير الأرباح والخسائر', path: '/reports/profit-loss', icon: TrendingUp, access: 'user', permission: 'report.financial', group: 'financial' },
-      { name: 'تقرير الصرف والقبض', path: '/reports/cash-vouchers', icon: Banknote, access: 'user', permission: 'report.financial', group: 'financial' },
-      { name: 'التقارير المحاسبية', path: '/reports/accounting', icon: BookOpen, access: 'user', permission: 'report.financial', group: 'financial' },
-      { name: 'حركة المخزون', path: '/reports/inventory-movements', icon: ArrowLeftRight, access: 'user', permission: 'report.inventory', group: 'inventory' },
-      { name: 'قيمة المخزون', path: '/reports/inventory-value', icon: TrendingUp, access: 'user', permission: 'report.inventory', group: 'inventory' },
-      { name: 'قيمة المخزون حسب الفرع', path: '/reports/inventory-value/by-branch', icon: Building2, access: 'user', permission: 'report.inventory', group: 'inventory' },
-      { name: 'سجل تدقيق النظام', path: '/reports/audit-logs', icon: ClipboardList, access: 'user', permission: 'report.financial', group: 'system' },
+      {
+        name: 'تحليلات المبيعات',
+        path: '/reports/sales-analytics',
+        icon: PieChart,
+        access: 'user',
+        permission: 'report.sales',
+        group: 'sales',
+      },
+      {
+        name: 'ملخص المبيعات',
+        path: '/reports/sales-summary',
+        icon: Receipt,
+        access: 'user',
+        permission: 'report.sales',
+        group: 'sales',
+      },
+      {
+        name: 'ملخص الجلسات',
+        path: '/reports/sessions-summary',
+        icon: Clock,
+        access: 'user',
+        permission: 'report.sales',
+        group: 'sales',
+      },
+      {
+        name: 'تقرير الأرباح والخسائر',
+        path: '/reports/profit-loss',
+        icon: TrendingUp,
+        access: 'user',
+        permission: 'report.financial',
+        group: 'financial',
+      },
+      {
+        name: 'تقرير الصرف والقبض',
+        path: '/reports/cash-vouchers',
+        icon: Banknote,
+        access: 'user',
+        permission: 'report.financial',
+        group: 'financial',
+      },
+      {
+        name: 'التقارير المحاسبية',
+        path: '/reports/accounting',
+        icon: BookOpen,
+        access: 'user',
+        permission: 'report.financial',
+        group: 'financial',
+      },
+      {
+        name: 'حركة المخزون',
+        path: '/reports/inventory-movements',
+        icon: ArrowLeftRight,
+        access: 'user',
+        permission: 'report.inventory',
+        group: 'inventory',
+      },
+      {
+        name: 'قيمة المخزون',
+        path: '/reports/inventory-value',
+        icon: TrendingUp,
+        access: 'user',
+        permission: 'report.inventory',
+        group: 'inventory',
+      },
+      {
+        name: 'قيمة المخزون حسب الفرع',
+        path: '/reports/inventory-value/by-branch',
+        icon: Building2,
+        access: 'user',
+        permission: 'report.inventory',
+        group: 'inventory',
+      },
+      {
+        name: 'سجل تدقيق النظام',
+        path: '/reports/audit-logs',
+        icon: ClipboardList,
+        access: 'user',
+        permission: 'report.financial',
+        group: 'system',
+      },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -235,11 +486,23 @@ export const menuConfig = [
     icon: Settings,
     access: 'user',
     items: [
-      { name: 'الإعدادات', path: '/settings/details', icon: Settings, access: 'user', permission: 'settings.view' },
-      { name: 'ربط حسابات المخازن', path: '/settings/branches-accounting', icon: Link, access: 'user', permission: 'settings.manage' },
+      {
+        name: 'الإعدادات',
+        path: '/settings/details',
+        icon: Settings,
+        access: 'user',
+        permission: 'settings.view',
+      },
+      {
+        name: 'ربط حسابات المخازن',
+        path: '/settings/branches-accounting',
+        icon: Link,
+        access: 'user',
+        permission: 'settings.manage',
+      },
       { name: 'إدارة المحطات', path: '/settings/terminals', icon: Layers, access: 'admin' },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   {
@@ -248,11 +511,23 @@ export const menuConfig = [
     icon: UserCog,
     access: 'user',
     items: [
-      { name: 'إدارة الموظفين والصلاحيات', path: '/users', icon: UserCog, access: 'user', permissions: ['user.view', 'role.view', 'permission.view'] },
-      { name: 'إدارة صلاحيات الأدوار', path: '/role-permissions', icon: ShieldCheck, access: 'user', permission: 'permission.assign' },
+      {
+        name: 'إدارة الموظفين والصلاحيات',
+        path: '/users',
+        icon: UserCog,
+        access: 'user',
+        permissions: ['user.view', 'role.view', 'permission.view'],
+      },
+      {
+        name: 'إدارة صلاحيات الأدوار',
+        path: '/role-permissions',
+        icon: ShieldCheck,
+        access: 'user',
+        permission: 'permission.assign',
+      },
       { name: 'سلامة البيانات', path: '/data-integrity', icon: ShieldCheck, access: 'admin' },
     ],
-    relatedRoutes: []
+    relatedRoutes: [],
   },
 
   {
@@ -265,10 +540,15 @@ export const menuConfig = [
       { name: 'الخطط', path: '/admin/plans', icon: Layers, access: 'superAdmin' },
       { name: 'المستأجرون', path: '/admin/tenants', icon: Building2, access: 'superAdmin' },
       { name: 'تدقيق المنصة', path: '/admin/audit', icon: ClipboardList, access: 'superAdmin' },
-      { name: 'صحة النظام والنسخ', path: '/admin/operations', icon: ShieldCheck, access: 'superAdmin' },
+      {
+        name: 'صحة النظام والنسخ',
+        path: '/admin/operations',
+        icon: ShieldCheck,
+        access: 'superAdmin',
+      },
     ],
-    relatedRoutes: []
-  }
+    relatedRoutes: [],
+  },
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -283,7 +563,7 @@ export const menuConfig = [
 export function patternToRegex(pattern) {
   const regexBody = pattern
     .split('/')
-    .map(part => (part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .map((part) => (part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
     .join('/')
   return new RegExp(`^${regexBody}$`)
 }
@@ -321,15 +601,15 @@ function patternsOverlap(a, b) {
  */
 export function validateMenuConfig() {
   const pathsSeen = new Map() // basePath -> where it was first seen
-  const dynamicPatterns = []  // { pattern, source }
+  const dynamicPatterns = [] // { pattern, source }
 
   function registerPath(path, source) {
     const basePath = path.split('?')[0]
     if (pathsSeen.has(basePath)) {
       throw new Error(
         `❌ DUPLICATE PATH VIOLATION: "${basePath}" is defined in both ` +
-        `"${pathsSeen.get(basePath)}" and "${source}".\n` +
-        `Each path must be defined EXACTLY ONCE across menuConfig.`
+          `"${pathsSeen.get(basePath)}" and "${source}".\n` +
+          `Each path must be defined EXACTLY ONCE across menuConfig.`,
       )
     }
     pathsSeen.set(basePath, source)
@@ -340,18 +620,18 @@ export function validateMenuConfig() {
   }
 
   function traverseItems(items, source) {
-    items.forEach(item => {
+    items.forEach((item) => {
       if (item.path) registerPath(item.path, `${source} > ${item.name}`)
       if (item.items) traverseItems(item.items, `${source} > ${item.name}`)
     })
   }
 
-  menuConfig.forEach(section => {
+  menuConfig.forEach((section) => {
     if (section.path) registerPath(section.path, section.name)
     if (section.items) traverseItems(section.items, section.name)
 
     if (section.relatedRoutes) {
-      section.relatedRoutes.forEach(route => {
+      section.relatedRoutes.forEach((route) => {
         registerPath(route.path, `${section.name} > relatedRoutes`)
       })
     }
@@ -366,8 +646,8 @@ export function validateMenuConfig() {
       if (p1.pattern !== p2.pattern && patternsOverlap(p1.pattern, p2.pattern)) {
         throw new Error(
           `❌ OVERLAPPING DYNAMIC ROUTES: "${p1.pattern}" (${p1.source}) and ` +
-          `"${p2.pattern}" (${p2.source}) can match the same concrete path. ` +
-          `Dynamic route patterns must be unambiguous.`
+            `"${p2.pattern}" (${p2.source}) can match the same concrete path. ` +
+            `Dynamic route patterns must be unambiguous.`,
         )
       }
     }
@@ -401,14 +681,14 @@ function buildBreadcrumbMap() {
   }
 
   function traverse(items, sectionName, sectionPath = null) {
-    items.forEach(item => {
+    items.forEach((item) => {
       if (item.path) {
         const basePath = item.path.split('?')[0]
         const breadcrumbItems = []
         if (sectionName) {
           breadcrumbItems.push({
             label: sectionName,
-            ...(sectionPath ? { path: sectionPath } : {})
+            ...(sectionPath ? { path: sectionPath } : {}),
           })
         }
         breadcrumbItems.push({ label: item.name, path: basePath })
@@ -419,7 +699,7 @@ function buildBreadcrumbMap() {
           access: item.access || 'user',
           permission: item.permission,
           permissions: item.permissions,
-          permissionsMode: item.permissionsMode
+          permissionsMode: item.permissionsMode,
         }
       }
       if (item.items) {
@@ -428,7 +708,7 @@ function buildBreadcrumbMap() {
     })
   }
 
-  menuConfig.forEach(section => {
+  menuConfig.forEach((section) => {
     if (section.items) {
       traverse(section.items, section.name, section.path || findFirstPath(section.items))
     } else if (section.path) {
@@ -440,20 +720,20 @@ function buildBreadcrumbMap() {
         access: section.access || 'user',
         permission: section.permission,
         permissions: section.permissions,
-        permissionsMode: section.permissionsMode
+        permissionsMode: section.permissionsMode,
       }
     }
 
     if (section.relatedRoutes && section.relatedRoutes.length > 0) {
       const sectionPath = section.path || (section.items ? findFirstPath(section.items) : null)
-      section.relatedRoutes.forEach(route => {
+      section.relatedRoutes.forEach((route) => {
         map[route.path] = {
           items: [
             {
               label: section.name,
-              ...(sectionPath ? { path: sectionPath } : {})
+              ...(sectionPath ? { path: sectionPath } : {}),
             },
-            { label: route.label || section.name }
+            { label: route.label || section.name },
           ],
           section: section.name,
           label: route.label || section.name,
@@ -461,7 +741,7 @@ function buildBreadcrumbMap() {
           permission: route.permission,
           permissions: route.permissions,
           permissionsMode: route.permissionsMode,
-          isDynamic: route.path.includes(':')
+          isDynamic: route.path.includes(':'),
         }
       })
     }
@@ -516,7 +796,7 @@ function normalizeRole(role) {
 
 function normalizePermissionNames(permissions = []) {
   return permissions
-    .map(permission => {
+    .map((permission) => {
       if (typeof permission === 'string') return permission
       return permission?.name || permission?.key || permission?.slug
     })
@@ -541,10 +821,14 @@ export function hasMenuPermission(entry, role, permissions = [], userContext = {
     Object.prototype.hasOwnProperty.call(userContext, 'tenant_id') ||
     Object.prototype.hasOwnProperty.call(userContext, 'tenantId')
   const tenantUser = Number(userContext.tenantId ?? userContext.tenant_id) > 0
-  const isPlatformSuperAdmin = hasTenantIdentity && !tenantUser && normalizeRole(role) === 'superAdmin'
-  const effectiveRole = tenantUser && normalizeRole(role) === 'superAdmin'
-    ? (userContext.isOwner ? 'admin' : 'employee')
-    : role
+  const isPlatformSuperAdmin =
+    hasTenantIdentity && !tenantUser && normalizeRole(role) === 'superAdmin'
+  const effectiveRole =
+    tenantUser && normalizeRole(role) === 'superAdmin'
+      ? userContext.isOwner
+        ? 'admin'
+        : 'employee'
+      : role
   const normalizedRole = normalizeRole(effectiveRole)
   const permissionNames = normalizePermissionNames(permissions)
 
@@ -557,13 +841,14 @@ export function hasMenuPermission(entry, role, permissions = [], userContext = {
   if (requiredPermissions.length > 0) {
     const mode = entry.permissionsMode === 'all' ? 'all' : 'any'
     return mode === 'all'
-      ? requiredPermissions.every(permission => permissionNames.includes(permission))
-      : requiredPermissions.some(permission => permissionNames.includes(permission))
+      ? requiredPermissions.every((permission) => permissionNames.includes(permission))
+      : requiredPermissions.some((permission) => permissionNames.includes(permission))
   }
 
   const access = entry.access || 'user'
   if (access === 'user') return true
-  if (access === 'manager') return MANAGER_ROLES.includes(normalizedRole) || FULL_ADMIN_ROLES.includes(normalizedRole)
+  if (access === 'manager')
+    return MANAGER_ROLES.includes(normalizedRole) || FULL_ADMIN_ROLES.includes(normalizedRole)
   if (access === 'admin') return FULL_ADMIN_ROLES.includes(normalizedRole)
   if (access === 'superAdmin') return normalizedRole === 'superAdmin'
 
@@ -601,7 +886,7 @@ const DEFAULT_ACCESSIBLE_ROUTES = [
 ]
 
 export function getDefaultRouteForUser(user) {
-  return DEFAULT_ACCESSIBLE_ROUTES.find(path => checkAccessForPath(path, user)) || '/profile'
+  return DEFAULT_ACCESSIBLE_ROUTES.find((path) => checkAccessForPath(path, user)) || '/profile'
 }
 
 /**

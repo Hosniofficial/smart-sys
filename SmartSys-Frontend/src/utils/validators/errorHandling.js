@@ -17,11 +17,11 @@
  */
 export const silentCatch = (fn, fallback = undefined) => {
   try {
-    return fn?.();
+    return fn?.()
   } catch (_) {
-    return fallback;
+    return fallback
   }
-};
+}
 
 /**
  * Silently ignore an async function execution
@@ -35,13 +35,13 @@ export const silentCatch = (fn, fallback = undefined) => {
  */
 export const silentCatchAsync = async (fn, fallback = undefined) => {
   try {
-    return await fn?.();
+    return await fn?.()
   } catch (_) {
-    return fallback;
+    return fallback
   }
-};
+}
 
 export default {
   silentCatch,
   silentCatchAsync,
-};
+}

@@ -47,7 +47,7 @@ export function useActiveRoute() {
     if (!parentItem.items) return isLeafActive(parentItem)
 
     // Check children recursively
-    return parentItem.items.some(child => {
+    return parentItem.items.some((child) => {
       if (isLeafActive(child)) return true
       if (child.items) return isActive(child)
       return false
@@ -57,6 +57,6 @@ export function useActiveRoute() {
   return {
     isLeafActive,
     isActive,
-    currentPath
+    currentPath,
   }
 }

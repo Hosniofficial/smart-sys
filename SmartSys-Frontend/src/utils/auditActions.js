@@ -7,10 +7,16 @@ const actionCategories = {
 }
 
 export const getAuditActionCategory = (action) => {
-  const value = String(action || '').trim().toLowerCase()
+  const value = String(action || '')
+    .trim()
+    .toLowerCase()
 
   for (const [category, roots] of Object.entries(actionCategories)) {
-    if (roots.some((root) => value === root || value.endsWith(`${root}d`) || value.endsWith(`${root}ed`))) {
+    if (
+      roots.some(
+        (root) => value === root || value.endsWith(`${root}d`) || value.endsWith(`${root}ed`),
+      )
+    ) {
       return category
     }
   }

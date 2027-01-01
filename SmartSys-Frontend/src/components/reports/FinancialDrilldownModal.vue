@@ -23,7 +23,11 @@
       جاري تحميل التفاصيل...
     </div>
 
-    <div v-else-if="error" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
+    <div
+      v-else-if="error"
+      class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+      role="alert"
+    >
       <p class="font-bold">{{ error }}</p>
       <button
         type="button"
@@ -54,7 +58,9 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
               <tr v-for="item in items" :key="item.journalEntryId" class="hover:bg-slate-50">
-                <td class="whitespace-nowrap px-3 py-3 font-mono text-slate-500">{{ item.entryDate }}</td>
+                <td class="whitespace-nowrap px-3 py-3 font-mono text-slate-500">
+                  {{ item.entryDate }}
+                </td>
                 <td class="px-3 py-3">
                   <button
                     type="button"
@@ -63,12 +69,22 @@
                   >
                     قيد {{ item.journalEntryId }}
                   </button>
-                  <p class="mt-1 max-w-xs truncate text-slate-500">{{ item.entryDescription || '—' }}</p>
+                  <p class="mt-1 max-w-xs truncate text-slate-500">
+                    {{ item.entryDescription || '—' }}
+                  </p>
                 </td>
-                <td class="px-3 py-3 text-slate-600">{{ item.referenceType }} #{{ item.referenceId ?? '—' }}</td>
-                <td class="px-3 py-3 text-left font-mono text-emerald-700">{{ formatAmount(item.inflow) }}</td>
-                <td class="px-3 py-3 text-left font-mono text-rose-700">{{ formatAmount(item.outflow) }}</td>
-                <td class="px-3 py-3 text-left font-mono font-bold">{{ formatAmount(item.net) }}</td>
+                <td class="px-3 py-3 text-slate-600">
+                  {{ item.referenceType }} #{{ item.referenceId ?? '—' }}
+                </td>
+                <td class="px-3 py-3 text-left font-mono text-emerald-700">
+                  {{ formatAmount(item.inflow) }}
+                </td>
+                <td class="px-3 py-3 text-left font-mono text-rose-700">
+                  {{ formatAmount(item.outflow) }}
+                </td>
+                <td class="px-3 py-3 text-left font-mono font-bold">
+                  {{ formatAmount(item.net) }}
+                </td>
                 <td class="px-3 py-3">
                   <button
                     v-if="sourceRoute(item)"
@@ -85,8 +101,13 @@
           </table>
         </div>
 
-        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>إجمالي القيود: {{ pagination.total }} — الصفحة {{ pagination.page }} من {{ pagination.pages }}</span>
+        <div
+          class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500"
+        >
+          <span
+            >إجمالي القيود: {{ pagination.total }} — الصفحة {{ pagination.page }} من
+            {{ pagination.pages }}</span
+          >
           <div class="flex gap-2">
             <button
               type="button"
@@ -111,9 +132,18 @@
 
     <template v-else-if="entryDetails?.entry">
       <div class="mb-5 grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-4 text-xs sm:grid-cols-3">
-        <div><span class="text-slate-400">البيان:</span> <strong>{{ entryDetails.entry.description || '—' }}</strong></div>
-        <div><span class="text-slate-400">نوع المرجع:</span> <strong>{{ entryDetails.entry.referenceType || '—' }}</strong></div>
-        <div><span class="text-slate-400">الحالة:</span> <strong>{{ entryDetails.entry.status || '—' }}</strong></div>
+        <div>
+          <span class="text-slate-400">البيان:</span>
+          <strong>{{ entryDetails.entry.description || '—' }}</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">نوع المرجع:</span>
+          <strong>{{ entryDetails.entry.referenceType || '—' }}</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">الحالة:</span>
+          <strong>{{ entryDetails.entry.status || '—' }}</strong>
+        </div>
       </div>
 
       <div class="mb-4 flex flex-wrap gap-2">
@@ -157,15 +187,23 @@
             <tr v-for="(line, index) in entryDetails.lines" :key="`${line.accountId}-${index}`">
               <td class="px-3 py-3 font-bold">{{ line.accountCode }} — {{ line.accountName }}</td>
               <td class="px-3 py-3 text-slate-500">{{ line.description || '—' }}</td>
-              <td class="px-3 py-3 text-left font-mono text-rose-700">{{ formatAmount(line.debitAmount) }}</td>
-              <td class="px-3 py-3 text-left font-mono text-emerald-700">{{ formatAmount(line.creditAmount) }}</td>
+              <td class="px-3 py-3 text-left font-mono text-rose-700">
+                {{ formatAmount(line.debitAmount) }}
+              </td>
+              <td class="px-3 py-3 text-left font-mono text-emerald-700">
+                {{ formatAmount(line.creditAmount) }}
+              </td>
             </tr>
           </tbody>
           <tfoot class="border-t-2 border-slate-200 bg-slate-50 font-bold">
             <tr>
               <td colspan="2" class="px-3 py-3">الإجمالي</td>
-              <td class="px-3 py-3 text-left font-mono text-rose-700">{{ formatAmount(entryDetails.debitTotal) }}</td>
-              <td class="px-3 py-3 text-left font-mono text-emerald-700">{{ formatAmount(entryDetails.creditTotal) }}</td>
+              <td class="px-3 py-3 text-left font-mono text-rose-700">
+                {{ formatAmount(entryDetails.debitTotal) }}
+              </td>
+              <td class="px-3 py-3 text-left font-mono text-emerald-700">
+                {{ formatAmount(entryDetails.creditTotal) }}
+              </td>
             </tr>
           </tfoot>
         </table>
@@ -187,7 +225,7 @@ const props = defineProps({
   startDate: { type: String, default: '' },
   endDate: { type: String, default: '' },
   branchId: { type: [String, Number], default: null },
-  initialJournalEntryId: { type: [String, Number], default: null }
+  initialJournalEntryId: { type: [String, Number], default: null },
 })
 const emit = defineEmits(['close'])
 const router = useRouter()
@@ -219,7 +257,10 @@ async function openSource(record) {
 }
 
 async function loadList(page = 1) {
-  if (!props.cashFlowLine?.referenceType || (!props.cashFlowLine?.accountId && !props.cashFlowLine?.accountCode)) {
+  if (
+    !props.cashFlowLine?.referenceType ||
+    (!props.cashFlowLine?.accountId && !props.cashFlowLine?.accountCode)
+  ) {
     error.value = 'بيانات الحساب أو نوع المرجع غير مكتملة.'
     return
   }
@@ -238,7 +279,7 @@ async function loadList(page = 1) {
       endDate: props.endDate || undefined,
       branchId: props.branchId || undefined,
       page,
-      perPage: pagination.value.perPage
+      perPage: pagination.value.perPage,
     })
     if (version !== requestVersion) return
     const envelope = response?.data
@@ -252,11 +293,14 @@ async function loadList(page = 1) {
       page: pageData.page ?? pageData.currentPage ?? pageData.current_page ?? 1,
       perPage: pageData.perPage ?? pageData.per_page ?? pagination.value.perPage,
       total: pageData.total,
-      pages: pageData.pages ?? pageData.lastPage ?? pageData.last_page ?? 0
+      pages: pageData.pages ?? pageData.lastPage ?? pageData.last_page ?? 0,
     }
   } catch (requestError) {
     if (version === requestVersion) {
-      error.value = requestError?.response?.data?.message || requestError?.message || 'تعذر تحميل تفاصيل التدفق النقدي.'
+      error.value =
+        requestError?.response?.data?.message ||
+        requestError?.message ||
+        'تعذر تحميل تفاصيل التدفق النقدي.'
     }
   } finally {
     if (version === requestVersion) loading.value = false
@@ -286,7 +330,8 @@ async function loadEntry(entryId) {
     entryDetails.value = data
   } catch (requestError) {
     if (version === requestVersion) {
-      error.value = requestError?.response?.data?.message || requestError?.message || 'تعذر تحميل تفاصيل القيد.'
+      error.value =
+        requestError?.response?.data?.message || requestError?.message || 'تعذر تحميل تفاصيل القيد.'
     }
   } finally {
     if (version === requestVersion) loading.value = false
@@ -314,7 +359,7 @@ watch(
     props.startDate,
     props.endDate,
     props.branchId,
-    props.initialJournalEntryId
+    props.initialJournalEntryId,
   ],
   ([isOpen]) => {
     if (!isOpen) {
@@ -327,6 +372,6 @@ watch(
       loadList(1)
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 </script>

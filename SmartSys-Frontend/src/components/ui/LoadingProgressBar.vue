@@ -14,23 +14,34 @@
 defineProps({
   label: {
     type: String,
-    default: 'جارٍ التحميل'
+    default: 'جارٍ التحميل',
   },
   global: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
 </script>
 
 <style scoped>
-.loading-progress-bar { pointer-events: none; }
-.loading-progress-bar__progress { animation: loading-progress 1.2s ease-in-out infinite; }
+.loading-progress-bar {
+  pointer-events: none;
+}
+.loading-progress-bar__progress {
+  animation: loading-progress 1.2s ease-in-out infinite;
+}
 @keyframes loading-progress {
-  0% { transform: translateX(300%); }
-  100% { transform: translateX(-300%); }
+  0% {
+    transform: translateX(300%);
+  }
+  100% {
+    transform: translateX(-300%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loading-progress-bar__progress { animation: none; transform: translateX(0); }
+  .loading-progress-bar__progress {
+    animation: none;
+    transform: translateX(0);
+  }
 }
 </style>

@@ -1,4 +1,4 @@
-import apiClient from '@/config/axios';
+import apiClient from '@/config/axios'
 
 export const notificationsService = {
   list(params, { skipLoader = false } = {}) {
@@ -6,13 +6,13 @@ export const notificationsService = {
     return apiClient.get('/notifications', {
       params,
       timeout: 30000,
-      ...(skipLoader ? { meta: { skipLoader: true } } : {})
-    });
+      ...(skipLoader ? { meta: { skipLoader: true } } : {}),
+    })
   },
 
   markAsRead(notificationId) {
-    return apiClient.put(`/notifications/${notificationId}/read`);
+    return apiClient.put(`/notifications/${notificationId}/read`)
   },
-};
+}
 
-export default notificationsService;
+export default notificationsService

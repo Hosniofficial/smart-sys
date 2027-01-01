@@ -1,32 +1,30 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import returnsService from '@/services/returns';
-import { useStatementStore } from '@/stores/statement/statementStore';
-import { useProductStore } from '@/stores/product/productStore';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import returnsService from '@/services/returns'
+import { useStatementStore } from '@/stores/statement/statementStore'
+import { useProductStore } from '@/stores/product/productStore'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useReturnStore = defineStore('return', () => {
-
   // Cache TTL
   const TTL = {
-    returnsList:   3 * 60 * 1000, // 3 دقائق (يتغير كثيراً)
+    returnsList: 3 * 60 * 1000, // 3 دقائق (يتغير كثيراً)
     returnDetails: 5 * 60 * 1000, // 5 دقائق
     searchReturns: 2 * 60 * 1000, // دقيقتان
-  };
+  }
 
-  const returnsList          = ref({});
-  const returnsListFetchedAt = ref({});
-  const returnsListInFlight  = ref(null);
+  const returnsList = ref({})
+  const returnsListFetchedAt = ref({})
+  const returnsListInFlight = ref(null)
 
-  const detailsCache          = ref({});
-  const detailsCacheFetchedAt = ref({});
+  const detailsCache = ref({})
+  const detailsCacheFetchedAt = ref({})
 
-  const searchCache          = ref({});
-  const searchCacheFetchedAt = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // fetchReturnsList
   /**
@@ -38,105 +36,110 @@ export const useReturnStore = defineStore('return', () => {
   const fetchReturnsList = async ({
     type,
     branchId = null,
-    page     = 1,
-    perPage  = 50,
-    status   = null,
-    partyId  = null,
+    page = 1,
+    perPage = 50,
+    status = null,
+    partyId = null,
     dateFrom = null,
-    dateTo   = null,
-    search   = null,
-    force    = false,
-    signal   = null,
+    dateTo = null,
+    search = null,
+    force = false,
+    signal = null,
   } = {}) => {
     try {
       if (!type) {
         return {
           status: 'error',
-          data:   { items: [], total: 0, page: 1, perPage },
-          message: 'Return type is required (sales/purchase)'
-        };
+          data: { items: [], total: 0, page: 1, perPage },
+          message: 'Return type is required (sales/purchase)',
+        }
       }
 
       const cacheKey = [
-        type, branchId || 'all', page, perPage,
-        status || 'all', partyId || 'all', search || 'all',
-        dateFrom || 'all', dateTo || 'all',
-      ].join('_');
+        type,
+        branchId || 'all',
+        page,
+        perPage,
+        status || 'all',
+        partyId || 'all',
+        search || 'all',
+        dateFrom || 'all',
+        dateTo || 'all',
+      ].join('_')
 
-      const cached   = returnsList.value[cacheKey];
-      const cachedAt = returnsListFetchedAt.value[cacheKey];
+      const cached = returnsList.value[cacheKey]
+      const cachedAt = returnsListFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.returnsList)) {
         return {
           status: 'success',
-          data:   cached,
-          message: null
-        };
+          data: cached,
+          message: null,
+        }
       }
 
       if (!force && returnsListInFlight.value?.[cacheKey]) {
-        const result = await returnsListInFlight.value[cacheKey];
+        const result = await returnsListInFlight.value[cacheKey]
         return {
           status: 'success',
-          data:   result,
-          message: null
-        };
+          data: result,
+          message: null,
+        }
       }
 
       const promise = (async () => {
         try {
-          const params   = { page: String(page), perPage: String(perPage) };
-          params.type = type === 'sales' ? 'sale' : 'purchase';
+          const params = { page: String(page), perPage: String(perPage) }
+          params.type = type === 'sales' ? 'sale' : 'purchase'
 
-          if (branchId) params.branchId = String(branchId);
-          if (status)   params.status    = status;
+          if (branchId) params.branchId = String(branchId)
+          if (status) params.status = status
           if (partyId) {
-            params[type === 'sales' ? 'customerId' : 'supplierId'] = String(partyId);
+            params[type === 'sales' ? 'customerId' : 'supplierId'] = String(partyId)
           }
-          if (dateFrom) params.startDate = dateFrom;
-          if (dateTo)   params.endDate   = dateTo;
-          if (search)   params.search     = search;
+          if (dateFrom) params.startDate = dateFrom
+          if (dateTo) params.endDate = dateTo
+          if (search) params.search = search
 
-          const response = await returnsService.list(type, params, signal);
-          const raw      = response?.data?.data ?? {};
-          const meta     = response?.data?.meta || {};
-          const list     = Array.isArray(raw) ? raw : (raw.items || []);
+          const response = await returnsService.list(type, params, signal)
+          const raw = response?.data?.data ?? {}
+          const meta = response?.data?.meta || {}
+          const list = Array.isArray(raw) ? raw : raw.items || []
 
           const structuredResponse = {
-            items:   list,
-            total:   parseInt(meta.total ?? list.length) || 0,
-            page:    parseInt(meta.page ?? page) || 1,
+            items: list,
+            total: parseInt(meta.total ?? list.length) || 0,
+            page: parseInt(meta.page ?? page) || 1,
             perPage: parseInt(meta.perPage ?? perPage) || 50,
             meta,
-          };
+          }
 
-          returnsList.value[cacheKey]          = structuredResponse;
-          returnsListFetchedAt.value[cacheKey] = nowMs();
-          return structuredResponse;
+          returnsList.value[cacheKey] = structuredResponse
+          returnsListFetchedAt.value[cacheKey] = nowMs()
+          return structuredResponse
         } finally {
-          if (returnsListInFlight.value?.[cacheKey])
-            delete returnsListInFlight.value[cacheKey];
+          if (returnsListInFlight.value?.[cacheKey]) delete returnsListInFlight.value[cacheKey]
         }
-      })();
+      })()
 
-      if (!returnsListInFlight.value) returnsListInFlight.value = {};
-      returnsListInFlight.value[cacheKey] = promise;
-      const result = await promise;
+      if (!returnsListInFlight.value) returnsListInFlight.value = {}
+      returnsListInFlight.value[cacheKey] = promise
+      const result = await promise
 
       return {
         status: 'success',
-        data:   result,
-        message: null
-      };
+        data: result,
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchReturnsList failed:', err);
+      console.error('fetchReturnsList failed:', err)
       return {
         status: 'error',
-        data:   { items: [], total: 0, page: 1, perPage },
-        message: err.response?.data?.message || err.message
-      };
+        data: { items: [], total: 0, page: 1, perPage },
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // fetchReturnDetails
   /**
@@ -150,43 +153,43 @@ export const useReturnStore = defineStore('return', () => {
       if (!returnId || !type) {
         return {
           status: 'error',
-          data:   null,
-          message: 'Return ID and type are required'
-        };
+          data: null,
+          message: 'Return ID and type are required',
+        }
       }
 
-      const cacheKey = `${type}_${returnId}`;
-      const cached   = detailsCache.value[cacheKey];
-      const cachedAt = detailsCacheFetchedAt.value[cacheKey];
+      const cacheKey = `${type}_${returnId}`
+      const cached = detailsCache.value[cacheKey]
+      const cachedAt = detailsCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.returnDetails)) {
         return {
           status: 'success',
-          data:   cached,
-          message: null
-        };
+          data: cached,
+          message: null,
+        }
       }
 
-      const response = await returnsService.get(type, returnId, signal);
-      const data     = response?.data?.data;
+      const response = await returnsService.get(type, returnId, signal)
+      const data = response?.data?.data
 
-      detailsCache.value[cacheKey]          = data;
-      detailsCacheFetchedAt.value[cacheKey] = nowMs();
+      detailsCache.value[cacheKey] = data
+      detailsCacheFetchedAt.value[cacheKey] = nowMs()
 
       return {
         status: 'success',
         data,
-        message: null
-      };
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchReturnDetails failed:', err);
+      console.error('fetchReturnDetails failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // searchReturns
   /**
@@ -199,56 +202,56 @@ export const useReturnStore = defineStore('return', () => {
     type,
     query,
     branchId = null,
-    limit    = 50,
-    force    = false,
-    signal   = null,
+    limit = 50,
+    force = false,
+    signal = null,
   } = {}) => {
     try {
       if (!type || !query || query.trim().length < 2) {
         return {
           status: 'success',
-          data:   [],
-          message: null
-        };
+          data: [],
+          message: null,
+        }
       }
 
-      const q        = query.trim();
-      const cacheKey = `${type}_${q}_${branchId || 'all'}_${limit}`;
-      const cached   = searchCache.value[cacheKey];
-      const cachedAt = searchCacheFetchedAt.value[cacheKey];
+      const q = query.trim()
+      const cacheKey = `${type}_${q}_${branchId || 'all'}_${limit}`
+      const cached = searchCache.value[cacheKey]
+      const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.searchReturns)) {
         return {
           status: 'success',
-          data:   cached,
-          message: null
-        };
+          data: cached,
+          message: null,
+        }
       }
 
-      const params   = { search: q, limit: String(limit) };
-      if (branchId) params.branchId = String(branchId);
+      const params = { search: q, limit: String(limit) }
+      if (branchId) params.branchId = String(branchId)
 
-      const response = await returnsService.search(type, params, signal);
-      const data     = response?.data?.data || [];
-      const list     = Array.isArray(data) ? data : (data?.items || []);
+      const response = await returnsService.search(type, params, signal)
+      const data = response?.data?.data || []
+      const list = Array.isArray(data) ? data : data?.items || []
 
-      searchCache.value[cacheKey]          = list;
-      searchCacheFetchedAt.value[cacheKey] = nowMs();
+      searchCache.value[cacheKey] = list
+      searchCacheFetchedAt.value[cacheKey] = nowMs()
 
       return {
         status: 'success',
-        data:   list,
-        message: null
-      };
+        data: list,
+        message: null,
+      }
     } catch (err) {
-      console.error('searchReturns failed:', err);
+      console.error('searchReturns failed:', err)
       return {
         status: 'error',
-        data:   [],
-        message: err.response?.data?.message || err.message
-      };
+        data: [],
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // createReturn
   /**
@@ -258,65 +261,65 @@ export const useReturnStore = defineStore('return', () => {
    */
   const createReturn = async (payload) => {
     try {
-      const response = await returnsService.create(payload);
+      const response = await returnsService.create(payload)
 
       // ✅ تحديث تلقائي للكميات — امسح cache المنتجات في المستودع المتأثر
-      const productStore = useProductStore();
+      const productStore = useProductStore()
       if (payload?.branchId) {
-        productStore.invalidateCacheForBranch(payload.branchId);
+        productStore.invalidateCacheForBranch(payload.branchId)
       }
 
-      clearReturnsListCache();
-      clearSearchCache();
-      const statementStore = useStatementStore();
-      if (payload?.returnType === 'sale') statementStore.clearCustomerCache();
-      else if (payload?.returnType === 'purchase') statementStore.clearSupplierCache();
+      clearReturnsListCache()
+      clearSearchCache()
+      const statementStore = useStatementStore()
+      if (payload?.returnType === 'sale') statementStore.clearCustomerCache()
+      else if (payload?.returnType === 'purchase') statementStore.clearSupplierCache()
 
       return {
         status: 'success',
-        data:   response?.data?.data || {},
-        message: null
-      };
+        data: response?.data?.data || {},
+        message: null,
+      }
     } catch (err) {
-      console.error('createReturn failed:', err);
+      console.error('createReturn failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // Computed Getters
   const getReturnById = (returnId, type) =>
-    computed(() => detailsCache.value[`${type}_${returnId}`]);
+    computed(() => detailsCache.value[`${type}_${returnId}`])
 
   // Cache Clearers
   const clear = () => {
-    returnsList.value          = {};
-    returnsListFetchedAt.value = {};
-    returnsListInFlight.value  = null;
-    detailsCache.value          = {};
-    detailsCacheFetchedAt.value = {};
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    returnsList.value = {}
+    returnsListFetchedAt.value = {}
+    returnsListInFlight.value = null
+    detailsCache.value = {}
+    detailsCacheFetchedAt.value = {}
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearReturnsListCache = () => {
-    returnsList.value          = {};
-    returnsListFetchedAt.value = {};
-    returnsListInFlight.value  = null;
-  };
+    returnsList.value = {}
+    returnsListFetchedAt.value = {}
+    returnsListInFlight.value = null
+  }
 
   const clearDetailsCache = () => {
-    detailsCache.value          = {};
-    detailsCacheFetchedAt.value = {};
-  };
+    detailsCache.value = {}
+    detailsCacheFetchedAt.value = {}
+  }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   // Return
   return {
@@ -339,5 +342,5 @@ export const useReturnStore = defineStore('return', () => {
     clearReturnsListCache,
     clearDetailsCache,
     clearSearchCache,
-  };
-});
+  }
+})

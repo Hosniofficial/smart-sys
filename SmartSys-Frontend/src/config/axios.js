@@ -1,52 +1,58 @@
 // src/config/axios.js
-import axios from 'axios';
-import { useAuthStore, getRouter } from '@/stores/auth/authStore';
-import { useTenantContextStore } from '@/stores/tenantContext/tenantContextStore';
-import { useUiStore } from '@/stores/ui/uiStore';
-import { logger } from '@/utils/services';
-import { deviceFingerprint } from '@/utils/helpers';
+import axios from 'axios'
+import { useAuthStore, getRouter } from '@/stores/auth/authStore'
+import { useTenantContextStore } from '@/stores/tenantContext/tenantContextStore'
+import { useUiStore } from '@/stores/ui/uiStore'
+import { logger } from '@/utils/services'
+import { deviceFingerprint } from '@/utils/helpers'
 
 // Safe JSON parse for localStorage values
 const safeParseUser = (raw) => {
-  try { return raw ? JSON.parse(raw) : null; } catch { return null; }
-};
+  try {
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
 
 // Auto-detect Base URL based on environment
 function getBaseURL() {
   // In development: use VITE_API_BASE_URL directly (should contain full path)
   if (import.meta.env.MODE === 'development') {
     // VITE_API_BASE_URL should be: http://localhost:8000/api/v1
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
     if (apiBaseUrl) {
-      return apiBaseUrl;
+      return apiBaseUrl
     }
     // Fallback if VITE_API_BASE_URL not set
-    return 'http://localhost:8000/api/v1';
+    return 'http://localhost:8000/api/v1'
   }
-  
+
   // In production: use VITE_API_BASE_URL if set
   if (import.meta.env.VITE_API_BASE_URL) {
-    return import.meta.env.VITE_API_BASE_URL;
+    return import.meta.env.VITE_API_BASE_URL
   }
-  
+
   // Default for production: use the same-origin Cloudflare Pages API proxy
-  return '/api/v1';
+  return '/api/v1'
 }
 
 function finishGlobalLoader(config) {
-  if (!config?.meta?.loaderShown) return;
+  if (!config?.meta?.loaderShown) return
 
-  config.meta.loaderShown = false;
+  config.meta.loaderShown = false
   try {
-    useUiStore().hideLoader();
-  } catch (_) { /* store not ready */ }
+    useUiStore().hideLoader()
+  } catch (_) {
+    /* store not ready */
+  }
 }
 
 const apiClient = axios.create({
   baseURL: getBaseURL(),
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   },
   // withCredentials: true is required so the browser sends the HttpOnly
@@ -54,101 +60,112 @@ const apiClient = axios.create({
   // /auth/logout, and /auth/logout-all-devices.
   withCredentials: true,
   timeout: 30000, // 30 seconds for Render cold starts
-});
+})
 
 // Register BASE_URL for development and testing
 if (import.meta.env.MODE === 'development') {
-  logger.debug(`[API Config] Mode: ${import.meta.env.MODE}, Base URL: ${apiClient.defaults.baseURL}`);
+  logger.debug(
+    `[API Config] Mode: ${import.meta.env.MODE}, Base URL: ${apiClient.defaults.baseURL}`,
+  )
 }
 apiClient.interceptors.request.use(
   async (config) => {
     // Proactive token refresh
     // Skip on: refresh endpoint, explicit skipTokenRefresh flag
     try {
-      const skipTokenRefresh = config.meta?.skipTokenRefresh || 
-                              config.url?.includes('/auth/refresh') || 
-                              config.url?.includes('/auth/verify-email');
-      
+      const skipTokenRefresh =
+        config.meta?.skipTokenRefresh ||
+        config.url?.includes('/auth/refresh') ||
+        config.url?.includes('/auth/verify-email')
+
       if (!skipTokenRefresh) {
-        const authStore = useAuthStore();
-        await authStore.checkAndRefreshToken();
+        const authStore = useAuthStore()
+        await authStore.checkAndRefreshToken()
       }
     } catch (e) {
-      console.warn('Token check failed:', e);
+      console.warn('Token check failed:', e)
     }
 
     // Global loader
     try {
-      const ui = useUiStore();
+      const ui = useUiStore()
       if (!config.meta?.skipLoader) {
-        config.meta = config.meta || {};
-        ui.showLoader();
-        config.meta.loaderShown = true;
+        config.meta = config.meta || {}
+        ui.showLoader()
+        config.meta.loaderShown = true
       }
-    } catch (_) { /* store not ready */ }
+    } catch (_) {
+      /* store not ready */
+    }
 
     // Attach access token from memory (never from localStorage)
     try {
-      const authStore = useAuthStore();
+      const authStore = useAuthStore()
       if (authStore.token) {
-        config.headers.Authorization = `Bearer ${authStore.token}`;
+        config.headers.Authorization = `Bearer ${authStore.token}`
       }
-    } catch (_) { /* store not ready — header may already be set on apiClient.defaults */ }
+    } catch (_) {
+      /* store not ready — header may already be set on apiClient.defaults */
+    }
 
     // Tenant ID — from store first, localStorage fallback
-    let tenantId = null;
+    let tenantId = null
     try {
-      const authStore = useAuthStore();
-      const tenantContextStore = useTenantContextStore();
+      const authStore = useAuthStore()
+      const tenantContextStore = useTenantContextStore()
       if (authStore.isSuperAdmin && tenantContextStore.activeTenantId) {
-        tenantId = tenantContextStore.activeTenantId;
+        tenantId = tenantContextStore.activeTenantId
       } else if (authStore.user?.tenantId ?? authStore.user?.tenant_id) {
-        tenantId = authStore.user.tenantId ?? authStore.user.tenant_id;
+        tenantId = authStore.user.tenantId ?? authStore.user.tenant_id
       }
-    } catch (_) { /* ignore */ }
+    } catch (_) {
+      /* ignore */
+    }
 
     if (!tenantId) {
-      const u = safeParseUser(localStorage.getItem('user'));
-      tenantId = u?.tenantId ?? u?.tenant_id ?? null;
+      const u = safeParseUser(localStorage.getItem('user'))
+      tenantId = u?.tenantId ?? u?.tenant_id ?? null
     }
 
     if (tenantId) {
-      config.headers['X-Tenant-Id'] = tenantId;
+      config.headers['X-Tenant-Id'] = tenantId
       if (import.meta.env.MODE === 'development') {
-        logger.debug(`[API] Tenant: ${tenantId}  ${config.method?.toUpperCase()} ${config.url}`);
+        logger.debug(`[API] Tenant: ${tenantId}  ${config.method?.toUpperCase()} ${config.url}`)
       }
     }
 
     // Accept-Language
-    let locale = 'ar';
+    let locale = 'ar'
     try {
-      const authStore = useAuthStore();
-      locale = authStore.user?.locale || authStore.user?.language || 'ar';
-    } catch (_) { /* ignore */ }
-    if (locale === 'ar') {
-      locale = localStorage.getItem('locale') || localStorage.getItem('lang') || 'ar';
+      const authStore = useAuthStore()
+      locale = authStore.user?.locale || authStore.user?.language || 'ar'
+    } catch (_) {
+      /* ignore */
     }
-    config.headers['Accept-Language'] = locale;
+    if (locale === 'ar') {
+      locale = localStorage.getItem('locale') || localStorage.getItem('lang') || 'ar'
+    }
+    config.headers['Accept-Language'] = locale
 
     // Device fingerprint
     try {
-      const fingerprint = await deviceFingerprint.getFingerprint();
-      if (fingerprint) config.headers['X-Device-Fingerprint'] = fingerprint;
+      const fingerprint = await deviceFingerprint.getFingerprint()
+      if (fingerprint) config.headers['X-Device-Fingerprint'] = fingerprint
     } catch (error) {
-      logger.warn('Failed to get device fingerprint:', error);
+      logger.warn('Failed to get device fingerprint:', error)
     }
 
     // Log the full URL without duplicating baseURL when URL already contains it
-    const fullUrl = config.url?.startsWith('http') ? config.url : `${config.baseURL}${config.url}`;
-    logger.log(`[API] ${config.method?.toUpperCase()} ${fullUrl}`, config.params || '');
-    return config;
+    const fullUrl = config.url?.startsWith('http') ? config.url : `${config.baseURL}${config.url}`
+    logger.log(`[API] ${config.method?.toUpperCase()} ${fullUrl}`, config.params || '')
+    return config
   },
   (error) => {
-    logger.error('[API] Request Error:', error);
-    finishGlobalLoader(error.config);
-    return Promise.reject(error);
-  }
-);
+    logger.error('[API] Request Error:', error)
+    finishGlobalLoader(error.config)
+    return Promise.reject(error)
+  },
+)
 
 // Helper function to extract JSON from response safely.
 // The API should return one JSON value. If a PHP warning or a nested
@@ -156,70 +173,70 @@ apiClient.interceptors.request.use(
 // complete value because it is the endpoint's final response.
 function extractFirstValidJson(response) {
   if (typeof response !== 'string') {
-    return response;
+    return response
   }
 
-  const trimmed = response.trim();
-  if (!trimmed) return null;
+  const trimmed = response.trim()
+  if (!trimmed) return null
 
   if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
-    return response;
+    return response
   }
 
   try {
     // Try parsing the whole response first
-    return JSON.parse(trimmed);
+    return JSON.parse(trimmed)
   } catch (e) {
     // If full parse fails, try to find the first valid JSON object/array
-    let depth = 0;
-    let inString = false;
-    let escapeNext = false;
-    let bracketChar = trimmed[0]; // '{' or '['
-    let closeBracket = bracketChar === '{' ? '}' : ']';
-    let valueStart = -1;
-    let lastValidJson = null;
-    
+    let depth = 0
+    let inString = false
+    let escapeNext = false
+    let bracketChar = trimmed[0] // '{' or '['
+    let closeBracket = bracketChar === '{' ? '}' : ']'
+    let valueStart = -1
+    let lastValidJson = null
+
     for (let i = 0; i < trimmed.length; i++) {
-      const char = trimmed[i];
-      
+      const char = trimmed[i]
+
       if (escapeNext) {
-        escapeNext = false;
-        continue;
+        escapeNext = false
+        continue
       }
-      
+
       if (char === '\\') {
-        escapeNext = true;
-        continue;
+        escapeNext = true
+        continue
       }
-      
+
       if (char === '"') {
-        inString = !inString;
-        continue;
+        inString = !inString
+        continue
       }
-      
-      if (inString) continue;
+
+      if (inString) continue
 
       if (char === bracketChar) {
-        if (depth === 0) valueStart = i;
-        depth++;
+        if (depth === 0) valueStart = i
+        depth++
       } else if (char === closeBracket) {
-        depth--;
+        depth--
         if (depth === 0 && valueStart >= 0) {
-          const jsonStr = trimmed.substring(valueStart, i + 1);
+          const jsonStr = trimmed.substring(valueStart, i + 1)
           try {
-            lastValidJson = JSON.parse(jsonStr);
+            lastValidJson = JSON.parse(jsonStr)
           } catch {
             // Continue searching for the next complete JSON value.
           }
         }
       }
     }
-    
+
     // If multiple JSON values were concatenated, the last one is the actual
     // endpoint response. Otherwise leave the original value for the caller.
-    if (lastValidJson !== null) return lastValidJson;
-    logger.warn('Response is not clean JSON; returning raw string to caller.');
-    return response;
+    if (lastValidJson !== null) return lastValidJson
+    logger.warn('Response is not clean JSON; returning raw string to caller.')
+    return response
   }
 }
 
@@ -227,50 +244,57 @@ function extractFirstValidJson(response) {
 apiClient.interceptors.response.use(
   (response) => {
     // Global loader end (unless skipped)
-    finishGlobalLoader(response.config);
-    
-    logger.log(`[API] ${response.status} ${response.config.method.toUpperCase()} ${response.config.url}`);
-    
+    finishGlobalLoader(response.config)
+
+    logger.log(
+      `[API] ${response.status} ${response.config.method.toUpperCase()} ${response.config.url}`,
+    )
+
     // Handle the case where the response data is a string that might contain concatenated JSON
     if (typeof response.data === 'string') {
       try {
-        response.data = extractFirstValidJson(response.data);
+        response.data = extractFirstValidJson(response.data)
       } catch (e) {
-        logger.error('Failed to process response data:', e);
-        throw e;
+        logger.error('Failed to process response data:', e)
+        throw e
       }
     }
-    
+
     // Surface server warnings (e.g., journal_entry_skipped) to the user
     try {
-      const warnings = response?.data?.data?.warnings;
+      const warnings = response?.data?.data?.warnings
       if (warnings && warnings.journalEntrySkipped && typeof window.showToast === 'function') {
         const msg = warnings.skippedCount
           ? `تمت العملية مع تحذير: تم تخطي إنشاء ${warnings.skippedCount} قيد/قيود يومية بسبب إعدادات ناقصة أو قيمة صفرية.`
-          : 'تمت العملية مع تحذير: تم تخطي إنشاء قيد اليومية بسبب إعدادات ناقصة أو قيمة صفرية.';
-        window.showToast(msg, 'warning');
+          : 'تمت العملية مع تحذير: تم تخطي إنشاء قيد اليومية بسبب إعدادات ناقصة أو قيمة صفرية.'
+        window.showToast(msg, 'warning')
       }
-    } catch (_) { /* ignore toast errors */ }
+    } catch (_) {
+      /* ignore toast errors */
+    }
 
-    return response;
+    return response
   },
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config
 
     // Ensure loader is hidden on error as well
-    finishGlobalLoader(originalRequest);
+    finishGlobalLoader(originalRequest)
 
     if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
-      return Promise.reject(error);
+      return Promise.reject(error)
     }
 
     if (error.response) {
-      const { status, data } = error.response;
+      const { status, data } = error.response
 
       // 400 Bad Request on refresh = missing refresh token (new user case) — not a redirect-worthy error
-      if (status === 400 && (error.config._isRefreshRequest || error.config.url?.includes('/auth/refresh'))) {
-        logger.debug('[API] 400 on refresh — missing token (expected for new users)');
-        return Promise.reject(error);
+      if (
+        status === 400 &&
+        (error.config._isRefreshRequest || error.config.url?.includes('/auth/refresh'))
+      ) {
+        logger.debug('[API] 400 on refresh — missing token (expected for new users)')
+        return Promise.reject(error)
       }
 
       if (status === 401 && !originalRequest._retry) {
@@ -278,48 +302,54 @@ apiClient.interceptors.response.use(
         if (originalRequest._isRefreshRequest || originalRequest.url?.includes('/auth/refresh')) {
           // 401 على /auth/refresh = جلسة منتهية حقاً → redirect
           try {
-            const authStore = useAuthStore();
-            authStore.clearAuthData();
-          } catch (_) { /* ignore */ }
-          window.location.replace('/');
-          return Promise.reject(error);
+            const authStore = useAuthStore()
+            authStore.clearAuthData()
+          } catch (_) {
+            /* ignore */
+          }
+          window.location.replace('/')
+          return Promise.reject(error)
         }
 
         // Login endpoint returning 401 = wrong credentials — don't redirect, let the component handle it
         if (originalRequest.url?.includes('/auth/login')) {
-          return Promise.reject(error);
+          return Promise.reject(error)
         }
 
-        originalRequest._retry = true;
+        originalRequest._retry = true
 
         try {
-          const authStore = useAuthStore();
-          const refreshed = await authStore.refreshToken();
+          const authStore = useAuthStore()
+          const refreshed = await authStore.refreshToken()
 
           if (refreshed && authStore.token) {
-            originalRequest.headers.Authorization = `Bearer ${authStore.token}`;
-            return apiClient(originalRequest);
+            originalRequest.headers.Authorization = `Bearer ${authStore.token}`
+            return apiClient(originalRequest)
           }
         } catch (refreshError) {
-          console.error('Token refresh failed:', refreshError);
+          console.error('Token refresh failed:', refreshError)
         }
 
         // Refresh failed — clear state and redirect to login
         try {
-          const authStore = useAuthStore();
-          authStore.clearAuthData();
-        } catch (_) { /* ignore */ }
-        window.location.replace('/');
-        return Promise.reject(error);
+          const authStore = useAuthStore()
+          authStore.clearAuthData()
+        } catch (_) {
+          /* ignore */
+        }
+        window.location.replace('/')
+        return Promise.reject(error)
       }
 
       if (status === 403 && data?.errors?.errorCode === 'session_revoked') {
         try {
-          const authStore = useAuthStore();
-          authStore.clearAuthData();
-        } catch (_) { /* ignore */ }
-        window.location.replace('/');
-        return Promise.reject(error);
+          const authStore = useAuthStore()
+          authStore.clearAuthData()
+        } catch (_) {
+          /* ignore */
+        }
+        window.location.replace('/')
+        return Promise.reject(error)
       }
 
       // 402 — two distinct meanings:
@@ -328,88 +358,99 @@ apiClient.interceptors.response.use(
       //      The caller (purchaseStore, salesStore, etc.) surfaces the specific message itself.
       //      We must NOT hijack these as subscription errors.
       if (status === 402) {
-        const isLiquidityError = data?.errors?.errorCode === 'insufficient_liquidity' ||
-          originalRequest?.meta?.suppress402 === true;
+        const isLiquidityError =
+          data?.errors?.errorCode === 'insufficient_liquidity' ||
+          originalRequest?.meta?.suppress402 === true
 
         if (!isLiquidityError) {
-          const msg = data?.message || 'يرجى الترقية لمتابعة استخدام النظام';
+          const msg = data?.message || 'يرجى الترقية لمتابعة استخدام النظام'
 
           // Update auth store to mark subscription as expired
           try {
-            const authStore = useAuthStore();
-            authStore.setSubscriptionExpired(msg);
-          } catch (_) { /* ignore */ }
+            const authStore = useAuthStore()
+            authStore.setSubscriptionExpired(msg)
+          } catch (_) {
+            /* ignore */
+          }
 
           // Show toast notification (silent on /upgrade page)
           try {
-            const router = getRouter();
-            const currentPath = router?.currentRoute?.value?.path || window.location.pathname;
+            const router = getRouter()
+            const currentPath = router?.currentRoute?.value?.path || window.location.pathname
             if (!currentPath.includes('/upgrade')) {
-              if (typeof window.showToast === 'function') window.showToast(msg, 'warning');
+              if (typeof window.showToast === 'function') window.showToast(msg, 'warning')
             }
-          } catch (_) { /* ignore */ }
+          } catch (_) {
+            /* ignore */
+          }
 
-          error.message = msg;
+          error.message = msg
         }
 
         // Always reject — caller decides how to present the error
-        return Promise.reject(error);
+        return Promise.reject(error)
       }
 
       // 403 / 404 / 405 / 5xx
-      let errorMessage = data?.message || '';
+      let errorMessage = data?.message || ''
 
-switch (status) {
-  case 403:
-    errorMessage ||= 'ليس لديك صلاحية الوصول';
-    break;
-  case 404:
-    errorMessage ||= 'العنصر غير موجود';
-    break;
-  case 405:
-    errorMessage ||= 'طريقة الطلب غير مسموح بها';
-    break;
-  default:
-    if (status >= 500) {
-      errorMessage ||= 'خطأ في الخادم';
-    }
-}
+      switch (status) {
+        case 403:
+          errorMessage ||= 'ليس لديك صلاحية الوصول'
+          break
+        case 404:
+          errorMessage ||= 'العنصر غير موجود'
+          break
+        case 405:
+          errorMessage ||= 'طريقة الطلب غير مسموح بها'
+          break
+        default:
+          if (status >= 500) {
+            errorMessage ||= 'خطأ في الخادم'
+          }
+      }
 
-if (!errorMessage) {
-  errorMessage = 'حدث خطأ غير متوقع';
-}
+      if (!errorMessage) {
+        errorMessage = 'حدث خطأ غير متوقع'
+      }
 
       // suppress403: skip toast + log for expected permission-denied scenarios
-      const suppress403 = status === 403 && originalRequest?.meta?.suppress403;
+      const suppress403 = status === 403 && originalRequest?.meta?.suppress403
 
       if (suppress403) {
         // Silent — caller handles this gracefully (e.g. Setup.vue loading settings)
       } else {
-        logger.error(`[API] ${status} ${originalRequest.method.toUpperCase()} ${originalRequest.url}`, data);
+        logger.error(
+          `[API] ${status} ${originalRequest.method.toUpperCase()} ${originalRequest.url}`,
+          data,
+        )
 
         if (typeof window.showToast === 'function') {
-          window.showToast(errorMessage, 'error');
+          window.showToast(errorMessage, 'error')
         }
       }
 
-      error.message = errorMessage;
+      error.message = errorMessage
     } else if (error.request) {
-      logger.error(`[API] No response from server: ${(originalRequest?.method || 'GET').toUpperCase()} ${(originalRequest?.url || 'unknown').split('?')[0]}`, {
-        code: error.code || 'NO_RESPONSE',
-        message: error.message,
-      });
-      const isTimeout = error.code === 'ECONNABORTED';
-      error.message = isTimeout ? 'انتهت مهلة الطلب، حاول مرة أخرى' : 'لا توجد استجابة من الخادم';
+      logger.error(
+        `[API] No response from server: ${(originalRequest?.method || 'GET').toUpperCase()} ${(originalRequest?.url || 'unknown').split('?')[0]}`,
+        {
+          code: error.code || 'NO_RESPONSE',
+          message: error.message,
+        },
+      )
+      const isTimeout = error.code === 'ECONNABORTED'
+      error.message = isTimeout ? 'انتهت مهلة الطلب، حاول مرة أخرى' : 'لا توجد استجابة من الخادم'
       if (typeof window.showToast === 'function') {
-        window.showToast(error.message, 'error');
+        window.showToast(error.message, 'error')
       }
     } else {
-      error.message = 'خطأ في إعداد الطلب';
+      error.message = 'خطأ في إعداد الطلب'
     }
 
-    return Promise.reject(error);
-  }
-);
+    return Promise.reject(error)
+  },
+)
 
-export { apiClient };
-export default apiClient;
+export { apiClient }
+export default apiClient

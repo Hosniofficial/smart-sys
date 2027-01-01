@@ -1,13 +1,13 @@
 <template>
   <Transition name="busy-fade">
-    <div 
+    <div
       v-show="shouldShow"
       class="busy-indicator"
       :class="{
         'busy-indicator--overlay': overlay,
         'busy-indicator--inline': !overlay,
         'busy-indicator--small': size === 'sm',
-        'busy-indicator--block': block
+        'busy-indicator--block': block,
       }"
       role="status"
       aria-live="polite"
@@ -23,7 +23,7 @@
           </svg>
         </template>
       </div>
-      
+
       <span v-if="text" class="busy-indicator__text">{{ text }}</span>
     </div>
   </Transition>
@@ -34,16 +34,16 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
   // Type of busy animation
-  type: { 
-    type: String, 
+  type: {
+    type: String,
     default: 'dots',
-    validator: (v) => ['dots', 'spinner'].includes(v)
+    validator: (v) => ['dots', 'spinner'].includes(v),
   },
   // Size
-  size: { 
-    type: String, 
+  size: {
+    type: String,
     default: 'md',
-    validator: (v) => ['sm', 'md', 'lg'].includes(v)
+    validator: (v) => ['sm', 'md', 'lg'].includes(v),
   },
   // Text to show next to indicator
   text: { type: String, default: '' },
@@ -52,7 +52,7 @@ const props = defineProps({
   // Block display (full width)
   block: { type: Boolean, default: false },
   // Delay before showing (ms) - prevents flash on fast loads (default: 300ms)
-  delay: { type: Number, default: 300 }
+  delay: { type: Number, default: 300 },
 })
 
 const shouldShow = ref(false)
@@ -115,12 +115,24 @@ onUnmounted(() => {
   animation: busy-dot 1.4s ease-in-out infinite both;
 }
 
-.busy-indicator__dot:nth-child(1) { animation-delay: -0.32s; }
-.busy-indicator__dot:nth-child(2) { animation-delay: -0.16s; }
+.busy-indicator__dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+.busy-indicator__dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
 
 @keyframes busy-dot {
-  0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
-  40% { transform: scale(1); opacity: 1; }
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 /* Spinner Animation */
@@ -147,7 +159,9 @@ onUnmounted(() => {
 }
 
 @keyframes busy-spin {
-  100% { transform: rotate(360deg); }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Text */
@@ -168,7 +182,9 @@ onUnmounted(() => {
 /* Transition */
 .busy-fade-enter-active,
 .busy-fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .busy-fade-enter-from,

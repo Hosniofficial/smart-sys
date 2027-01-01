@@ -4,7 +4,6 @@
     :style="{ width: collapsed ? '72px' : '256px' }"
     :aria-label="'التنقل الرئيسي'"
   >
-
     <nav
       class="flex-1 overflow-y-auto custom-scroll px-2 py-4 space-y-1"
       :aria-label="'قائمة التنقل'"
@@ -18,7 +17,7 @@
           :class="[
             isActive(item)
               ? 'bg-blue-600 text-white shadow-lg'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
           ]"
           @click="$emit('navigate', item)"
         >
@@ -33,7 +32,7 @@
           :class="[
             isActive(item)
               ? 'bg-slate-100 text-blue-600'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
           ]"
           :aria-expanded="activeSection?.key === item.key"
           @click="$emit('section', item)"
@@ -64,22 +63,22 @@
 </template>
 
 <script setup>
-import {ChevronDown, ChevronLeft, ChevronRight} from '@lucide/vue'
+import { ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useActiveRoute } from '@/composables/useActiveRoute'
 
 defineProps({
   menuItems: {
     type: Array,
-    required: true
+    required: true,
   },
   collapsed: {
     type: Boolean,
-    default: true
+    default: true,
   },
   activeSection: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 })
 
 defineEmits(['section', 'navigate', 'toggle'])
@@ -88,7 +87,6 @@ const { isActive } = useActiveRoute()
 </script>
 
 <style scoped>
-
 .custom-scroll::-webkit-scrollbar-track {
   background: transparent;
 }

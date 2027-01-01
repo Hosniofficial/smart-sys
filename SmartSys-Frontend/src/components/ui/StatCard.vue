@@ -22,7 +22,7 @@ defineProps({
   // Whether the value uses the monospace font.
   mono: { type: Boolean, default: true },
   // Whether the card itself has a shadow.
-  shadow: { type: Boolean, default: false }
+  shadow: { type: Boolean, default: false },
 })
 
 const iconClass = (props) => (props.iconIsFullClass ? props.icon : `fas ${props.icon}`)
@@ -32,10 +32,7 @@ const valueSizeClass = (s) => (s === 'xl' ? 'text-xl' : 'text-2xl')
 </script>
 
 <template>
-  <div
-    class="bg-white rounded-2xl p-6 border border-gray-100"
-    :class="shadow ? 'shadow-sm' : ''"
-  >
+  <div class="bg-white rounded-2xl p-6 border border-gray-100" :class="shadow ? 'shadow-sm' : ''">
     <div class="flex justify-between items-start">
       <div class="flex-1">
         <p class="text-sm font-bold text-gray-500">{{ label }}</p>
