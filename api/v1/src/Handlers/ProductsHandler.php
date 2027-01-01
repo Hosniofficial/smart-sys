@@ -15,6 +15,7 @@ use App\Resources\ProductListResource;
 use App\Resources\ProductDetailResource;
 use App\Security\Permissions;
 use App\Services\PriceCampaignService;
+use App\Services\Eta\EtaTaxTypeRegistry;
 
 /**
  * Handles product search, reads, CRUD operations, and unit lookup.
@@ -572,6 +573,7 @@ class ProductsHandler extends BaseHandler
 
             $nullableNumeric = static fn ($value) =>
                 is_string($value) && trim($value) === '' ? null : $value;
+            $etaFields = $this->normalizeEtaProductFields($data);
 
             $pendingProductCode = 'TMP-' . bin2hex(random_bytes(16));
             $stmt = $this->db->prepare("
@@ -579,8 +581,9 @@ class ProductsHandler extends BaseHandler
                     product_code, name, sale_price, purchase_price, min_sale_price, fixed_discount_percentage, min_quantity,
                     description, active, category_id, barcode, unit_id,
                     has_expiry_date, has_serial_number, has_batch_number, tenant_id,
-                    product_type, default_expiry_date, default_batch_number, default_serial_number
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    product_type, default_expiry_date, default_batch_number, default_serial_number,
+                    eta_item_type, eta_item_code, eta_unit_type, eta_tax_type, eta_tax_subtype, eta_tax_rate
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([
                 $pendingProductCode,
@@ -602,6 +605,12 @@ class ProductsHandler extends BaseHandler
                 $data['default_expiry_date']  ?? null,
                 $data['default_batch_number'] ?? null,
                 $data['default_serial_number'] ?? null,
+                $etaFields['eta_item_type'],
+                $etaFields['eta_item_code'],
+                $etaFields['eta_unit_type'],
+                $etaFields['eta_tax_type'],
+                $etaFields['eta_tax_subtype'],
+                $etaFields['eta_tax_rate'],
             ]);
 
             $productId = (int) $this->db->lastInsertId();
@@ -930,6 +939,8 @@ class ProductsHandler extends BaseHandler
 
         try {
             $productId = (int) ($args['id'] ?? 0);
+            $etaInputPresent = $this->hasEtaProductInput($data);
+            $etaFields = $etaInputPresent ? $this->normalizeEtaProductFields($data) : [];
 
             $stmt = $this->db->prepare("
                 SELECT id FROM products
@@ -972,6 +983,12 @@ class ProductsHandler extends BaseHandler
                 if (isset($data[$bool])) {
                     $updates[] = "$bool = ?";
                     $params[]  = $data[$bool] ? 1 : 0;
+                }
+            }
+            if ($etaInputPresent) {
+                foreach ($etaFields as $field => $value) {
+                    $updates[] = "{$field} = ?";
+                    $params[] = $value;
                 }
             }
 
@@ -1038,6 +1055,11 @@ class ProductsHandler extends BaseHandler
                 'message' => 'تم تحديث المنتج بنجاح',
             ], 200);
 
+        } catch (\InvalidArgumentException $e) {
+            if ($startedTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            return $this->errorResponse($response, $e->getMessage(), 422);
         } catch (\Throwable $e) {
             if ($startedTransaction && $this->db->inTransaction()) {
                 $this->db->rollBack();
@@ -1135,4 +1157,83 @@ class ProductsHandler extends BaseHandler
         }
     }
 
+    private function hasEtaProductInput(array $data): bool
+    {
+        foreach ([
+            'eta_item_type', 'etaItemType',
+            'eta_item_code', 'etaItemCode',
+            'eta_unit_type', 'etaUnitType',
+            'eta_tax_type', 'etaTaxType',
+            'eta_tax_subtype', 'etaTaxSubtype',
+            'eta_tax_rate', 'etaTaxRate',
+        ] as $key) {
+            if (array_key_exists($key, $data)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeEtaProductFields(array $data): array
+    {
+        foreach ([
+            'eta_item_type', 'etaItemType',
+            'eta_item_code', 'etaItemCode',
+            'eta_unit_type', 'etaUnitType',
+            'eta_tax_type', 'etaTaxType',
+            'eta_tax_subtype', 'etaTaxSubtype',
+            'eta_tax_rate', 'etaTaxRate',
+        ] as $key) {
+            if (array_key_exists($key, $data) && $data[$key] !== null && !is_scalar($data[$key])) {
+                throw new \InvalidArgumentException('إحدى بيانات ETA للصنف غير صالحة.');
+            }
+        }
+
+        $fields = [
+            'eta_item_type' => strtoupper(trim((string) ($data['eta_item_type'] ?? $data['etaItemType'] ?? ''))),
+            'eta_item_code' => trim((string) ($data['eta_item_code'] ?? $data['etaItemCode'] ?? '')),
+            'eta_unit_type' => trim((string) ($data['eta_unit_type'] ?? $data['etaUnitType'] ?? '')),
+            'eta_tax_type' => strtoupper(trim((string) ($data['eta_tax_type'] ?? $data['etaTaxType'] ?? ''))),
+            'eta_tax_subtype' => trim((string) ($data['eta_tax_subtype'] ?? $data['etaTaxSubtype'] ?? '')),
+            'eta_tax_rate' => $data['eta_tax_rate'] ?? $data['etaTaxRate'] ?? null,
+        ];
+
+        $hasItemMapping = $fields['eta_item_type'] !== ''
+            || $fields['eta_item_code'] !== ''
+            || $fields['eta_unit_type'] !== '';
+        if ($hasItemMapping) {
+            if (!in_array($fields['eta_item_type'], ['EGS', 'GS1'], true)
+                || $fields['eta_item_code'] === ''
+                || $fields['eta_unit_type'] === '') {
+                throw new \InvalidArgumentException('يجب إدخال نوع كود EGS/GS1 وكود الصنف ووحدة ETA معًا.');
+            }
+        }
+
+        $hasTaxMapping = $fields['eta_tax_type'] !== '' || $fields['eta_tax_subtype'] !== '';
+        if ($hasTaxMapping) {
+            $canonicalSubtype = EtaTaxTypeRegistry::canonicalSubtype(
+                $fields['eta_tax_type'],
+                $fields['eta_tax_subtype']
+            );
+            if ($canonicalSubtype === null) {
+                throw new \InvalidArgumentException('نوع الضريبة أو النوع الفرعي غير معتمد في جداول ETA الرسمية.');
+            }
+            $fields['eta_tax_subtype'] = $canonicalSubtype;
+        }
+
+        if ($fields['eta_tax_rate'] !== null && $fields['eta_tax_rate'] !== '') {
+            if (!is_numeric($fields['eta_tax_rate'])
+                || !is_finite((float) $fields['eta_tax_rate'])
+                || (float) $fields['eta_tax_rate'] < 0
+                || (float) $fields['eta_tax_rate'] > 100) {
+                throw new \InvalidArgumentException('نسبة ضريبة ETA يجب أن تكون رقمًا بين 0 و100.');
+            }
+            $fields['eta_tax_rate'] = (float) $fields['eta_tax_rate'];
+        } else {
+            $fields['eta_tax_rate'] = null;
+        }
+
+        return array_map(static fn ($value) => $value === '' ? null : $value, $fields);
+    }
 }

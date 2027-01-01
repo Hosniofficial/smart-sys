@@ -487,6 +487,73 @@
     </section>
 
     <section class="space-y-2">
+      <header class="flex items-center gap-3 px-1">
+        <span class="w-1 h-4 rounded-full bg-cyan-500"></span>
+        <h4 class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+          بيانات الصنف لمنظومة ETA (اختياري)
+        </h4>
+      </header>
+      <div
+        class="grid grid-cols-1 gap-4 rounded-xl border border-cyan-100 bg-cyan-50/40 p-5 md:grid-cols-2"
+      >
+        <div class="space-y-1.5">
+          <label class="metadata-label">نوع كود الصنف</label>
+          <select v-model="form.etaItemType" class="form-input-v3">
+            <option value="">غير مهيأ</option>
+            <option value="EGS">EGS</option>
+            <option value="GS1">GS1</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label class="metadata-label">كود الصنف لدى ETA</label>
+          <input v-model.trim="form.etaItemCode" type="text" class="form-input-v3 font-mono" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="metadata-label">كود وحدة القياس لدى ETA</label>
+          <input
+            v-model.trim="form.etaUnitType"
+            type="text"
+            class="form-input-v3 font-mono"
+            placeholder="الكود الرسمي لوحدة القياس"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label class="metadata-label">نوع الضريبة ETA</label>
+          <input
+            v-model.trim="form.etaTaxType"
+            type="text"
+            class="form-input-v3 font-mono"
+            placeholder="مثل T1"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label class="metadata-label">النوع الفرعي للضريبة</label>
+          <input
+            v-model.trim="form.etaTaxSubtype"
+            type="text"
+            class="form-input-v3 font-mono"
+            placeholder="الكود الفرعي الرسمي"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label class="metadata-label">نسبة ضريبة الصنف (اختياري)</label>
+          <input
+            v-model.number="form.etaTaxRate"
+            type="number"
+            min="0"
+            max="100"
+            step="0.0001"
+            class="form-input-v3 font-mono"
+          />
+        </div>
+        <p class="text-[10px] leading-relaxed text-cyan-900 md:col-span-2">
+          أدخل الأكواد المعتمدة للممول من ETA. الحقول لا تعني أن المنتج أو الضريبة أصبحا مسجلين لدى
+          المصلحة؛ تحقق من قائمة الأكواد الرسمية قبل الإرسال.
+        </p>
+      </div>
+    </section>
+
+    <section class="space-y-2">
       <label class="metadata-label uppercase tracking-widest">ملاحظات إضافية (اختياري)</label>
       <textarea
         v-model="form.description"
@@ -610,6 +677,12 @@ watch(
           expiryDate: newData.expiryDate || '',
           batchNumber: newData.batchNumber || '',
           serialNumber: newData.serialNumber || '',
+          etaItemType: newData.eta?.item_type || newData.eta_item_type || '',
+          etaItemCode: newData.eta?.item_code || newData.eta_item_code || '',
+          etaUnitType: newData.eta?.unit_type || newData.eta_unit_type || '',
+          etaTaxType: newData.eta?.tax_type || newData.eta_tax_type || '',
+          etaTaxSubtype: newData.eta?.tax_subtype || newData.eta_tax_subtype || '',
+          etaTaxRate: newData.eta?.tax_rate ?? newData.eta_tax_rate ?? '',
         }
       : {
           id: null,
@@ -637,6 +710,12 @@ watch(
           active: 1,
           fixedDiscountPercentage: 0,
           maxQuantity: 0,
+          etaItemType: '',
+          etaItemCode: '',
+          etaUnitType: '',
+          etaTaxType: '',
+          etaTaxSubtype: '',
+          etaTaxRate: '',
         }
     errors.value = {}
   },

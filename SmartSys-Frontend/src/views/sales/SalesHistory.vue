@@ -823,6 +823,78 @@
           </p>
         </div>
 
+        <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold text-slate-800">الفاتورة الإلكترونية - ETA</h3>
+              <p class="mt-1 text-[10px] text-slate-500">
+                الحالة:
+                <span class="font-bold text-slate-800">{{ etaStatusLabel }}</span>
+                <span v-if="etaDetails?.eta_uuid" class="mr-2 font-mono">
+                  UUID: {{ etaDetails.eta_uuid }}
+                </span>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-if="canSubmitEta"
+                type="button"
+                :disabled="
+                  etaBusy ||
+                  ![
+                    'not_submitted',
+                    'submission_failed',
+                    'validation_failed',
+                    'signature_failed',
+                    'duplicate_submission',
+                  ].includes(etaStatus)
+                "
+                @click="submitEtaInvoice"
+                class="rounded-md bg-blue-600 px-3 py-2 text-[10px] font-bold text-white disabled:opacity-40"
+              >
+                {{ etaBusy ? 'جارٍ الإرسال...' : 'إرسال إلى ETA' }}
+              </button>
+              <button
+                v-if="canPollEta && ['submitted', 'submission_incomplete'].includes(etaStatus)"
+                type="button"
+                :disabled="etaBusy"
+                @click="pollEtaInvoice"
+                class="rounded-md border border-blue-200 px-3 py-2 text-[10px] font-bold text-blue-700 disabled:opacity-40"
+              >
+                {{ etaBusy ? 'جارٍ الاستعلام...' : 'تحديث حالة ETA' }}
+              </button>
+              <button
+                v-if="canPollEta"
+                type="button"
+                :disabled="etaBusy"
+                @click="loadEtaStatus(selectedSale.id)"
+                class="rounded-md border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 disabled:opacity-40"
+              >
+                إعادة تحميل الحالة
+              </button>
+            </div>
+          </div>
+          <p
+            v-if="etaDetails?.last_error || etaDetails?.error"
+            class="rounded-md bg-rose-50 p-3 text-[10px] leading-5 text-rose-700"
+          >
+            {{ etaDetails.last_error || etaDetails.error?.message || 'يوجد خطأ مسجل في دورة ETA.' }}
+          </p>
+          <p
+            v-if="etaStatus === 'submission_unknown'"
+            class="rounded-md bg-amber-50 p-3 text-[10px] leading-5 text-amber-800"
+          >
+            نتيجة الإرسال غير محسومة. أوقف النظام إعادة الإرسال التلقائي منعًا لتكرار المستند؛ يجب
+            التحقق من ETA قبل أي إجراء يدوي.
+          </p>
+          <p
+            v-if="etaDetails?.validation_results"
+            class="rounded-md bg-slate-50 p-3 text-[10px] leading-5 text-slate-700"
+          >
+            نتائج التحقق: {{ JSON.stringify(etaDetails.validation_results) }}
+          </p>
+        </section>
+
         <div class="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
           <table class="w-full text-right text-xs">
             <thead>
@@ -1185,6 +1257,7 @@ import { useBootstrapStore } from '@/stores/bootstrap/bootstrapStore'
 import { useCostCenterStore } from '@/stores/costCenter/costCenterStore'
 import { useProductStore } from '@/stores/product/productStore'
 import AlertService from '@/services/AlertService'
+import salesService from '@/services/sales'
 import { useToast } from '@/composables/useToast'
 import { useCompanyCurrency } from '@/composables/useCompanyCurrency'
 import { getLocalDateISO, isSettingEnabled, printDocument } from '@/utils'
@@ -1422,6 +1495,80 @@ const selectedSalePaymentMethodId = computed(() => {
 
 const showDetailsModal = ref(false)
 const selectedSale = ref(null)
+const etaDetails = ref(null)
+const etaBusy = ref(false)
+const etaStatus = computed(() =>
+  String(etaDetails.value?.eta_status || 'not_submitted').toLowerCase(),
+)
+const etaStatusLabel = computed(
+  () =>
+    ({
+      not_submitted: 'غير مرسلة',
+      submitting: 'قيد الإرسال',
+      submitted: 'مرسلة - قيد التحقق',
+      submission_incomplete: 'استجابة غير مكتملة - يلزم التحقق',
+      submission_unknown: 'نتيجة غير محسومة - يلزم التحقق اليدوي',
+      valid: 'مقبولة',
+      invalid: 'مرفوضة/غير صالحة',
+      rejected: 'مرفوضة',
+      cancelled: 'ملغاة',
+      submission_failed: 'فشل الإرسال',
+      validation_failed: 'فشل التحقق',
+      signature_failed: 'فشل التوقيع',
+      duplicate_submission: 'إرسال مكرر',
+    })[etaStatus.value] || etaStatus.value,
+)
+const canSubmitEta = computed(() => {
+  const permissions = authStore.user?.permissions || []
+  return (
+    !!selectedSale.value &&
+    (authStore.isSuperAdmin || permissions.includes('sale.create')) &&
+    ['paid', 'pending_payment', 'partial'].includes(
+      String(selectedSale.value.status || '').toLowerCase(),
+    )
+  )
+})
+const canPollEta = computed(() => {
+  const permissions = authStore.user?.permissions || []
+  return authStore.isSuperAdmin || permissions.includes('sale.view')
+})
+
+const etaResponsePayload = (response) => response?.data?.data ?? response?.data ?? {}
+const loadEtaStatus = async (saleId) => {
+  if (!saleId) return
+  etaBusy.value = true
+  try {
+    etaDetails.value = etaResponsePayload(await salesService.etaStatus(saleId))
+  } catch (error) {
+    showToast(error?.response?.data?.message || 'تعذر تحميل حالة ETA.', 'error')
+  } finally {
+    etaBusy.value = false
+  }
+}
+const submitEtaInvoice = async () => {
+  if (!selectedSale.value || etaBusy.value) return
+  etaBusy.value = true
+  try {
+    etaDetails.value = etaResponsePayload(await salesService.etaSubmit(selectedSale.value.id))
+    showToast('تم إرسال الطلب؛ حالة المستند تُحدّث بعد تحقق ETA.', 'success')
+  } catch (error) {
+    showToast(error?.response?.data?.message || 'تعذر إرسال الفاتورة إلى ETA.', 'error')
+    await loadEtaStatus(selectedSale.value.id)
+  } finally {
+    etaBusy.value = false
+  }
+}
+const pollEtaInvoice = async () => {
+  if (!selectedSale.value || etaBusy.value) return
+  etaBusy.value = true
+  try {
+    etaDetails.value = etaResponsePayload(await salesService.etaPoll(selectedSale.value.id))
+  } catch (error) {
+    showToast(error?.response?.data?.message || 'تعذر تحديث حالة ETA.', 'error')
+  } finally {
+    etaBusy.value = false
+  }
+}
 const canEditSelectedSale = computed(() => {
   const sale = selectedSale.value
   if (!sale) return false
@@ -1785,7 +1932,9 @@ const viewSaleDetails = async (saleId) => {
     const saleData = payload?.data || payload
     selectedSale.value = saleData && saleData.sale ? saleData.sale : saleData
     isEditingSale.value = false
+    etaDetails.value = null
     showDetailsModal.value = true
+    await loadEtaStatus(selectedSale.value?.id)
   } catch (e) {
     const isAborted =
       e?.name === 'CanceledError' || e?.name === 'AbortError' || e?.message === 'canceled'
