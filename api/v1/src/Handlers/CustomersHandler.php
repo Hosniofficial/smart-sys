@@ -168,6 +168,14 @@ class CustomersHandler extends BaseContactHandler
                     c.name,
                     c.phone,
                     c.tax_number,
+                    c.eta_receiver_type,
+                    c.eta_receiver_id,
+                    c.eta_governate,
+                    c.eta_region_city,
+                    c.eta_street,
+                    c.eta_building_number,
+                    c.eta_postal_code,
+                    c.eta_country_code,
                     c.credit_limit,
                     c.address,
                     c.email,
@@ -199,6 +207,7 @@ class CustomersHandler extends BaseContactHandler
             $customers = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             foreach ($customers as &$c) {
                 $c['balance'] = (float)($c['balance'] ?? 0);
+                $this->addEtaCustomerAliases($c);
             }
             unset($c);
 
@@ -237,6 +246,9 @@ class CustomersHandler extends BaseContactHandler
                 SELECT
                     c.id, c.tenant_id, c.branch_id, c.name, c.phone,
                     c.tax_number, c.credit_limit, c.address, c.email,
+                    c.eta_receiver_type, c.eta_receiver_id, c.eta_governate,
+                    c.eta_region_city, c.eta_street, c.eta_building_number,
+                    c.eta_postal_code, c.eta_country_code,
                     c.active, c.account_id,
                     (
                         COALESCE((
@@ -268,6 +280,7 @@ class CustomersHandler extends BaseContactHandler
             }
 
             $customer['balance'] = (float)($customer['balance'] ?? 0);
+            $this->addEtaCustomerAliases($customer);
             $customer['total_returns'] = (float)($customer['total_returns'] ?? 0);
             return $this->successResponse($response, $customer, 200);
         } catch (\Throwable $e) {
@@ -292,6 +305,7 @@ class CustomersHandler extends BaseContactHandler
 
             $data = $request->getParsedBody() ?? [];
             $data = is_array($data) ? $data : [];
+            $etaFields = $this->etaCustomerFields($data);
             $userId = $this->extractUserId($request);
 
             if (empty($data['name'])) {
@@ -331,6 +345,14 @@ class CustomersHandler extends BaseContactHandler
                     name,
                     phone,
                     tax_number,
+                    eta_receiver_type,
+                    eta_receiver_id,
+                    eta_governate,
+                    eta_region_city,
+                    eta_street,
+                    eta_building_number,
+                    eta_postal_code,
+                    eta_country_code,
                     credit_limit,
                     address,
                     email,
@@ -342,6 +364,14 @@ class CustomersHandler extends BaseContactHandler
                     :name,
                     :phone,
                     :tax_number,
+                    :eta_receiver_type,
+                    :eta_receiver_id,
+                    :eta_governate,
+                    :eta_region_city,
+                    :eta_street,
+                    :eta_building_number,
+                    :eta_postal_code,
+                    :eta_country_code,
                     :credit_limit,
                     :address,
                     :email,
@@ -356,7 +386,15 @@ class CustomersHandler extends BaseContactHandler
                 ':branch_id' => $branchId,
                 ':name' => $data['name'],
                 ':phone' => $data['phone'] ?? null,
-                ':tax_number' => $data['tax_number'] ?? null,
+                ':tax_number' => $data['tax_number'] ?? $data['taxNumber'] ?? null,
+                ':eta_receiver_type' => $etaFields['eta_receiver_type'],
+                ':eta_receiver_id' => $etaFields['eta_receiver_id'],
+                ':eta_governate' => $etaFields['eta_governate'],
+                ':eta_region_city' => $etaFields['eta_region_city'],
+                ':eta_street' => $etaFields['eta_street'],
+                ':eta_building_number' => $etaFields['eta_building_number'],
+                ':eta_postal_code' => $etaFields['eta_postal_code'],
+                ':eta_country_code' => $etaFields['eta_country_code'],
                 ':credit_limit' => $data['credit_limit'] ?? 0,
                 ':address' => $data['address'] ?? null,
                 ':email' => $data['email'] ?? null,
@@ -366,6 +404,7 @@ class CustomersHandler extends BaseContactHandler
 
             $data['id'] = (int) $this->db->lastInsertId();
             $data['account_id'] = (int) $accountId;
+            $data = array_merge($data, $etaFields);
 
             $this->db->commit();
 
@@ -393,6 +432,10 @@ class CustomersHandler extends BaseContactHandler
                     'tenant_id' => $tenantId ?? 'unknown',
                     'customer_name' => $data['name'] ?? 'unknown'
                 ]);
+            }
+
+            if ($e instanceof \InvalidArgumentException) {
+                return $this->errorResponse($response, $e->getMessage(), 400);
             }
 
             $this->logger->error('Customer creation failed', [
@@ -425,6 +468,17 @@ class CustomersHandler extends BaseContactHandler
         $userId = $this->extractUserId($request);
 
         try {
+            $etaFields = $this->etaCustomerFields($data);
+            $etaAssignments = [];
+            $etaBindings = [];
+            foreach (array_keys($etaFields) as $field) {
+                $camelField = 'eta' . ucfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', substr($field, 4)))));
+                if (!array_key_exists($field, $data) && !array_key_exists($camelField, $data)) {
+                    continue;
+                }
+                $etaAssignments[] = "{$field} = :{$field}";
+                $etaBindings[":{$field}"] = $etaFields[$field];
+            }
             $this->db->beginTransaction();
 
             $branchId = isset($data['branch_id']) && $data['branch_id'] !== '' && $data['branch_id'] !== null
@@ -442,6 +496,7 @@ class CustomersHandler extends BaseContactHandler
                     address = :address,
                     email = :email,
                     active = :active
+                    " . ($etaAssignments ? ', ' . implode(', ', $etaAssignments) : '') . "
                 WHERE id = :id
                   AND tenant_id = :tenant_id
             ";
@@ -451,14 +506,14 @@ class CustomersHandler extends BaseContactHandler
                 ':branch_id' => $branchId,
                 ':name' => $data['name'] ?? null,
                 ':phone' => $data['phone'] ?? null,
-                ':tax_number' => $data['tax_number'] ?? null,
+                ':tax_number' => $data['tax_number'] ?? $data['taxNumber'] ?? null,
                 ':credit_limit' => $data['credit_limit'] ?? 0,
                 ':address' => $data['address'] ?? null,
                 ':email' => $data['email'] ?? null,
                 ':active' => $data['active'] ?? 1,
                 ':id' => $id,
                 ':tenant_id' => $tenantId
-            ]);
+            ] + $etaBindings);
 
             $this->db->commit();
 
@@ -495,6 +550,10 @@ class CustomersHandler extends BaseContactHandler
                 }
             }
 
+            if ($e instanceof \InvalidArgumentException) {
+                return $this->errorResponse($response, $e->getMessage(), 400);
+            }
+
             $this->logger->error('Customer update failed', [
                 'message' => $e->getMessage(),
                 'tenant_id' => $tenantId,
@@ -503,6 +562,7 @@ class CustomersHandler extends BaseContactHandler
 
             return $this->errorResponse($response, 'فشل في تحديث العميل', 500);
         }
+
     }
 
     /** Delete the customer and sub-account only when no journal lines reference the account. */
@@ -1054,5 +1114,53 @@ class CustomersHandler extends BaseContactHandler
                 }
             }
         }
+    }
+
+    private function etaCustomerFields(array $data): array
+    {
+        $typeInput = $data['eta_receiver_type'] ?? $data['etaReceiverType'] ?? '';
+        if (!is_scalar($typeInput)) {
+            throw new \InvalidArgumentException('نوع مستلم الفاتورة الإلكترونية غير صالح.');
+        }
+        $type = strtoupper(trim((string) $typeInput));
+        if ($type !== '' && !in_array($type, ['B', 'P', 'F'], true)) {
+            throw new \InvalidArgumentException('نوع مستلم الفاتورة الإلكترونية يجب أن يكون B أو P أو F.');
+        }
+
+        $fields = [
+            'eta_receiver_type' => $type !== '' ? $type : null,
+            'eta_receiver_id' => $data['eta_receiver_id'] ?? $data['etaReceiverId'] ?? null,
+            'eta_governate' => $data['eta_governate'] ?? $data['etaGovernorate'] ?? null,
+            'eta_region_city' => $data['eta_region_city'] ?? $data['etaRegionCity'] ?? null,
+            'eta_street' => $data['eta_street'] ?? $data['etaStreet'] ?? null,
+            'eta_building_number' => $data['eta_building_number'] ?? $data['etaBuildingNumber'] ?? null,
+            'eta_postal_code' => $data['eta_postal_code'] ?? $data['etaPostalCode'] ?? null,
+            'eta_country_code' => $data['eta_country_code'] ?? $data['etaCountryCode'] ?? null,
+        ];
+        foreach ($fields as $key => $value) {
+            if ($key === 'eta_receiver_type' || $value === null) {
+                continue;
+            }
+            if (!is_scalar($value) || strlen((string) $value) > 100) {
+                throw new \InvalidArgumentException('إحدى بيانات مستلم الفاتورة الإلكترونية غير صالحة.');
+            }
+            $trimmed = trim((string) $value);
+            $fields[$key] = $trimmed === '' ? null : $trimmed;
+        }
+
+        return $fields;
+    }
+
+    private function addEtaCustomerAliases(array &$customer): void
+    {
+        $customer['taxNumber'] = $customer['tax_number'] ?? null;
+        $customer['etaReceiverType'] = $customer['eta_receiver_type'] ?? null;
+        $customer['etaReceiverId'] = $customer['eta_receiver_id'] ?? null;
+        $customer['etaGovernorate'] = $customer['eta_governate'] ?? null;
+        $customer['etaRegionCity'] = $customer['eta_region_city'] ?? null;
+        $customer['etaStreet'] = $customer['eta_street'] ?? null;
+        $customer['etaBuildingNumber'] = $customer['eta_building_number'] ?? null;
+        $customer['etaPostalCode'] = $customer['eta_postal_code'] ?? null;
+        $customer['etaCountryCode'] = $customer['eta_country_code'] ?? null;
     }
 }

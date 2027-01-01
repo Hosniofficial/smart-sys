@@ -17,7 +17,7 @@ return function (RouteCollectorProxy $group, Container $container): void {
     $quotationsHandler = new \App\Routing\ContainerHandlerProxy($container, SalesQuotationsHandler::class);
     $db      = $container;
 
-    $group->group('/sales', function (RouteCollectorProxy $group) use ($handler, $campaignsHandler, $quotationsHandler, $db) {
+    $group->group('/sales', function (RouteCollectorProxy $group) use ($handler, $campaignsHandler, $quotationsHandler, $db, $container) {
 
         $group->get('/price-campaigns', [$campaignsHandler, 'list'])
             ->add(PermissionMiddleware::require(Permissions::SALE_DISCOUNT, $db));
@@ -70,5 +70,15 @@ return function (RouteCollectorProxy $group, Container $container): void {
         // Delete / void — most sensitive: requires SALE_VOID
         $group->delete('/{id:[0-9]+}', [$handler, 'delete'])
             ->add(PermissionMiddleware::require(Permissions::SALE_VOID, $db));
+
+        // ETA e-Invoicing lifecycle. Submission and polling are intentionally
+        // separate from the internal ERP sale lifecycle.
+        $etaHandler = new \App\Routing\ContainerHandlerProxy($container, \App\Handlers\EtaHandler::class);
+        $group->post('/{id:[0-9]+}/eta/submit', [$etaHandler, 'submit'])
+            ->add(PermissionMiddleware::require(Permissions::SALE_CREATE, $db));
+        $group->get('/{id:[0-9]+}/eta/status', [$etaHandler, 'status'])
+            ->add(PermissionMiddleware::require(Permissions::SALE_VIEW, $db));
+        $group->post('/{id:[0-9]+}/eta/poll', [$etaHandler, 'poll'])
+            ->add(PermissionMiddleware::require(Permissions::SALE_VIEW, $db));
     });
 };

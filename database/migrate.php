@@ -96,6 +96,9 @@ $migrations = [
     '053_add_scalability_indexes',
     '054_grant_finance_voucher_reference_read_permissions',
     '055_add_customer_statement_view_permission',
+    '056_create_eta_integration_foundation',
+    '057_create_eta_tenant_configuration',
+    '058_create_eta_attempt_history',
 ];
 
 // معالجة الأوامر

@@ -54,6 +54,18 @@ export const salesService = {
   update(id, payload) {
     return apiClient.put(`/sales/${id}`, payload)
   },
+
+  etaSubmit(id) {
+    return apiClient.post(`/sales/${id}/eta/submit`)
+  },
+
+  etaStatus(id) {
+    return apiClient.get(`/sales/${id}/eta/status`)
+  },
+
+  etaPoll(id) {
+    return apiClient.post(`/sales/${id}/eta/poll`)
+  },
 }
 
 export default salesService

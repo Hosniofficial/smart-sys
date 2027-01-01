@@ -28,6 +28,14 @@ export const settingsService = {
     return apiClient.get('/settings/cash-session-policy', { meta: { skipLoader: true } })
   },
 
+  getEtaConfig() {
+    return apiClient.get('/settings/eta')
+  },
+
+  updateEtaConfig(payload) {
+    return apiClient.put('/settings/eta', payload)
+  },
+
   getBranchPrintSettings(branchId) {
     return apiClient.get('/settings/print', { params: { branchId: branchId } })
   },
