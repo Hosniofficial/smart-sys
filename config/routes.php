@@ -45,7 +45,7 @@ return function (App $app, Container $container): void {
     $app->group('/api/v1', function (RouteCollectorProxy $group) use ($container) {
 
         $group->get('/plans', \App\Handlers\SubscriptionHandler::class . ':listPublicPlans');
-        
+
         $group->group('', function (RouteCollectorProxy $group) {
             $group->get('/subscription/me', \App\Handlers\SubscriptionHandler::class . ':getMySubscription');
         })
@@ -89,7 +89,7 @@ return function (App $app, Container $container): void {
 
         // Bootstrap (Aggregated APIs for performance)
         (require __DIR__ . '/../app/routes/bootstrap.php')($group, $container);
-        
+
         // Users
         (require __DIR__ . '/../app/routes/categories.php')($group, $container);
         (require __DIR__ . '/../app/routes/customers.php')($group, $container);

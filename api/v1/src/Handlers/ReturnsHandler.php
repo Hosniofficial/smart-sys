@@ -117,8 +117,8 @@ class ReturnsHandler extends BaseHandler
         }
 
         $stmtProd = $this->db->prepare("
-            SELECT 
-                p.name, 
+            SELECT
+                p.name,
                 p.barcode,
                 COALESCE(u.name, 'قطعة') AS unit_name
             FROM products p

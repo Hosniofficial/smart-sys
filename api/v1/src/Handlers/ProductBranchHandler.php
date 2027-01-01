@@ -47,7 +47,7 @@ class ProductBranchHandler extends BaseHandler
             }
 
             $sql = "
-                SELECT 
+                SELECT
                     pbm.id AS mapping_id,
                     p.id AS product_id,
                     p.name AS product_name,

@@ -76,7 +76,7 @@ use DI\ContainerBuilder;
 
 /**
  * Validate critical security secrets are set and not using default/placeholder values
- * 
+ *
  * This prevents accidental production deployment with weak or default secrets that
  * would compromise the entire system's security.
  */
@@ -98,7 +98,7 @@ function validateSecuritySecrets(): void
     // Check required secrets
     foreach ($requiredSecrets as $key => $description) {
         $value = $_ENV[$key] ?? null;
-        
+
         if (empty($value)) {
             $errors[] = "❌ {$key} is not set ({$description})";
             continue;
@@ -157,7 +157,7 @@ function validateSecuritySecrets(): void
     // Check optional secrets (warning only, not fatal)
     foreach ($optionalSecrets as $key => $description) {
         $value = $_ENV[$key] ?? null;
-        
+
         if (empty($value)) {
             $warnings[] = "⚠️  {$key} is not set ({$description}) - Feature may be disabled";
         }
@@ -174,7 +174,7 @@ function validateSecuritySecrets(): void
         $errorMessage .= "  JWT_REFRESH_SECRET: openssl rand -hex 32\n";
         $errorMessage .= "  ENCRYPTION_KEY: openssl rand -base64 32\n";
         $errorMessage .= "  TWO_FA_ENCRYPTION_KEY: php scripts/generate_2fa_key.php\n";
-        
+
         error_log($errorMessage);
         throw new \RuntimeException($errorMessage);
     }
@@ -201,7 +201,7 @@ return function (): Container {
         ? 'php://stderr'
         : __DIR__ . '/../logs/' . $filename;
     $logLevel = $isProduction ? Logger::ERROR : Logger::DEBUG;
-    
+
     $containerBuilder->addDefinitions([
         // Configuration
         'config.security' => fn() => require __DIR__ . '/security.php',
@@ -463,6 +463,6 @@ return function (): Container {
     'perm.accounting.period'    => fn(PDO $db) => PermissionMiddleware::require(Permissions::ACCOUNTING_PERIOD_MANAGE, $db),
     'perm.rbac.manage'          => fn(PDO $db) => PermissionMiddleware::anyOf([Permissions::ROLE_EDIT, Permissions::PERMISSION_ASSIGN], $db),
     ]);
-    
+
     return $containerBuilder->build();
 };

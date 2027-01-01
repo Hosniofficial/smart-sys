@@ -46,7 +46,7 @@ class JwtBlacklistService
             $exp = $decoded->exp ?? (time() + 3600); // Default 1 hour if not set
 
             $stmt = $this->db->prepare("
-                INSERT INTO `{$this->tableName}` (token_id, expires_at) 
+                INSERT INTO `{$this->tableName}` (token_id, expires_at)
                 VALUES (?, FROM_UNIXTIME(?))
                 ON DUPLICATE KEY UPDATE expires_at = FROM_UNIXTIME(?)
             ");
@@ -70,7 +70,7 @@ class JwtBlacklistService
         $jti = $decoded->jti ?? $this->generateJtiFromToken($token);
 
         $stmt = $this->db->prepare("
-            SELECT 1 FROM `{$this->tableName}` 
+            SELECT 1 FROM `{$this->tableName}`
             WHERE token_id = ? AND expires_at > NOW()
             LIMIT 1
         ");

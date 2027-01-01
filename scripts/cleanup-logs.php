@@ -1,10 +1,10 @@
 <?php
 /**
  * Log Cleanup Script
- * 
+ *
  * Cleans up old log files to prevent disk space issues.
  * Can be run manually or via cron job.
- * 
+ *
  * Usage:
  *   php scripts/cleanup-logs.php
  *   php scripts/cleanup-logs.php --days=30

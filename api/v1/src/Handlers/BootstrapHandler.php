@@ -89,12 +89,12 @@ class BootstrapHandler extends BaseHandler
 
             $currentSession = null;
             if ($userBranchId) {
-                $sessionQuery = "SELECT * FROM cashier_sessions 
+                $sessionQuery = "SELECT * FROM cashier_sessions
                                 WHERE tenant_id = :tenant_id
                                 AND branch_id = :branch_id
                                 AND cashier_id = :cashier_id
-                                AND status = 'open' 
-                                ORDER BY start_time DESC 
+                                AND status = 'open'
+                                ORDER BY start_time DESC
                                 LIMIT 1";
                 $sessionStmt = $this->db->prepare($sessionQuery);
                 $sessionStmt->execute([
@@ -159,19 +159,19 @@ class BootstrapHandler extends BaseHandler
 
             $paymentMethods = $this->getActivePaymentMethods($tenantId);
 
-            $customersQuery = "SELECT id, name, phone, email FROM customers 
-                              WHERE tenant_id = :tenant_id 
-                              AND active = 1 
-                              ORDER BY name 
+            $customersQuery = "SELECT id, name, phone, email FROM customers
+                              WHERE tenant_id = :tenant_id
+                              AND active = 1
+                              ORDER BY name
                               LIMIT 500";
             $customersStmt = $this->db->prepare($customersQuery);
             $customersStmt->execute(['tenant_id' => $tenantId]);
             $customers = $customersStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $suppliersQuery = "SELECT id, name, phone, email FROM suppliers 
-                              WHERE tenant_id = :tenant_id 
-                              AND active = 1 
-                              ORDER BY name 
+            $suppliersQuery = "SELECT id, name, phone, email FROM suppliers
+                              WHERE tenant_id = :tenant_id
+                              AND active = 1
+                              ORDER BY name
                               LIMIT 500";
             $suppliersStmt = $this->db->prepare($suppliersQuery);
             $suppliersStmt->execute(['tenant_id' => $tenantId]);

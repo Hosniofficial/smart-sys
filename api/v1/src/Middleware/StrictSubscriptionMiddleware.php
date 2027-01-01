@@ -146,8 +146,8 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
     private function checkIpBlocking(string $ipAddress, string $path): void
     {
         $stmt = $this->db->prepare("
-            SELECT * FROM blocked_ips 
-            WHERE ip_address = ? 
+            SELECT * FROM blocked_ips
+            WHERE ip_address = ?
             AND (is_permanent = TRUE OR blocked_until > NOW())
         ");
         $stmt->execute([$ipAddress]);
@@ -156,9 +156,9 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
         if ($blocked) {
             // Update attempt count
             $updateStmt = $this->db->prepare("
-                UPDATE blocked_ips 
-                SET attempt_count = attempt_count + 1, 
-                    last_attempt_at = NOW() 
+                UPDATE blocked_ips
+                SET attempt_count = attempt_count + 1,
+                    last_attempt_at = NOW()
                 WHERE id = ?
             ");
             $updateStmt->execute([$blocked['id']]);
@@ -174,8 +174,8 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
     {
         // Get applicable rate limiting rules
         $stmt = $this->db->prepare("
-            SELECT * FROM rate_limiting_rules 
-            WHERE is_active = TRUE 
+            SELECT * FROM rate_limiting_rules
+            WHERE is_active = TRUE
             AND ? LIKE endpoint_pattern
             ORDER BY priority DESC
         ");
@@ -215,9 +215,9 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
 
             // Check existing tracking record
             $stmt = $this->db->prepare("
-                SELECT * FROM rate_limiting_tracking 
-                WHERE rule_id = ? 
-                AND identifier = ? 
+                SELECT * FROM rate_limiting_tracking
+                WHERE rule_id = ?
+                AND identifier = ?
                 AND identifier_type = ?
                 AND window_start = ?
             ");
@@ -238,7 +238,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
 
                 // Update request count
                 $updateStmt = $this->db->prepare("
-                    UPDATE rate_limiting_tracking 
+                    UPDATE rate_limiting_tracking
                     SET request_count = request_count + 1,
                         updated_at = NOW()
                     WHERE id = ?
@@ -248,7 +248,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
                 // Create new tracking record
                 $windowEnd = date('Y-m-d H:i:s', time() + ($rule['window_minutes'] * 60));
                 $insertStmt = $this->db->prepare("
-                    INSERT INTO rate_limiting_tracking 
+                    INSERT INTO rate_limiting_tracking
                     (rule_id, identifier, identifier_type, window_start, window_end)
                     VALUES (?, ?, ?, ?, ?)
                 ");
@@ -259,7 +259,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
 
     /**
      * Extract tenant_id:user_id from JWT token
-     * 
+     *
      * Returns format: "5:10" (tenant_id:user_id)
      * Returns null if no valid JWT found
      */
@@ -267,7 +267,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
     {
         // Try to get JWT from Authorization header
         $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? null;
-        
+
         if (!$authHeader || !preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
             return null;
         }
@@ -282,7 +282,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
             }
 
             $payload = json_decode(base64_decode(str_replace(['-', '_'], ['+', '/'], $parts[1])), true);
-            
+
             if (!$payload || !isset($payload['tenant_id']) || !isset($payload['user_id'])) {
                 return null;
             }
@@ -319,7 +319,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
         $penaltyUntil = date('Y-m-d H:i:s', time() + ($penaltyMinutes * 60));
 
         $updateStmt = $this->db->prepare("
-            UPDATE rate_limiting_tracking 
+            UPDATE rate_limiting_tracking
             SET is_penalized = TRUE,
                 penalty_until = ?,
                 total_violations = total_violations + 1,
@@ -358,7 +358,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
 
         // Check for suspicious device patterns
         $stmt = $this->db->prepare("
-            SELECT * FROM device_fingerprints 
+            SELECT * FROM device_fingerprints
             WHERE fingerprint_hash = ?
             AND (is_suspicious = TRUE OR risk_score >= ?)
         ");
@@ -380,7 +380,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
         $userAgentHash = hash('sha256', $userAgent);
 
         $stmt = $this->db->prepare("
-            INSERT INTO device_fingerprints 
+            INSERT INTO device_fingerprints
             (fingerprint_hash, ip_address, user_agent_hash, first_seen_at, last_seen_at)
             VALUES (?, ?, ?, NOW(), NOW())
             ON DUPLICATE KEY UPDATE
@@ -415,9 +415,9 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
     private function checkRapidRegistrations(string $ipAddress): void
     {
         $stmt = $this->db->prepare("
-            SELECT COUNT(*) as count 
-            FROM subscription_attempts 
-            WHERE ip_address = ? 
+            SELECT COUNT(*) as count
+            FROM subscription_attempts
+            WHERE ip_address = ?
             AND attempt_type = 'registration'
             AND attempted_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
         ");
@@ -436,9 +436,9 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
     private function checkTrialAbuse(string $ipAddress): void
     {
         $stmt = $this->db->prepare("
-            SELECT COUNT(*) as count 
-            FROM subscription_attempts 
-            WHERE ip_address = ? 
+            SELECT COUNT(*) as count
+            FROM subscription_attempts
+            WHERE ip_address = ?
             AND attempt_type = 'trial_creation'
             AND status = 'success'
             AND attempted_at > DATE_SUB(NOW(), INTERVAL 24 HOUR)
@@ -462,8 +462,8 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
             SELECT COUNT(*) as count,
                    MIN(attempted_at) as first_attempt,
                    MAX(attempted_at) as last_attempt
-            FROM subscription_attempts 
-            WHERE ip_address = ? 
+            FROM subscription_attempts
+            WHERE ip_address = ?
             AND attempted_at > DATE_SUB(NOW(), INTERVAL 1 MINUTE)
         ");
         $stmt->execute([$ipAddress]);
@@ -514,7 +514,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
         $blockedUntil = date('Y-m-d H:i:s', time() + $durationSeconds);
 
         $stmt = $this->db->prepare("
-            INSERT INTO blocked_ips 
+            INSERT INTO blocked_ips
             (ip_address, reason, blocked_at, blocked_until, is_permanent, notes)
             VALUES (?, ?, NOW(), ?, FALSE, ?)
             ON DUPLICATE KEY UPDATE
@@ -573,7 +573,7 @@ class StrictSubscriptionMiddleware implements MiddlewareInterface
         $requestData = $request->getParsedBody() ?? [];
 
         $stmt = $this->db->prepare("
-            INSERT INTO subscription_attempts 
+            INSERT INTO subscription_attempts
             (ip_address, attempt_type, status, attempt_data, device_fingerprint, user_agent)
             VALUES (?, ?, ?, ?, ?, ?)
         ");

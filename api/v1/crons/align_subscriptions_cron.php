@@ -134,15 +134,15 @@ class AlignSubscriptionsCron
             if ($currentSub) {
                 // Update existing subscription
                 $st = $this->db->prepare("
-                    UPDATE subscriptions 
-                    SET plan_id = ?, status = ?, updated_at = NOW() 
+                    UPDATE subscriptions
+                    SET plan_id = ?, status = ?, updated_at = NOW()
                     WHERE id = ?
                 ");
                 $st->execute([$assigned['plan_id'], $assigned['status'], $currentSub['id']]);
             } else {
                 // Create new subscription
                 $st = $this->db->prepare("
-                    INSERT INTO subscriptions (tenant_id, plan_id, status, starts_at, created_at, updated_at) 
+                    INSERT INTO subscriptions (tenant_id, plan_id, status, starts_at, created_at, updated_at)
                     VALUES (?, ?, ?, NOW(), NOW(), NOW())
                 ");
                 $st->execute([$tenantId, $assigned['plan_id'], $assigned['status']]);

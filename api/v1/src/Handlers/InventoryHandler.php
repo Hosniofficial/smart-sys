@@ -394,7 +394,7 @@ class InventoryHandler extends BaseHandler
             // Use the generated product ID to create a stable default SKU.
             $sku = 'PRD-' . str_pad((string) $productId, 6, '0', STR_PAD_LEFT);
             $this->db->prepare("
-                UPDATE products 
+                UPDATE products
                 SET product_code = ?
                 WHERE id = ? AND tenant_id = ?
             ")->execute([$sku, $productId, (int) $tenantId]);
@@ -660,8 +660,8 @@ class InventoryHandler extends BaseHandler
 
         try {
             $postedStmt = $this->db->prepare("
-                SELECT opening_balance_posted 
-                FROM products 
+                SELECT opening_balance_posted
+                FROM products
                 WHERE id = ? AND tenant_id = ?
             ");
             $postedStmt->execute([$id, (int) $tenantId]);

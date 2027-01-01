@@ -732,7 +732,7 @@ class NotificationHandler extends BaseHandler
             }
 
             $stmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     id,
                     notification_type,
                     delivery_mode,
@@ -880,7 +880,7 @@ class NotificationHandler extends BaseHandler
             }
 
             $typeStmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     type,
                     COUNT(*) as count,
                     SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread_count
@@ -900,7 +900,7 @@ class NotificationHandler extends BaseHandler
             $unread = $unreadStmt->fetch(PDO::FETCH_ASSOC);
 
             $aggStmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     COUNT(*) as aggregated_notifications,
                     SUM(aggregated_count) as total_events,
                     AVG(aggregated_count) as avg_events_per_notification

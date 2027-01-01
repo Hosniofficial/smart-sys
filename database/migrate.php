@@ -2,9 +2,9 @@
 
 /**
  * Database Migration Runner
- * 
+ *
  * يقوم بتشغيل جميع ملفات migrations بالترتيب الصحيح
- * 
+ *
  * الاستخدام:
  * php database/migrate.php up      - تشغيل جميع الـ migrations
  * php database/migrate.php down    - التراجع عن آخر migration
@@ -109,11 +109,11 @@ switch ($command) {
     case 'up':
         runMigrationsUp($pdo, $migrations, array_slice($argv, 2));
         break;
-        
+
     case 'down':
         rollbackLastMigration($pdo, $migrations);
         break;
-        
+
     case 'status':
         showMigrationsStatus($pdo, $migrations);
         break;
@@ -126,7 +126,7 @@ switch ($command) {
             $argv[3] ?? ''
         );
         break;
-        
+
     default:
         showHelp();
 }
@@ -183,41 +183,41 @@ function runMigrationsUp(PDO $pdo, array $migrations, array $options = []): void
     echo "\n" . str_repeat("=", 60) . "\n";
     echo "🚀 تشغيل Migrations\n";
     echo str_repeat("=", 60) . "\n\n";
-    
+
     $batch = ($pdo->query("SELECT MAX(batch) as batch FROM migrations")->fetch()['batch'] ?? 0) + 1;
-    
+
     foreach ($migrations as $migration) {
         // التحقق من أن الـ migration لم تكن مشغلة من قبل
         $existsStmt = $pdo->prepare('SELECT id FROM migrations WHERE migration = ?');
         $existsStmt->execute([$migration]);
         $exists = $existsStmt->fetch();
-        
+
         if ($exists) {
             echo "⏭️  تخطي: {$migration} (مشغل بالفعل)\n";
             continue;
         }
-        
+
         echo "\n▶️  تشغيل: {$migration}\n";
         echo str_repeat("-", 60) . "\n";
-        
+
         try {
             $filePath = __DIR__ . "/migrations/{$migration}.php";
-            
+
             if (!file_exists($filePath)) {
                 throw new RuntimeException("Migration file is missing: {$filePath}");
             }
-            
+
             require_once $filePath;
-            
+
             // الحصول على اسم الكلاس من اسم الملف (تحويل snake_case إلى PascalCase)
             $className = migrationClassName($migration);
-            
+
             if (!class_exists($className)) {
                 throw new RuntimeException("Migration class {$className} is missing from {$filePath}.");
             }
 
             $migrator = new $className($pdo);
-            
+
             if (!method_exists($migrator, 'up')) {
                 throw new RuntimeException("Migration {$migration} does not implement up().");
             }
@@ -229,14 +229,14 @@ function runMigrationsUp(PDO $pdo, array $migrations, array $options = []): void
             $stmt->execute([$migration, $batch]);
 
             echo "\n✅ تم: {$migration}\n";
-            
+
         } catch (Throwable $e) {
             echo "\n❌ خطأ: " . $e->getMessage() . "\n";
             echo "🔄 إيقاف التشغيل\n";
             exit(1);
         }
     }
-    
+
     echo "\n" . str_repeat("=", 60) . "\n";
     echo "✨ تم إكمال جميع الـ migrations بنجاح!\n";
     echo str_repeat("=", 60) . "\n\n";
@@ -254,46 +254,46 @@ function rollbackLastMigration(PDO $pdo, array $migrations): void
     echo "\n" . str_repeat("=", 60) . "\n";
     echo "🔄 التراجع عن آخر migration\n";
     echo str_repeat("=", 60) . "\n\n";
-    
+
     $lastMigration = $pdo->query("
         SELECT migration, batch FROM migrations
         ORDER BY id DESC LIMIT 1
     ")->fetch();
-    
+
     if (!$lastMigration) {
         echo "ℹ️  لا توجد migrations مشغلة\n";
         return;
     }
-    
+
     $migration = $lastMigration['migration'];
     if ((int) $lastMigration['batch'] === 0) {
         echo "رفض التراجع: {$migration} جزء من baseline قديم معتمد، وليس تشغيلًا نفذته أداة migrations.\n";
         return;
     }
-    
+
     echo "▶️  التراجع: {$migration}\n";
     echo str_repeat("-", 60) . "\n";
-    
+
     try {
         $filePath = __DIR__ . "/migrations/{$migration}.php";
         require $filePath;
-        
+
         $className = implode('', array_map('ucfirst', explode('_', preg_replace('/^\d+_/', '', $migration))));
-        
+
         if (class_exists($className)) {
             $migrator = new $className($pdo);
-            
+
             if (method_exists($migrator, 'down')) {
                 $migrator->down();
-                
+
                 // حذف تسجيل الـ migration
                 $delete = $pdo->prepare('DELETE FROM migrations WHERE migration = ?');
                 $delete->execute([$migration]);
-                
+
                 echo "\n✅ تم: {$migration}\n";
             }
         }
-        
+
     } catch (Throwable $e) {
         echo "\n❌ خطأ: " . $e->getMessage() . "\n";
         exit(1);
@@ -308,7 +308,7 @@ function showMigrationsStatus(PDO $pdo, array $migrations): void
     echo "\n" . str_repeat("=", 60) . "\n";
     echo "📊 حالة الـ Migrations\n";
     echo str_repeat("=", 60) . "\n\n";
-    
+
     if (!$ledgerExists) {
         echo "⚠️  سجل migrations غير موجود؛ الحالة غير معروفة ولا يجوز تشغيل up على قاعدة قائمة قبل تسوية السجل.\n";
         if ($existingTables !== []) {
@@ -336,7 +336,7 @@ function showMigrationsStatus(PDO $pdo, array $migrations): void
 
     echo "Migration Name                        | Status\n";
     echo str_repeat("-", 60) . "\n";
-    
+
     foreach ($migrations as $migration) {
         $status = $statusLabel ?? (
             in_array($migration, $baseline, true)
@@ -345,7 +345,7 @@ function showMigrationsStatus(PDO $pdo, array $migrations): void
         );
         printf("%-35s | %s\n", $migration, $status);
     }
-    
+
     echo "\n" . str_repeat("=", 60) . "\n";
 }
 

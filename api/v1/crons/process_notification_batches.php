@@ -5,24 +5,24 @@
  * ════════════════════════════════════════════════════════════════════════════════
  * SmartSys ERP - Notification Batch Processor Cron Job
  * ════════════════════════════════════════════════════════════════════════════════
- * 
+ *
  * Purpose: Process pending notification batches and send aggregated notifications
- * 
+ *
  * Schedule: Run every 5 minutes
- * 
+ *
  * Crontab Example:
  * Run every 5 minutes: php /path/to/smartsys/api/v1/crons/process_notification_batches.php
- * 
+ *
  * Security:
  * - Requires CRON_SECRET header or X-Cron-Token header
  * - Only processes batches that are scheduled (scheduled_at <= NOW())
- * 
+ *
  * What it does:
  * 1. Finds all pending batches scheduled for sending
  * 2. Finalizes batches (marks as 'sent')
  * 3. Aggregated notifications already created by NotificationAggregatorService
  * 4. Logs processing results
- * 
+ *
  * ════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -74,9 +74,9 @@ try {
     $username = $_ENV['DB_USERNAME'] ?? 'root';
     $password = $_ENV['DB_PASSWORD'] ?? '';
     $charset = $_ENV['DB_CHARSET'] ?? 'utf8mb4';
-    
+
     $dsn = "mysql:host={$host};port={$port};dbname={$database};charset={$charset}";
-    
+
     $db = new PDO(
         $dsn,
         $username,

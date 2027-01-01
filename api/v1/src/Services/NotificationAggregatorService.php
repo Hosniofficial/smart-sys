@@ -101,7 +101,7 @@ class NotificationAggregatorService
     private function getUserPreferences(int $userId, int $tenantId, string $type): array
     {
         $stmt = $this->db->prepare("
-            SELECT 
+            SELECT
                 delivery_mode,
                 batch_interval_minutes,
                 threshold_enabled,
@@ -205,7 +205,7 @@ class NotificationAggregatorService
             $batchId = $this->findOrCreateBatch($userId, $tenantId, $type, $intervalMinutes);
 
             $amount = $eventData['amount'] ?? 0;
-            
+
             $stmt = $this->db->prepare("
                 UPDATE notification_batches
                 SET event_count = event_count + 1,
@@ -216,7 +216,7 @@ class NotificationAggregatorService
             $stmt->execute([$amount, $batchId]);
 
             $aggregationKey = $this->generateAggregationKey($userId, $tenantId, $type, $batchId);
-            
+
             $existingStmt = $this->db->prepare("
                 SELECT id, aggregated_count, data
                 FROM notifications
@@ -229,7 +229,7 @@ class NotificationAggregatorService
             if ($existing) {
                 $newCount = $existing['aggregated_count'] + 1;
                 $existingData = json_decode($existing['data'], true) ?? [];
-                
+
                 if (!isset($existingData['events'])) {
                     $existingData['events'] = [];
                 }
@@ -244,7 +244,7 @@ class NotificationAggregatorService
                         updated_at = NOW()
                     WHERE id = ?
                 ");
-                
+
                 $message = $this->formatMessage($type, $existingData, $newCount);
                 $updateStmt->execute([
                     $newCount,
@@ -321,7 +321,7 @@ class NotificationAggregatorService
         $stmt = $this->db->prepare("
             SELECT batch_id
             FROM notification_batches
-            WHERE user_id = ? 
+            WHERE user_id = ?
               AND tenant_id = ?
               AND notification_type = ?
               AND status = 'pending'

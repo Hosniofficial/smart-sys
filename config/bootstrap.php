@@ -4,7 +4,7 @@ use DI\Container;
 
 return function (Container $container): void {
     // Environment variables already loaded in container.php
-    
+
     // Initialize Sentry for error tracking (if configured and available)
     $sentryEnabled = filter_var($_ENV['SENTRY_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $sentryDsn = $_ENV['SENTRY_DSN'] ?? null;

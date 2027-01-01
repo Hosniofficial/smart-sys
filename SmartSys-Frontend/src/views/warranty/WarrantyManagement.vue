@@ -310,7 +310,7 @@
                 <button v-if="customerQuery" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 transition hover:text-slate-600" aria-label="مسح بحث العميل" @mousedown.prevent="clearCustomerSearch">
                   <i class="fas fa-times-circle text-xs"></i>
                 </button>
-                
+
                 <div v-if="showCustomerDropdown" class="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-48 overflow-auto py-2">
                   <div v-if="filteredCustomerResults.length === 0" class="px-4 py-2 text-[10px] text-slate-400 font-bold">{{ customerQuery.length < 2 ? 'اكتب حرفين على الأقل للبحث...' : 'لا توجد نتائج...' }}</div>
                   <li v-for="(c, idx) in filteredCustomerResults" :key="c.id" @mousedown.prevent="selectCustomer(c)" :class="idx === customerActiveIndex ? 'bg-blue-50' : 'hover:bg-blue-50'" class="px-4 py-2.5 cursor-pointer border-b border-slate-50 last:border-0 list-none transition-colors">

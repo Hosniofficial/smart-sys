@@ -1,10 +1,10 @@
 <template>
-  <!-- 
+  <!--
     BaseModal Component
     ==================
     مكون مشترك لجميع النوافذ المنبثقة في النظام
     يحل مشكلة التداخل مع الشريط العلوي ويوحد السلوك
-    
+
     استخدام:
     <BaseModal :show="showModal" @close="showModal = false">
       <template #header>
