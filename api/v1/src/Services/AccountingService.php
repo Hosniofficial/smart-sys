@@ -1596,7 +1596,7 @@ class AccountingService
 
         // Fetch sale to determine if payment is full or partial
         $saleStmt = $this->db->prepare("
-            SELECT 
+            SELECT
                 invoice_number,
                 customer_account.account_id AS customer_account_id,
                 (net_total_amount + IFNULL(tax_amount, 0)) AS grand_total,

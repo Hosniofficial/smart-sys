@@ -114,7 +114,7 @@ class CostCenterService
     private function validateExists(int $tenantId, int $ccId): bool
     {
         $stmt = $this->pdo->prepare("
-            SELECT id FROM cost_centers 
+            SELECT id FROM cost_centers
             WHERE id = ? AND tenant_id = ? LIMIT 1
         ");
         $stmt->execute([$ccId, $tenantId]);
@@ -163,7 +163,7 @@ class CostCenterService
     private function getFromSettings(int $tenantId): ?int
     {
         $stmt = $this->pdo->prepare("
-            SELECT value FROM settings 
+            SELECT value FROM settings
             WHERE tenant_id = ? AND key_name = 'accounting.default_cost_center_id'
             ORDER BY updated_at DESC LIMIT 1
         ");
@@ -175,7 +175,7 @@ class CostCenterService
     private function getFirstAvailable(int $tenantId): ?int
     {
         $stmt = $this->pdo->prepare("
-            SELECT id FROM cost_centers 
+            SELECT id FROM cost_centers
             WHERE tenant_id = ? ORDER BY id ASC LIMIT 1
         ");
         $stmt->execute([$tenantId]);

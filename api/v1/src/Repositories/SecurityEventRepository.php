@@ -35,12 +35,12 @@ class SecurityEventRepository
     ): ?int {
         try {
             $sql = 'INSERT INTO security_events (
-                event_type, tenant_id, user_id, target_user_id, 
-                ip_address, user_agent, status, event_severity, 
+                event_type, tenant_id, user_id, target_user_id,
+                ip_address, user_agent, status, event_severity,
                 details, created_at
             ) VALUES (
-                :event_type, :tenant_id, :user_id, :target_user_id, 
-                :ip_address, :user_agent, :status, :severity, 
+                :event_type, :tenant_id, :user_id, :target_user_id,
+                :ip_address, :user_agent, :status, :severity,
                 :details, :created_at
             )';
 
@@ -246,7 +246,7 @@ class SecurityEventRepository
         ?string $dateTo = null
     ): array {
         try {
-            $sql = 'SELECT 
+            $sql = 'SELECT
                 COUNT(*) as total_events,
                 COUNT(DISTINCT user_id) as unique_users,
                 COUNT(DISTINCT ip_address) as unique_ips,
@@ -282,10 +282,10 @@ class SecurityEventRepository
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
             // Get event counts by type
-            $sql = 'SELECT 
-                event_type, 
-                COUNT(*) as count 
-            FROM security_events 
+            $sql = 'SELECT
+                event_type,
+                COUNT(*) as count
+            FROM security_events
             WHERE 1=1';
 
             if ($tenantId !== null) {

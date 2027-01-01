@@ -337,7 +337,7 @@ class UsersHandler extends BaseHandler
         try {
             if (!empty($email)) {
                 $checkStmt = $this->db->prepare("
-                    SELECT id FROM users 
+                    SELECT id FROM users
                     WHERE email = ? AND {$tenantCondition} AND id != ?
                 ");
                 $checkStmt->execute(array_merge([$email], $tenantParams, [$userId]));
@@ -347,7 +347,7 @@ class UsersHandler extends BaseHandler
             }
 
             $stmt = $this->db->prepare("
-                UPDATE users 
+                UPDATE users
                 SET name = ?, email = ?, phone = ?, updated_at = NOW()
                 WHERE id = ? AND {$tenantCondition}
             ");

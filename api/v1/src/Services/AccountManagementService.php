@@ -401,7 +401,7 @@ class AccountManagementService
             $this->db->beginTransaction();
 
             $stmtChild = $this->db->prepare("
-                SELECT COUNT(*) FROM accounts 
+                SELECT COUNT(*) FROM accounts
                 WHERE parent_id = ? AND tenant_id = ?
             ");
             $stmtChild->execute([$accountId, $tenantId]);
@@ -417,7 +417,7 @@ class AccountManagementService
             }
 
             $stmtLines = $this->db->prepare("
-                SELECT COUNT(*) FROM journal_entry_lines 
+                SELECT COUNT(*) FROM journal_entry_lines
                 WHERE account_id = ? AND tenant_id = ?
             ");
             $stmtLines->execute([$accountId, $tenantId]);
@@ -433,7 +433,7 @@ class AccountManagementService
             }
 
             $stmtDel = $this->db->prepare("
-                DELETE FROM accounts 
+                DELETE FROM accounts
                 WHERE id = ? AND tenant_id = ?
             ");
             $stmtDel->execute([$accountId, $tenantId]);
@@ -471,7 +471,7 @@ class AccountManagementService
     public function getAccountIdByCode(string $code, int $tenantId): ?int
     {
         $stmt = $this->db->prepare("
-            SELECT id FROM accounts 
+            SELECT id FROM accounts
             WHERE code = ? AND (tenant_id = ? OR tenant_id IS NULL)
             ORDER BY tenant_id DESC
             LIMIT 1
@@ -491,7 +491,7 @@ class AccountManagementService
     ): string {
         try {
             $stmtParent = $this->db->prepare("
-                SELECT code FROM accounts 
+                SELECT code FROM accounts
                 WHERE id = ? AND tenant_id = ?
             ");
             $stmtParent->execute([$parentAccountId, $tenantId]);
@@ -504,7 +504,7 @@ class AccountManagementService
             $prefix = $prefixHint ?? ($parentCode . '-');
 
             $stmtCodes = $this->db->prepare("
-                SELECT code FROM accounts 
+                SELECT code FROM accounts
                 WHERE tenant_id = ? AND parent_id = ? AND code LIKE ?
             ");
             $stmtCodes->execute([$tenantId, $parentAccountId, $prefix . '%']);
@@ -543,7 +543,7 @@ class AccountManagementService
     public function accountExists(int $accountId, int $tenantId): bool
     {
         $stmt = $this->db->prepare("
-            SELECT 1 FROM accounts 
+            SELECT 1 FROM accounts
             WHERE id = ? AND tenant_id = ?
         ");
         $stmt->execute([$accountId, $tenantId]);

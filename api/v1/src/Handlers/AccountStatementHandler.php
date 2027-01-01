@@ -389,12 +389,12 @@ class AccountStatementHandler extends BaseHandler
     private function calculateOpeningBalance($accountId, $startDate, $tenantId, $statusAny = false, array $includeTypes = [], array $excludeTypes = [], $costCenterId = null, ?int $branchId = null, ?int $branchCostCenterId = null)
     {
         $sql = "
-            SELECT 
+            SELECT
                 COALESCE(SUM(jel.debit_amount), 0) - COALESCE(SUM(jel.credit_amount), 0) as balance
-            FROM 
+            FROM
                 journal_entry_lines jel
                 JOIN journal_entries je ON jel.journal_entry_id = je.id
-            WHERE 
+            WHERE
                 jel.account_id = :account_id
                 AND je.tenant_id = :tenant_id
                 AND je.entry_date < :start_date
@@ -460,7 +460,7 @@ class AccountStatementHandler extends BaseHandler
                 -- Detect settlement lines directly based on debit/credit
                 -- For a settlement line on customer account: it's a credit (money in/out)
                 -- Classify based on transaction reference type and direction
-                CASE 
+                CASE
                     -- Sale settlement line (credit > 0 = payment received from customer)
                     -- Using 0 instead of 0.01 to catch even small payments
                     WHEN je.reference_type = 'sale' AND jel.credit_amount > 0 THEN 'receipt'
@@ -647,7 +647,7 @@ class AccountStatementHandler extends BaseHandler
     {
         $branchFilterSql = $branchId !== null ? ' AND s.branch_id = :branch_id' : '';
         $sql = "
-            SELECT 
+            SELECT
                 s.id,
                 " . SaleWorkflowPolicy::REPORT_DATE_SQL . " AS date,
                 s.invoice_number,
@@ -666,7 +666,7 @@ class AccountStatementHandler extends BaseHandler
                         CASE WHEN p.type = 'return_payment' THEN -p.amount ELSE p.amount END
                     ), 0)
                     FROM payments p
-                    WHERE p.sale_id = s.id 
+                    WHERE p.sale_id = s.id
                       AND p.tenant_id = s.tenant_id
                       AND p.is_draft = 0
                       AND p.status = 'completed'
@@ -683,21 +683,21 @@ class AccountStatementHandler extends BaseHandler
                 -- Calculate days overdue
                 DATEDIFF(CURDATE(), DATE_ADD(" . SaleWorkflowPolicy::REPORT_DATE_SQL . ", INTERVAL 30 DAY)) AS days_overdue,
                 (
-                    SELECT COUNT(*) 
-                    FROM sales_items si 
+                    SELECT COUNT(*)
+                    FROM sales_items si
                     WHERE si.sale_id = s.id AND si.tenant_id = s.tenant_id
                 ) AS items_count,
                 (
-                    SELECT GROUP_CONCAT(r.id) FROM returns r 
-                    WHERE r.return_type = 'sale' 
-                      AND r.sale_id = s.id 
+                    SELECT GROUP_CONCAT(r.id) FROM returns r
+                    WHERE r.return_type = 'sale'
+                      AND r.sale_id = s.id
                       AND r.tenant_id = s.tenant_id
                 ) AS return_ids,
                 COALESCE(SUM(rca.allocated_amount), 0) AS return_credits_applied
             FROM sales s
-            LEFT JOIN return_credit_allocations rca ON rca.sale_id = s.id 
+            LEFT JOIN return_credit_allocations rca ON rca.sale_id = s.id
                 AND rca.tenant_id = s.tenant_id
-            WHERE s.tenant_id = :tenant_id 
+            WHERE s.tenant_id = :tenant_id
               AND s.customer_id = :customer_id
               AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " >= :start_date AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " <= :end_date_full
               AND LOWER(COALESCE(s.status, '')) NOT IN (" . SaleWorkflowPolicy::NON_REPORTABLE_STATUSES_SQL . ")
@@ -791,7 +791,7 @@ class AccountStatementHandler extends BaseHandler
         $costCenterFilterSql = $costCenterId !== null ? " AND s.cost_center_id = :cost_center_id" : '';
         $branchFilterSql = $branchId !== null ? ' AND s.branch_id = :branch_id' : '';
         $sqlSales = "
-            SELECT 
+            SELECT
                 s.id,
                 " . SaleWorkflowPolicy::REPORT_DATE_SQL . " AS date,
                 s.invoice_number,
@@ -820,17 +820,17 @@ class AccountStatementHandler extends BaseHandler
                       AND ap.is_draft = 0 AND ap.status = 'completed'
                 ), 0) AS paid_amount,
                 (
-                    SELECT COUNT(*) 
-                    FROM returns r 
-                    WHERE r.return_type = 'sale' 
-                      AND r.sale_id = s.id 
+                    SELECT COUNT(*)
+                    FROM returns r
+                    WHERE r.return_type = 'sale'
+                      AND r.sale_id = s.id
                       AND r.tenant_id = s.tenant_id
                 ) > 0 AS has_returns,
                 COALESCE(SUM(rca.allocated_amount), 0) AS return_credits_applied
             FROM sales s
-            LEFT JOIN return_credit_allocations rca ON rca.sale_id = s.id 
+            LEFT JOIN return_credit_allocations rca ON rca.sale_id = s.id
                 AND rca.tenant_id = s.tenant_id
-            WHERE s.tenant_id = :tenant_id 
+            WHERE s.tenant_id = :tenant_id
               AND s.customer_id = :customer_id
               AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " >= :start_date AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " <= :end_date_full
               AND LOWER(COALESCE(s.status, '')) NOT IN (" . SaleWorkflowPolicy::NON_REPORTABLE_STATUSES_SQL . ")
@@ -889,7 +889,7 @@ class AccountStatementHandler extends BaseHandler
         // 2) مرتجعات المبيعات
         $returnBranchFilterSql = $branchId !== null ? ' AND r.branch_id = :branch_id' : '';
         $sqlReturns = "
-            SELECT 
+            SELECT
                 r.id,
                 r.created_at AS date,
                 r.return_number,
@@ -905,7 +905,7 @@ class AccountStatementHandler extends BaseHandler
                       AND p.amount > 0.01
                 ) AS has_refund
             FROM returns r
-            WHERE r.tenant_id = :tenant_id 
+            WHERE r.tenant_id = :tenant_id
               AND r.return_type = 'sale'
               AND r.customer_id = :customer_id
               AND r.created_at >= :start_date AND r.created_at <= :end_date_full
@@ -959,7 +959,7 @@ class AccountStatementHandler extends BaseHandler
             ? ' AND (p.branch_id = :payment_branch_id OR s.branch_id = :sale_branch_id OR r.branch_id = :return_branch_id)'
             : '';
         $sqlReceipts = "
-            SELECT 
+            SELECT
                 p.id,
                 p.created_at AS date,
                 p.reference_number,
@@ -968,7 +968,7 @@ class AccountStatementHandler extends BaseHandler
                 p.sale_id,
                 p.return_id,
                 p.type AS source_payment_type,
-                CASE 
+                CASE
                     WHEN p.return_id IS NOT NULL OR p.type IN ('return_payment', 'refund') THEN 'refund'
                     ELSE 'receipt'
                 END AS payment_type,
@@ -988,7 +988,7 @@ class AccountStatementHandler extends BaseHandler
             FROM payments p
             LEFT JOIN returns r ON p.return_id = r.id AND p.tenant_id = r.tenant_id
             LEFT JOIN sales s ON p.sale_id = s.id AND p.tenant_id = s.tenant_id
-            WHERE p.tenant_id = :tenant_id 
+            WHERE p.tenant_id = :tenant_id
               AND p.customer_id = :customer_id
               AND p.created_at >= :start_date AND p.created_at <= :end_date_full
               AND p.is_draft = 0
@@ -1091,7 +1091,7 @@ class AccountStatementHandler extends BaseHandler
         // Purchase returns are summed from returns; return-credit allocations are sales-only.
         $purchaseBranchFilterSql = $branchId !== null ? ' AND p.branch_id = :branch_id' : '';
         $sqlPurchases = "
-            SELECT 
+            SELECT
                 p.id,
                 p.invoice_date AS date,
                 p.invoice_number,
@@ -1112,9 +1112,9 @@ class AccountStatementHandler extends BaseHandler
                 p.journal_entry_id,
                 (
                     SELECT COALESCE(SUM(r.grand_total), 0)
-                    FROM returns r 
-                    WHERE r.return_type = 'purchase' 
-                      AND r.purchase_id = p.id 
+                    FROM returns r
+                    WHERE r.return_type = 'purchase'
+                      AND r.purchase_id = p.id
                       AND r.tenant_id = p.tenant_id
                 ) AS returned_amount
             FROM purchases p
@@ -1175,7 +1175,7 @@ class AccountStatementHandler extends BaseHandler
         // 2) مرتجعات المشتريات
         $purchaseReturnBranchFilterSql = $branchId !== null ? ' AND r.branch_id = :branch_id' : '';
         $sqlPurchaseReturns = "
-            SELECT 
+            SELECT
                 r.id,
                 r.created_at AS date,
                 r.return_number,
@@ -1186,7 +1186,7 @@ class AccountStatementHandler extends BaseHandler
                 r.refund_amount,
                 r.refund_method
             FROM returns r
-            WHERE r.tenant_id = :tenant_id 
+            WHERE r.tenant_id = :tenant_id
               AND r.return_type = 'purchase'
               AND r.supplier_id = :supplier_id
               AND r.created_at >= :start_date AND r.created_at <= :end_date_full
@@ -1240,7 +1240,7 @@ class AccountStatementHandler extends BaseHandler
             ? ' AND (pay.branch_id = :payment_branch_id OR EXISTS (SELECT 1 FROM purchases bp WHERE bp.id = pay.purchase_id AND bp.tenant_id = pay.tenant_id AND bp.branch_id = :purchase_branch_id) OR EXISTS (SELECT 1 FROM returns br WHERE br.id = pay.return_id AND br.tenant_id = pay.tenant_id AND br.branch_id = :return_branch_id))'
             : '';
         $sqlSupplierPayments = "
-            SELECT 
+            SELECT
                 pay.id,
                 pay.created_at AS date,
                 pay.reference_number,
@@ -1248,7 +1248,7 @@ class AccountStatementHandler extends BaseHandler
                 pay.journal_entry_id,
                 pay.purchase_id,
                 pay.return_id,
-                CASE 
+                CASE
                     WHEN pay.return_id IS NOT NULL THEN 'refund'
                     WHEN pay.purchase_id IS NOT NULL THEN 'payment'
                     ELSE 'payment'
@@ -1326,16 +1326,16 @@ class AccountStatementHandler extends BaseHandler
             }
 
             $stmt = $this->db->prepare("
-                    SELECT 
-                        id, 
-                        name, 
+                    SELECT
+                        id,
+                        name,
                         code,
                         SUBSTRING(code, 1, 2) AS account_group_code
-                    FROM 
-                        accounts 
-                    WHERE 
-                        tenant_id = :tenant_id AND is_active = 1 
-                    ORDER BY 
+                    FROM
+                        accounts
+                    WHERE
+                        tenant_id = :tenant_id AND is_active = 1
+                    ORDER BY
                         code ASC
                 ");
 
@@ -1430,14 +1430,14 @@ class AccountStatementHandler extends BaseHandler
             }
 
             $tenantStmt = $this->db->prepare(
-                "SELECT id, code, name, type FROM accounts 
+                "SELECT id, code, name, type FROM accounts
                  WHERE tenant_id = ? ORDER BY COALESCE(code, name) ASC"
             );
             $tenantStmt->execute([$tenantId]);
             $tenantAccounts = $tenantStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $globalStmt = $this->db->prepare(
-                "SELECT id, code, name, type FROM accounts 
+                "SELECT id, code, name, type FROM accounts
                  WHERE tenant_id IS NULL ORDER BY COALESCE(code, name) ASC"
             );
             $globalStmt->execute();

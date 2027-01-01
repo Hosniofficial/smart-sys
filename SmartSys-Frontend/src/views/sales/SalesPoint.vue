@@ -552,8 +552,8 @@
                 >
                   <ul class="text-xs divide-y divide-slate-50 font-medium">
                     <!-- prettier-ignore -->
-                    <li 
-                      @mousedown.prevent="selectedCustomer=''; customerQuery=''; showCustomerDropdown=false" 
+                    <li
+                      @mousedown.prevent="selectedCustomer=''; customerQuery=''; showCustomerDropdown=false"
                       class="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex justify-between items-center text-slate-700"
                     >
                       <span class="font-bold">عميل نقدي </span>

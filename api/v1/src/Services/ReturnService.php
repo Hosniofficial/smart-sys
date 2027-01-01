@@ -1149,7 +1149,7 @@ class ReturnService
 
             // ✅ Update both refund_amount and refund_method with correct method kind
             $this->db->prepare(
-                "UPDATE returns SET refund_amount = ?, refund_method = ? 
+                "UPDATE returns SET refund_amount = ?, refund_method = ?
                  WHERE id = ? AND tenant_id = ?"
             )->execute([$data['paid_amount'], $refundMethod, $returnId, $tenantId]);
         }

@@ -232,10 +232,10 @@ class SalesAnalyticsHandler extends BaseHandler
             $netCOGS = round($cogsTotal - $returnsCOGS, 2);
 
             $salesByPos = [];
-            $sqlByPos = "SELECT s.branch_id, b.name as branch_name, 
+            $sqlByPos = "SELECT s.branch_id, b.name as branch_name,
                          COALESCE(SUM(COALESCE(si.net_total, si.quantity * si.sale_price)), 0) AS total_sales,
                          COUNT(DISTINCT s.id) AS order_count
-                         FROM sales s 
+                         FROM sales s
                          JOIN sales_items si ON si.sale_id = s.id AND si.tenant_id = s.tenant_id
                          LEFT JOIN branches b ON b.id = s.branch_id AND b.tenant_id = s.tenant_id
                          WHERE s.tenant_id = ? AND LOWER(COALESCE(s.status, '')) NOT IN (" . SaleWorkflowPolicy::NON_REPORTABLE_STATUSES_EXCEPT_RETURNED_SQL . ") AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " >= ? AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " < ? {$branchClause}
@@ -258,7 +258,7 @@ class SalesAnalyticsHandler extends BaseHandler
                              LEFT JOIN payment_methods pm ON pm.id = pmt.payment_method_id AND pm.tenant_id = pmt.tenant_id
                              JOIN sales s ON s.id = pmt.sale_id AND s.tenant_id = pmt.tenant_id
                              WHERE pmt.tenant_id = ?
-                             AND pmt.is_draft = 0 
+                             AND pmt.is_draft = 0
                              AND pmt.status = 'completed'
                              AND LOWER(COALESCE(s.status, '')) NOT IN (" . SaleWorkflowPolicy::NON_REPORTABLE_STATUSES_EXCEPT_RETURNED_SQL . ")
                              AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " >= ? AND " . SaleWorkflowPolicy::REPORT_DATE_SQL . " < ? {$branchClause}

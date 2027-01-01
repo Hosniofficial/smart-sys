@@ -157,7 +157,7 @@ class BalanceCalculationService
         try {
             // Get all transactions for account in chronological order
             $sql = "
-                SELECT jel.id, jel.journal_entry_id, jel.debit_amount, jel.credit_amount, 
+                SELECT jel.id, jel.journal_entry_id, jel.debit_amount, jel.credit_amount,
                        jel.created_at, je.reference_type, je.reference_id, je.description
                 FROM journal_entry_lines jel
                 JOIN journal_entries je ON jel.journal_entry_id = je.id

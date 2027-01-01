@@ -32,7 +32,7 @@ return [
         'log_permission_changes' => true,
         'retention_days' => (int)($_ENV['SECURITY_LOG_RETENTION_DAYS'] ?? 365),
     ],
-    
+
     // Rate Limiting Configuration
     'rate_limiting' => [
         'enabled' => ($_ENV['RATE_LIMIT_ENABLED'] ?? 'true') === 'true',
@@ -101,7 +101,7 @@ return [
             'reset' => 'X-RateLimit-Reset',
         ],
     ],
-    
+
     // Security Headers Configuration
     'security_headers' => [
         'X-Frame-Options' => 'DENY',
@@ -112,7 +112,7 @@ return [
         'Cross-Origin-Opener-Policy' => 'same-origin-allow-popups',
         'Cross-Origin-Resource-Policy' => 'cross-origin',
     ],
-    
+
     // Content Security Policy
     // Note: 'unsafe-eval' removed (Sprint 0). Vite production builds don't need it.
     // 'unsafe-inline' on script-src is still present because Vue PrimeVue's runtime
@@ -134,13 +134,13 @@ return [
         'base-uri' => ["'self'"],
         'upgrade-insecure-requests' => [],
     ],
-    
+
     // Password Policy
     'password_policy' => [
         'min_length' => 8,
         'max_length' => 72,
     ],
-    
+
     // Account Lockout Policy
     'account_lockout' => [
         'enabled' => true,
@@ -149,7 +149,7 @@ return [
         'reset_time' => 3600, // Reset failed attempts after 1 hour
         'notify_on_lockout' => true,
     ],
-    
+
     // Session Configuration
     'session' => [
         'timeout' => 3600, // 1 hour
@@ -158,13 +158,13 @@ return [
         'httponly' => true,
         'samesite' => 'Strict',
     ],
-    
+
     // Encryption Configuration
     'encryption' => [
         'key' => $_ENV['ENCRYPTION_KEY'] ?? null,
         'cipher' => 'AES-256-GCM',
     ],
-    
+
     // Security Event Types
     'event_types' => [
         // Authentication Events
@@ -172,32 +172,32 @@ return [
         'login.failed' => ['severity' => 'warning', 'retention_days' => 365],
         'user.logout' => ['severity' => 'info', 'retention_days' => 30],
         'token.blacklisted' => ['severity' => 'notice', 'retention_days' => 90],
-        
+
         // User Management Events
         'user.created' => ['severity' => 'notice', 'retention_days' => 365],
         'user.updated' => ['severity' => 'notice', 'retention_days' => 365],
         'user.deleted' => ['severity' => 'warning', 'retention_days' => 365],
         'user.password_change' => ['severity' => 'notice', 'retention_days' => 365],
         'user.role_change' => ['severity' => 'warning', 'retention_days' => 365],
-        
+
         // Security Events
         'security.policy_violation' => ['severity' => 'error', 'retention_days' => 365],
         'security.rate_limit_exceeded' => ['severity' => 'warning', 'retention_days' => 90],
         'security.suspicious_activity' => ['severity' => 'critical', 'retention_days' => 365],
         'security.brute_force' => ['severity' => 'critical', 'retention_days' => 365],
         'security.unauthorized_access' => ['severity' => 'critical', 'retention_days' => 365],
-        
+
         // System Events
         'system.initialized' => ['severity' => 'info', 'retention_days' => 365],
         'system.maintenance' => ['severity' => 'notice', 'retention_days' => 90],
         'system.backup' => ['severity' => 'info', 'retention_days' => 90],
-        
+
         // Data Events
         'data.export' => ['severity' => 'notice', 'retention_days' => 365],
         'data.import' => ['severity' => 'notice', 'retention_days' => 365],
         'data.deletion' => ['severity' => 'warning', 'retention_days' => 365],
     ],
-    
+
     // Security Monitoring
     'monitoring' => [
         'enabled' => true,
@@ -210,7 +210,7 @@ return [
             'unusual_ip_activity' => true,
         ],
     ],
-    
+
     // Backup and Recovery
     'backup' => [
         'security_logs' => true,
@@ -218,7 +218,7 @@ return [
         'retention_days' => 365,
         'compress' => true,
     ],
-    
+
     // CORS Configuration
     'cors' => [
         // ✅ Origins loaded from environment variable CORS_ALLOWED_ORIGINS (comma-separated).
@@ -251,7 +251,7 @@ return [
         // Ensure the origin list above is explicit (never '*') when this is true.
         'credentials' => true,
     ],
-    
+
     // Development/Debug Settings
     'debug' => [
         'enabled'                => ($_ENV['APP_DEBUG'] ?? 'false') === 'true'

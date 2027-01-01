@@ -19,7 +19,7 @@ return function (RouteCollectorProxy $group, Container $container): void {
             $group->post('/subscriptions/{id:[0-9]+}/extend', [$handler, 'extendSubscription']);
             $group->post('/subscriptions/{id:[0-9]+}/security-check', [$handler, 'securityCheck']);
             $group->post('/subscriptions/{id:[0-9]+}/block', [$handler, 'blockSubscription']);
-            
+
             // Plans
             $group->get('/plans', [$handler, 'listPlans']);
             $group->post('/plans', [$handler, 'createPlan']);

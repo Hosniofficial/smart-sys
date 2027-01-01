@@ -40,10 +40,10 @@ return function (App $app, Container $container): void {
     $app->add(new CorsMiddleware($corsConfig ?? []));
 
     $app->add(new ApiRequestFieldMiddleware());
-    
+
     // Body parsing must be early to handle JSON before other middleware
     $app->addBodyParsingMiddleware();
-    
+
     $app->add(new SecurityHeadersMiddleware(
         headers: $securityConfig['security_headers'] ?? [],
         cspDirectives: $securityConfig['csp'] ?? []

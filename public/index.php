@@ -41,7 +41,7 @@ if ($isProduction) {
     ini_set('display_startup_errors', '0');
     ini_set('log_errors', '1');
     ini_set('error_log', 'php://stderr');
-    
+
 } elseif ($isDevelopment) {
     // ═══════════════════════════════════════════════════════════════════════
     // DEVELOPMENT: Show everything for debugging
@@ -51,7 +51,7 @@ if ($isProduction) {
     ini_set('display_startup_errors', '1');
     ini_set('log_errors', '1');
     ini_set('error_log', __DIR__ . '/../logs/error.log');
-    
+
 } else {
     // ═══════════════════════════════════════════════════════════════════════
     // STAGING/OTHER: Moderate logging (show warnings, hide deprecations)

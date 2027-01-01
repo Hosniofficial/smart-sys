@@ -22,7 +22,7 @@ if ($sentryConfigured && $sentryDsn && @class_exists('\\Sentry\\ClientBuilder'))
         if (!defined('E_CRITICAL')) {
             define('E_CRITICAL', 256);
         }
-        
+
         $integrations = [];
         if (@class_exists('\\Sentry\\Integration\\FrameContextIntegration')) {
             $frameContextClass = '\\Sentry\\Integration\\FrameContextIntegration';
@@ -32,7 +32,7 @@ if ($sentryConfigured && $sentryDsn && @class_exists('\\Sentry\\ClientBuilder'))
             $requestIntegrationClass = '\\Sentry\\Integration\\RequestIntegration';
             $integrations[] = new $requestIntegrationClass();
         }
-        
+
         /** @phpstan-ignore-next-line */
         @\Sentry\init([
             'dsn' => $sentryDsn,
@@ -49,7 +49,7 @@ if ($sentryConfigured && $sentryDsn && @class_exists('\\Sentry\\ClientBuilder'))
                 if (isset($event['request']['headers']['Authorization'])) {
                     unset($event['request']['headers']['Authorization']);
                 }
-                
+
                 return $event;
             }
         ]);
@@ -67,7 +67,7 @@ return [
         'environment' => $environment,
         'traces_sample_rate' => (float)($_ENV['SENTRY_TRACES_SAMPLE_RATE'] ?? 0.1),
     ],
-    
+
     'logging' => [
         'default_channel' => 'stack',
         'channels' => [
@@ -103,51 +103,51 @@ return [
             ],
         ],
     ],
-    
+
     'error_handling' => [
         // Report errors to Sentry
         'report_to_sentry' => $sentryEnabled && (bool)$sentryDsn,
-        
+
         // Enable error logging to file
         'log_errors' => true,
-        
+
         // Log file path
         'error_log' => $logTarget('error.log'),
-        
+
         // Include stack traces in logs
         'include_stacktrace' => $environment !== 'production',
-        
+
         // Display errors to user (only in dev)
         'display_errors' => $environment === 'development',
-        
+
         // Error reporting level
         'error_reporting' => E_ALL,
     ],
-    
+
     'performance' => [
         // Enable or disable performance monitoring
         'enabled' => true,
-        
+
         // Sample rate for performance monitoring (0.0 - 1.0)
         'sample_rate' => (float)($_ENV['PERFORMANCE_SAMPLE_RATE'] ?? 0.1),
-        
+
         // Track database queries
         'track_database_queries' => $environment !== 'production',
-        
+
         // Track slow queries (time in ms)
         'slow_query_threshold' => 1000,
-        
+
         // Track HTTP requests
         'track_http_requests' => true,
-        
+
         // Track slow requests (time in ms)
         'slow_request_threshold' => 500,
     ],
-    
+
     'alerting' => [
         // Enable or disable alerting
         'enabled' => true,
-        
+
         // Alert channels
         'channels' => [
             'email' => [
@@ -160,7 +160,7 @@ return [
                 'channel' => $_ENV['ALERT_SLACK_CHANNEL'] ?? '#alerts',
             ],
         ],
-        
+
         // Alert conditions
         'conditions' => [
             'high_error_rate' => [
