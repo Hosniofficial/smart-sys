@@ -1,11 +1,9 @@
 <template>
-  <AuthLayout
-    :loading="loading"
-    title="تأكيد البريد الإلكتروني"
-    :description="statusText"
-  >
+  <AuthLayout :loading="loading" title="تأكيد البريد الإلكتروني" :description="statusText">
     <div v-if="loading" class="py-6 text-center" role="status" aria-live="polite">
-      <div class="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
+      <div
+        class="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"
+      ></div>
       <p class="mt-4 text-sm font-medium text-slate-500">جارٍ التحقق من صلاحية الرابط...</p>
     </div>
 
@@ -13,11 +11,13 @@
       <div
         v-if="message"
         class="rounded-xl border p-5 text-center"
-        :class="ok
-          ? 'border-emerald-100 bg-emerald-50'
-          : verificationPending
-            ? 'border-blue-100 bg-blue-50'
-            : 'border-rose-100 bg-rose-50'"
+        :class="
+          ok
+            ? 'border-emerald-100 bg-emerald-50'
+            : verificationPending
+              ? 'border-blue-100 bg-blue-50'
+              : 'border-rose-100 bg-rose-50'
+        "
         :role="ok || verificationPending ? 'status' : 'alert'"
       >
         <div class="mb-3 text-3xl" aria-hidden="true">
@@ -25,11 +25,7 @@
         </div>
         <p
           class="text-sm font-bold leading-6"
-          :class="ok
-            ? 'text-emerald-700'
-            : verificationPending
-              ? 'text-blue-700'
-              : 'text-rose-700'"
+          :class="ok ? 'text-emerald-700' : verificationPending ? 'text-blue-700' : 'text-rose-700'"
         >
           {{ message }}
         </p>
@@ -202,7 +198,8 @@ const resend = async () => {
     startCountdown('/')
   } catch (requestError) {
     ok.value = false
-    message.value = requestError.response?.data?.message || 'تعذر إرسال رابط التأكيد. حاول مرة أخرى.'
+    message.value =
+      requestError.response?.data?.message || 'تعذر إرسال رابط التأكيد. حاول مرة أخرى.'
   } finally {
     resendLoading.value = false
   }

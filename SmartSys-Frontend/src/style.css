@@ -3,11 +3,21 @@
 
 html {
   direction: rtl;
-  font-family: 'Cairo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    'Cairo',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 :root {
-  font-family: 'Cairo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    'Cairo',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
   line-height: 1.6;
   font-weight: 400;
   color-scheme: light;
@@ -17,7 +27,9 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'kern' 1, 'liga' 1;
+  font-feature-settings:
+    'kern' 1,
+    'liga' 1;
   --app-brand: #2563eb;
   --app-brand-hover: #1d4ed8;
   --app-background: #f8fafc;
@@ -34,20 +46,27 @@ html {
   background-color: var(--app-surface-dark-muted) !important;
 }
 
-
-html, body, #app {
+html,
+body,
+#app {
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: visible;
 }
 
-html, body {
+html,
+body {
   overflow: visible !important;
 }
 
 body {
-  font-family: 'Cairo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    'Cairo',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
   direction: rtl;
   background: var(--app-background);
   color: #1e293b;
@@ -55,8 +74,12 @@ body {
 }
 
 /* Font Awesome Icons — ONLY apply to classes, not to all <i> tags */
-.fa, .fas, .far, .fal, .fab {
-  font-family: "Font Awesome 6 Free" !important;
+.fa,
+.fas,
+.far,
+.fal,
+.fab {
+  font-family: 'Font Awesome 6 Free' !important;
   font-weight: 900;
 }
 
@@ -78,10 +101,10 @@ button {
 
 /* ✅ #app already defined in html, body, #app block above */
 
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
   display: none;
 }
 
-.form-input-modern { 
+.form-input-modern {
   @apply w-full h-12 bg-white border border-slate-200 rounded-xl px-4 pr-11 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-sm;
 }

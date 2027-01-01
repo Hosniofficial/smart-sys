@@ -1,108 +1,107 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import setupService from '@/services/setup';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import setupService from '@/services/setup'
 
 export const useSetupStore = defineStore('setup', () => {
-
-  const loading = ref(false);
-  const error   = ref(null);
+  const loading = ref(false)
+  const error = ref(null)
 
   // saveSetup
   /**
    * يرجع {status, data, message} موحد
    */
   const saveSetup = async (setupData) => {
-    loading.value = true;
-    error.value   = null;
+    loading.value = true
+    error.value = null
     try {
-      const response = await setupService.save(setupData);
+      const response = await setupService.save(setupData)
       return {
         status: 'success',
         data: response.data,
-        message: 'تم حفظ الإعدادات بنجاح'
-      };
+        message: 'تم حفظ الإعدادات بنجاح',
+      }
     } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to save setup';
+      error.value = err.response?.data?.message || 'Failed to save setup'
       return {
         status: 'error',
         data: null,
-        message: err.response?.data?.message || err.message || 'فشل حفظ الإعدادات'
-      };
+        message: err.response?.data?.message || err.message || 'فشل حفظ الإعدادات',
+      }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // loadSetupStatus
   const loadSetupStatus = async () => {
-    loading.value = true;
-    error.value   = null;
+    loading.value = true
+    error.value = null
     try {
-      const response = await setupService.getStatus();
+      const response = await setupService.getStatus()
       return {
         status: 'success',
         data: response.data,
-        message: ''
-      };
+        message: '',
+      }
     } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to load setup status';
+      error.value = err.response?.data?.message || 'Failed to load setup status'
       return {
         status: 'error',
         data: null,
-        message: err.response?.data?.message || err.message || 'فشل تحميل حالة الإعدادات'
-      };
+        message: err.response?.data?.message || err.message || 'فشل تحميل حالة الإعدادات',
+      }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // preview (Opening Balance)
   const preview = async (payload) => {
-    loading.value = true;
-    error.value   = null;
+    loading.value = true
+    error.value = null
     try {
-      const response = await setupService.previewOpeningBalance(payload);
+      const response = await setupService.previewOpeningBalance(payload)
       return {
         status: response.data?.status || 'success',
         data: response.data?.data,
         message: response.data?.message || '',
-        errors: response.data?.errors || []
-      };
+        errors: response.data?.errors || [],
+      }
     } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to preview';
+      error.value = err.response?.data?.message || 'Failed to preview'
       return {
         status: 'error',
         data: null,
         message: err.response?.data?.message || err.message || 'فشل معاينة الرصيد الافتتاحي',
-        errors: err.response?.data?.errors || []
-      };
+        errors: err.response?.data?.errors || [],
+      }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // commit (Opening Balance)
   const commit = async (payload, options = {}) => {
-    loading.value = true;
-    error.value   = null;
+    loading.value = true
+    error.value = null
     try {
-      const response = await setupService.commitOpeningBalance(payload, options);
+      const response = await setupService.commitOpeningBalance(payload, options)
       return {
         status: response.data?.status || 'success',
         data: response.data?.data,
-        message: response.data?.message || 'تم حفظ الرصيد الافتتاحي'
-      };
+        message: response.data?.message || 'تم حفظ الرصيد الافتتاحي',
+      }
     } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to commit';
+      error.value = err.response?.data?.message || 'Failed to commit'
       return {
         status: 'error',
         data: null,
-        message: err.response?.data?.message || err.message || 'فشل حفظ الرصيد الافتتاحي'
-      };
+        message: err.response?.data?.message || err.message || 'فشل حفظ الرصيد الافتتاحي',
+      }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // Return
   return {
@@ -112,5 +111,5 @@ export const useSetupStore = defineStore('setup', () => {
     loadSetupStatus,
     preview,
     commit,
-  };
-});
+  }
+})

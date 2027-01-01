@@ -1,22 +1,33 @@
-import { getPrintConfig } from './printConfig';
-import { esc, fmt, itemTotal, getCompanyData, isSaleTaxInclusive, saleGrandTotal } from './printHelpers';
-import { getLocalDateISO } from '@/utils';
+import { getPrintConfig } from './printConfig'
+import {
+  esc,
+  fmt,
+  itemTotal,
+  getCompanyData,
+  isSaleTaxInclusive,
+  saleGrandTotal,
+} from './printHelpers'
+import { getLocalDateISO } from '@/utils'
 
 export const buildA4SimpleHtml = (sale, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(sale);
-  const taxInclusive = isSaleTaxInclusive(sale);
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(sale)
+  const taxInclusive = isSaleTaxInclusive(sale)
 
-  const rows = (sale.items || []).map((it, idx) => `
+  const rows = (sale.items || [])
+    .map(
+      (it, idx) => `
     <tr>
       <td style='border:1px solid #ddd; padding:6px'>${idx + 1}</td>
       <td style='border:1px solid #ddd; padding:6px'>${esc(it.productName || it.name)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:center'>${fmt(it.quantity)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:right'>${fmt(it.salePrice || it.netPrice)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:right'>${fmt(itemTotal(it))}</td>
-    </tr>`).join('');
+    </tr>`,
+    )
+    .join('')
 
-  const saleDate = sale.saleDate || getLocalDateISO();
+  const saleDate = sale.saleDate || getLocalDateISO()
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>فاتورة ${esc(sale.invoiceNumber || '')}</title>
@@ -38,9 +49,9 @@ export const buildA4SimpleHtml = (sale, options = {}) => {
     <h2>${esc(company.name) || 'فاتورة مبيعات'}</h2>
     ${company.branchName ? `<div style="font-size:13px; color:#555; margin:2px 0;">${esc(company.branchName)}</div>` : ''}
     <div class="sub">
-      ${company.phone   ? `هاتف: ${esc(company.phone)}` : ''}
-      ${company.address ? ` | ${esc(company.address)}`  : ''}
-      ${company.tax     ? `<br/>الرقم الضريبي: ${esc(company.tax)}` : ''}
+      ${company.phone ? `هاتف: ${esc(company.phone)}` : ''}
+      ${company.address ? ` | ${esc(company.address)}` : ''}
+      ${company.tax ? `<br/>الرقم الضريبي: ${esc(company.tax)}` : ''}
     </div>
     <div style="margin-top:6px;">رقم الفاتورة: <strong>#${esc(sale.invoiceNumber || sale.id)}</strong></div>
   </div>
@@ -48,9 +59,11 @@ export const buildA4SimpleHtml = (sale, options = {}) => {
     <div>تاريخ: ${new Date(saleDate).toLocaleString('en-US')}</div>
     <div>العميل: ${esc(sale.customerName || 'عميل نقدي')}</div>
   </div>
-  ${cfg.headerEnabled && cfg.headerText
-    ? `<div class="section"><div style='text-align:center'>${esc(cfg.headerText)}</div></div>`
-    : ''}
+  ${
+    cfg.headerEnabled && cfg.headerText
+      ? `<div class="section"><div style='text-align:center'>${esc(cfg.headerText)}</div></div>`
+      : ''
+  }
   <table>
     <thead>
       <tr>
@@ -70,15 +83,19 @@ export const buildA4SimpleHtml = (sale, options = {}) => {
     <div><strong>الإجمالي المستحق:</strong> ${fmt(saleGrandTotal(sale))}</div>
     <div><strong>المدفوع:</strong> ${fmt(sale.paidAmount)}</div>
   </div>
-  ${cfg.footerEnabled && cfg.footerText
-    ? `<div class="section"><div style='text-align:center'>${esc(cfg.footerText)}</div></div>`
-    : ''}
-  ${cfg.termsText
-    ? `<div class="section">
+  ${
+    cfg.footerEnabled && cfg.footerText
+      ? `<div class="section"><div style='text-align:center'>${esc(cfg.footerText)}</div></div>`
+      : ''
+  }
+  ${
+    cfg.termsText
+      ? `<div class="section">
          <h4>الشروط والأحكام</h4>
          <div class='terms'>${esc(cfg.termsText).replace(/\n/g, '<br/>')}</div>
        </div>`
-    : ''}
+      : ''
+  }
   <script>window.onload = () => { window.print(); setTimeout(() => window.close(), 300); };<\/script>
-  </body></html>`;
-};
+  </body></html>`
+}

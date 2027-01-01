@@ -1,34 +1,29 @@
 <template>
-  <div 
+  <div
     class="base-spinner-container"
     :class="{
       'base-spinner-container--overlay': overlay,
-      'base-spinner-container--inline': inline
+      'base-spinner-container--inline': inline,
     }"
- 
-    role="status" 
-    aria-live="polite" 
+    role="status"
+    aria-live="polite"
     aria-busy="true"
   >
-    <svg 
-      viewBox="0 0 50 50" 
-      class="base-spinner-svg"
-      :style="spinnerStyle"
-    >
-      <circle 
-        class="base-spinner-track" 
-        cx="25" 
-        cy="25" 
-        r="20" 
-        fill="none" 
+    <svg viewBox="0 0 50 50" class="base-spinner-svg" :style="spinnerStyle">
+      <circle
+        class="base-spinner-track"
+        cx="25"
+        cy="25"
+        r="20"
+        fill="none"
         stroke-width="5"
       ></circle>
-      <circle 
-        class="base-spinner-path" 
-        cx="25" 
-        cy="25" 
-        r="20" 
-        fill="none" 
+      <circle
+        class="base-spinner-path"
+        cx="25"
+        cy="25"
+        r="20"
+        fill="none"
         stroke-width="5"
       ></circle>
     </svg>
@@ -41,23 +36,23 @@ import { computed } from 'vue'
 
 // Props (SAP Fiori inspired)
 const props = defineProps({
-  size:   { type: [Number, String], default: 40 },
-  color:  { type: String, default: '#2563eb' },
+  size: { type: [Number, String], default: 40 },
+  color: { type: String, default: '#2563eb' },
   margin: { type: [Number, String], default: 0 },
   // SAP Fiori style props
   overlay: { type: Boolean, default: false }, // Cover parent with backdrop
-  inline:  { type: Boolean, default: false }, // Inline with content
-  text:    { type: String, default: '' } // Optional text
+  inline: { type: Boolean, default: false }, // Inline with content
+  text: { type: String, default: '' }, // Optional text
 })
 
-const normalized = (v) => typeof v === 'number' ? `${v}px` : v
+const normalized = (v) => (typeof v === 'number' ? `${v}px` : v)
 
 // Size presets for consistent sizing across the app
 const sizePresets = {
-  sm: 16,   // Small: buttons, inline
-  md: 24,   // Medium: cards, forms
-  lg: 40,   // Large: full page loading
-  xl: 60    // Extra large: modals
+  sm: 16, // Small: buttons, inline
+  md: 24, // Medium: cards, forms
+  lg: 40, // Large: full page loading
+  xl: 60, // Extra large: modals
 }
 
 const resolvedSize = computed(() => {
@@ -72,10 +67,9 @@ const resolvedSize = computed(() => {
 })
 
 const spinnerStyle = computed(() => ({
-  width:    normalized(resolvedSize.value),
-  height:   normalized(resolvedSize.value)
+  width: normalized(resolvedSize.value),
+  height: normalized(resolvedSize.value),
 }))
-
 </script>
 
 <style scoped>
@@ -127,12 +121,23 @@ const spinnerStyle = computed(() => ({
 }
 
 @keyframes rotate {
-  100% { transform: rotate(360deg); }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes dash {
-  0%   { stroke-dasharray: 1, 150;  stroke-dashoffset: 0;    }
-  50%  { stroke-dasharray: 90, 150; stroke-dashoffset: -35;  }
-  100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
 }
 </style>

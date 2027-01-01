@@ -1,4 +1,4 @@
-import apiClient from '@/config/axios';
+import apiClient from '@/config/axios'
 
 export function getCurrentShift(branchId, terminalId) {
   return apiClient.get('/shifts/current', {
@@ -6,5 +6,5 @@ export function getCurrentShift(branchId, terminalId) {
       branchId: branchId,
       terminalId: terminalId,
     },
-  });
+  })
 }

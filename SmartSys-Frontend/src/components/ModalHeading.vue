@@ -1,6 +1,8 @@
 <template>
   <div class="flex min-w-0 items-center gap-3">
-    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm text-white shadow-sm">
+    <span
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm text-white shadow-sm"
+    >
       <i :class="icon" aria-hidden="true"></i>
     </span>
     <div class="min-w-0">

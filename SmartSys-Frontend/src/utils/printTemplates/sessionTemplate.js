@@ -1,23 +1,29 @@
-import { getPrintConfig } from './printConfig';
-import { esc, fmt, getCompanyData } from './printHelpers';
-import { formatDateTimeUsingNativeLocale } from '../formatters/date.js';
+import { getPrintConfig } from './printConfig'
+import { esc, fmt, getCompanyData } from './printHelpers'
+import { formatDateTimeUsingNativeLocale } from '../formatters/date.js'
 
 export const buildSessionHtml = (session, options = {}) => {
-  const cfg = getPrintConfig(options.config);
-  const summary = session.summary || {};
-  const transactions = Array.isArray(session.transactions) ? session.transactions : [];
-  const company = getCompanyData(session);
-  const formatDateTime = (value) => formatDateTimeUsingNativeLocale(value, 'en-US', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  }) || '—';
-  const formatTime = (value) => value
-    ? new Date(value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-    : '—';
+  const cfg = getPrintConfig(options.config)
+  const summary = session.summary || {}
+  const transactions = Array.isArray(session.transactions) ? session.transactions : []
+  const company = getCompanyData(session)
+  const formatDateTime = (value) =>
+    formatDateTimeUsingNativeLocale(value, 'en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }) || '—'
+  const formatTime = (value) =>
+    value
+      ? new Date(value).toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        })
+      : '—'
   const transactionLabel = {
     sale: 'عملية بيع',
     expense: 'مصروف',
@@ -25,22 +31,24 @@ export const buildSessionHtml = (session, options = {}) => {
     return: 'مرتجع مبيعات',
     withdrawal: 'سحب نقدي',
     deposit: 'إيداع نقدي',
-  };
-  const isExpense = (type) => ['expense', 'withdrawal'].includes(String(type || '').toLowerCase());
+  }
+  const isExpense = (type) => ['expense', 'withdrawal'].includes(String(type || '').toLowerCase())
   const transactionRows = transactions.length
-    ? transactions.map((transaction) => {
-      const cancelled = transaction.status === 'cancelled';
-      const expense = isExpense(transaction.type);
-      return `<tr>
+    ? transactions
+        .map((transaction) => {
+          const cancelled = transaction.status === 'cancelled'
+          const expense = isExpense(transaction.type)
+          return `<tr>
         <td>${esc(formatTime(transaction.createdAt))}</td>
         <td>${esc(transactionLabel[transaction.type] || transaction.type || 'حركة نقدية')}${cancelled ? ' (ملغاة)' : ''}</td>
         <td class="${cancelled ? 'muted' : expense ? 'expense' : 'income'}">${cancelled ? '' : expense ? '-' : '+'}${esc(fmt(transaction.amount))}</td>
-      </tr>`;
-    }).join('')
-    : '<tr><td colspan="3" class="empty">لا توجد حركات مسجلة لهذه الجلسة</td></tr>';
+      </tr>`
+        })
+        .join('')
+    : '<tr><td colspan="3" class="empty">لا توجد حركات مسجلة لهذه الجلسة</td></tr>'
 
-  const expectedCash = summary.calculated?.expectedCash ?? 0;
-  const variance = summary.calculated?.varianceAmount ?? session.varianceAmount ?? 0;
+  const expectedCash = summary.calculated?.expectedCash ?? 0
+  const variance = summary.calculated?.varianceAmount ?? session.varianceAmount ?? 0
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -94,5 +102,5 @@ export const buildSessionHtml = (session, options = {}) => {
   </div>
   <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),300)};<\/script>
 </body>
-</html>`;
-};
+</html>`
+}

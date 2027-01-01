@@ -12,7 +12,7 @@ export async function fetchSetupCompletion(getStatus) {
     }
 
     return {
-      state: isSettingEnabled(completionFlag) ? 'complete' : 'incomplete'
+      state: isSettingEnabled(completionFlag) ? 'complete' : 'incomplete',
     }
   } catch (error) {
     return { state: 'unavailable', error }

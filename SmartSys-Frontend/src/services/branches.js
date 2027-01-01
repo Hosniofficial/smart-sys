@@ -1,35 +1,35 @@
-import apiClient from '@/config/axios';
+import apiClient from '@/config/axios'
 
 export const branchesService = {
   list() {
-    return apiClient.get('/branches');
+    return apiClient.get('/branches')
   },
 
   listBranchTransfers(branchId) {
-    return apiClient.get(`/branches/${branchId}/transfers`);
+    return apiClient.get(`/branches/${branchId}/transfers`)
   },
 
   listStockTransfers(branchId) {
     return apiClient.get('/branches/transfers', {
       params: { branchId: branchId },
-    });
+    })
   },
 
   getStockTransfer(transferId) {
-    return apiClient.get(`/branches/transfers/${transferId}`);
+    return apiClient.get(`/branches/transfers/${transferId}`)
   },
 
   create(payload) {
-    return apiClient.post('/branches', payload);
+    return apiClient.post('/branches', payload)
   },
 
   update(id, payload) {
-    return apiClient.put(`/branches/${id}`, payload);
+    return apiClient.put(`/branches/${id}`, payload)
   },
 
   delete(id) {
-    return apiClient.delete(`/branches/${id}`);
+    return apiClient.delete(`/branches/${id}`)
   },
-};
+}
 
-export default branchesService;
+export default branchesService

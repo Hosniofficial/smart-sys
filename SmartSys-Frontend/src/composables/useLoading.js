@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 /**
  * Enterprise loading state management
  * Maps loading types to appropriate UI patterns (SAP Fiori inspired)
- * 
+ *
  * Usage patterns:
  * - 'page': Full page skeleton loading
  * - 'action': Button/inline spinner for user actions
@@ -71,10 +71,10 @@ export function useLoading() {
       if (!state?.loading) return null
 
       const componentMap = {
-        page: 'skeleton',      // Full page skeleton
-        section: 'skeleton',   // Section skeleton  
-        action: 'spinner',     // Inline spinner
-        background: 'busy'     // Subtle busy indicator
+        page: 'skeleton', // Full page skeleton
+        section: 'skeleton', // Section skeleton
+        action: 'spinner', // Inline spinner
+        background: 'busy', // Subtle busy indicator
       }
 
       return componentMap[state.type] || 'busy'
@@ -98,7 +98,7 @@ export function useLoading() {
     // State
     states: computed(() => Object.fromEntries(states.value)),
     anyLoading,
-    
+
     // Actions
     setLoading,
     isLoading,
@@ -106,6 +106,6 @@ export function useLoading() {
     getLoadingComponent,
     clear,
     clearAll,
-    withLoading
+    withLoading,
   }
 }

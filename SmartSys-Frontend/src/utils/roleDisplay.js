@@ -5,5 +5,7 @@ export function getRoleCode(role) {
 
 export function getRoleDisplayName(role) {
   if (!role) return ''
-  return String(role.displayName || role.roleDisplayName || role.name || role.role || role.roleCode || '').trim()
+  return String(
+    role.displayName || role.roleDisplayName || role.name || role.role || role.roleCode || '',
+  ).trim()
 }

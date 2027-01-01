@@ -1,5 +1,5 @@
-import apiClient from '@/config/axios';
+import apiClient from '@/config/axios'
 
 export function listCostCenters() {
-  return apiClient.get('/cost-centers');
+  return apiClient.get('/cost-centers')
 }

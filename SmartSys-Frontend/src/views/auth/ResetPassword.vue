@@ -50,15 +50,27 @@
         </div>
         <ul class="space-y-1.5 text-xs text-slate-500">
           <li :class="hasMinLength ? 'text-emerald-600' : ''">
-            <i :class="hasMinLength ? 'fas fa-check' : 'fas fa-circle text-[5px]'" class="ml-2" aria-hidden="true"></i>
+            <i
+              :class="hasMinLength ? 'fas fa-check' : 'fas fa-circle text-[5px]'"
+              class="ml-2"
+              aria-hidden="true"
+            ></i>
             8 أحرف على الأقل
           </li>
           <li :class="hasNumber ? 'text-emerald-600' : ''">
-            <i :class="hasNumber ? 'fas fa-check' : 'fas fa-circle text-[5px]'" class="ml-2" aria-hidden="true"></i>
+            <i
+              :class="hasNumber ? 'fas fa-check' : 'fas fa-circle text-[5px]'"
+              class="ml-2"
+              aria-hidden="true"
+            ></i>
             رقم واحد على الأقل
           </li>
           <li :class="hasSpecial ? 'text-emerald-600' : ''">
-            <i :class="hasSpecial ? 'fas fa-check' : 'fas fa-circle text-[5px]'" class="ml-2" aria-hidden="true"></i>
+            <i
+              :class="hasSpecial ? 'fas fa-check' : 'fas fa-circle text-[5px]'"
+              class="ml-2"
+              aria-hidden="true"
+            ></i>
             رمز خاص واحد على الأقل
           </li>
         </ul>
@@ -80,11 +92,19 @@
         <div
           v-if="message"
           class="flex items-start gap-3 rounded-xl border p-3.5 text-sm font-semibold leading-6"
-          :class="ok ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-rose-100 bg-rose-50 text-rose-700'"
+          :class="
+            ok
+              ? 'border-emerald-100 bg-emerald-50 text-emerald-700'
+              : 'border-rose-100 bg-rose-50 text-rose-700'
+          "
           :role="ok ? 'status' : 'alert'"
         >
           <i
-            :class="ok ? 'fas fa-circle-check text-emerald-600' : 'fas fa-circle-exclamation text-rose-500'"
+            :class="
+              ok
+                ? 'fas fa-circle-check text-emerald-600'
+                : 'fas fa-circle-exclamation text-rose-500'
+            "
             class="mt-1 shrink-0"
             aria-hidden="true"
           ></i>
@@ -138,12 +158,11 @@ const hasMinLength = computed(() => newPassword.value.length >= 8)
 const hasNumber = computed(() => /\d/.test(newPassword.value))
 const hasSpecial = computed(() => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword.value))
 const hasUppercase = computed(() => /[A-Z]/.test(newPassword.value))
-const strengthScore = computed(() => [
-  hasMinLength.value,
-  hasNumber.value,
-  hasSpecial.value,
-  hasUppercase.value,
-].filter(Boolean).length)
+const strengthScore = computed(
+  () =>
+    [hasMinLength.value, hasNumber.value, hasSpecial.value, hasUppercase.value].filter(Boolean)
+      .length,
+)
 
 const strengthLabel = computed(() => {
   if (strengthScore.value <= 1) return 'ضعيفة'
@@ -200,7 +219,9 @@ const submit = async () => {
     message.value = response?.message || 'تم تحديث كلمة المرور بنجاح'
     redirectTimer = setTimeout(() => router.push('/'), 1200)
   } catch (requestError) {
-    message.value = requestError.response?.data?.message || 'تعذر تحديث كلمة المرور. تحقق من الرابط وحاول مرة أخرى.'
+    message.value =
+      requestError.response?.data?.message ||
+      'تعذر تحديث كلمة المرور. تحقق من الرابط وحاول مرة أخرى.'
   } finally {
     loading.value = false
   }
@@ -214,7 +235,9 @@ onUnmounted(() => {
 <style scoped>
 .slide-down-enter-active,
 .slide-down-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .slide-down-enter-from,

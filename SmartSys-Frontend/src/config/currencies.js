@@ -4,70 +4,70 @@
  */
 
 export const SUPPORTED_CURRENCIES = {
-  'EGP': {
+  EGP: {
     code: 'EGP',
     symbol: 'ج.م',
     nameAr: 'جنيه مصري',
     nameEn: 'Egyptian Pound',
-    country: 'Egypt'
+    country: 'Egypt',
   },
-  'USD': {
+  USD: {
     code: 'USD',
     symbol: '$',
     nameAr: 'دولار أمريكي',
     nameEn: 'US Dollar',
-    country: 'United States'
+    country: 'United States',
   },
-  'EUR': {
+  EUR: {
     code: 'EUR',
     symbol: '€',
     nameAr: 'يورو',
     nameEn: 'Euro',
-    country: 'Europe'
+    country: 'Europe',
   },
-  'SAR': {
+  SAR: {
     code: 'SAR',
     symbol: 'ر.س',
     nameAr: 'ريال سعودي',
     nameEn: 'Saudi Riyal',
-    country: 'Saudi Arabia'
+    country: 'Saudi Arabia',
   },
-  'AED': {
+  AED: {
     code: 'AED',
     symbol: 'د.إ',
     nameAr: 'درهم إماراتي',
     nameEn: 'UAE Dirham',
-    country: 'United Arab Emirates'
+    country: 'United Arab Emirates',
   },
-  'KWD': {
+  KWD: {
     code: 'KWD',
     symbol: 'د.ك',
     nameAr: 'دينار كويتي',
     nameEn: 'Kuwaiti Dinar',
-    country: 'Kuwait'
+    country: 'Kuwait',
   },
-  'QAR': {
+  QAR: {
     code: 'QAR',
     symbol: 'ر.ق',
     nameAr: 'ريال قطري',
     nameEn: 'Qatari Riyal',
-    country: 'Qatar'
+    country: 'Qatar',
   },
-  'BHD': {
+  BHD: {
     code: 'BHD',
     symbol: 'د.ب',
     nameAr: 'دينار بحريني',
     nameEn: 'Bahraini Dinar',
-    country: 'Bahrain'
+    country: 'Bahrain',
   },
-  'OMR': {
+  OMR: {
     code: 'OMR',
     symbol: 'ر.ع',
     nameAr: 'ريال عماني',
     nameEn: 'Omani Rial',
-    country: 'Oman'
-  }
-};
+    country: 'Oman',
+  },
+}
 
 /**
  * Get currency info by code
@@ -75,8 +75,8 @@ export const SUPPORTED_CURRENCIES = {
  * @returns {object} Currency info object or null
  */
 export const getCurrencyInfo = (code) => {
-  return SUPPORTED_CURRENCIES[code] || null;
-};
+  return SUPPORTED_CURRENCIES[code] || null
+}
 
 /**
  * Get currency symbol by code
@@ -84,9 +84,9 @@ export const getCurrencyInfo = (code) => {
  * @returns {string} Currency symbol
  */
 export const getCurrencySymbol = (code) => {
-  const currency = SUPPORTED_CURRENCIES[code];
-  return currency ? currency.symbol : code;
-};
+  const currency = SUPPORTED_CURRENCIES[code]
+  return currency ? currency.symbol : code
+}
 
 /**
  * Get currency name in Arabic or English
@@ -95,10 +95,10 @@ export const getCurrencySymbol = (code) => {
  * @returns {string} Currency name
  */
 export const getCurrencyName = (code, locale = 'ar') => {
-  const currency = SUPPORTED_CURRENCIES[code];
-  if (!currency) return code;
-  return locale === 'ar' ? currency.nameAr : currency.nameEn;
-};
+  const currency = SUPPORTED_CURRENCIES[code]
+  if (!currency) return code
+  return locale === 'ar' ? currency.nameAr : currency.nameEn
+}
 
 /**
  * Get all supported currencies as array for dropdown/select
@@ -106,17 +106,17 @@ export const getCurrencyName = (code, locale = 'ar') => {
  * @returns {array} Array of currency objects with code and name
  */
 export const getAvailableCurrencies = (locale = 'ar') => {
-  return Object.values(SUPPORTED_CURRENCIES).map(currency => ({
+  return Object.values(SUPPORTED_CURRENCIES).map((currency) => ({
     code: currency.code,
     name: locale === 'ar' ? currency.nameAr : currency.nameEn,
-    symbol: currency.symbol
-  }));
-};
+    symbol: currency.symbol,
+  }))
+}
 
 export default {
   SUPPORTED_CURRENCIES,
   getCurrencyInfo,
   getCurrencySymbol,
   getCurrencyName,
-  getAvailableCurrencies
-};
+  getAvailableCurrencies,
+}

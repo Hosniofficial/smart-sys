@@ -15,22 +15,28 @@
       ></div>
     </div>
 
-    <section class="relative w-full max-w-md animate-fadeIn rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xl shadow-slate-900/5 sm:p-10">
+    <section
+      class="relative w-full max-w-md animate-fadeIn rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xl shadow-slate-900/5 sm:p-10"
+    >
       <div class="mb-6 space-y-4">
         <div
           class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border shadow-sm"
-          :class="tone === 'danger'
-            ? 'border-rose-100 bg-rose-50 text-rose-600'
-            : 'border-slate-200 bg-slate-50 text-slate-700'"
+          :class="
+            tone === 'danger'
+              ? 'border-rose-100 bg-rose-50 text-rose-600'
+              : 'border-slate-200 bg-slate-50 text-slate-700'
+          "
         >
           <slot name="icon"></slot>
         </div>
         <div>
           <span
             class="inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider"
-            :class="tone === 'danger'
-              ? 'border-rose-100 bg-rose-50 text-rose-600'
-              : 'border-rose-100 bg-rose-50 text-rose-600'"
+            :class="
+              tone === 'danger'
+                ? 'border-rose-100 bg-rose-50 text-rose-600'
+                : 'border-rose-100 bg-rose-50 text-rose-600'
+            "
           >
             <slot name="status"></slot>
           </span>
@@ -50,7 +56,9 @@
         <slot name="actions"></slot>
       </div>
 
-      <footer class="mt-8 flex items-center justify-center gap-2 border-t border-slate-100 pt-6 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">
+      <footer
+        class="mt-8 flex items-center justify-center gap-2 border-t border-slate-100 pt-6 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400"
+      >
         <slot name="footer"></slot>
       </footer>
     </section>

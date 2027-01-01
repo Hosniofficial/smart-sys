@@ -1,29 +1,28 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import { analyticsService } from '../../services/analytics';
-import { localDateRangeToUTC } from '@/utils';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import { analyticsService } from '../../services/analytics'
+import { localDateRangeToUTC } from '@/utils'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useAnalyticsStore = defineStore('analytics', () => {
-
   // Cache TTL
   const TTL = {
-    sales:     2  * 60 * 1000, // دقيقتان
-    dashboard: 1  * 60 * 1000, // دقيقة واحدة
-  };
+    sales: 2 * 60 * 1000, // دقيقتان
+    dashboard: 1 * 60 * 1000, // دقيقة واحدة
+  }
 
-  const salesData           = ref(null);
-  const dashboardSummary    = ref({});
-  const salesDataCache      = ref({});
-  const loading             = ref(false);
-  const error               = ref(null);
+  const salesData = ref(null)
+  const dashboardSummary = ref({})
+  const salesDataCache = ref({})
+  const loading = ref(false)
+  const error = ref(null)
 
   // cache timestamps
-  const salesCacheAt     = ref({});
-  const dashboardCacheAt = ref({});
+  const salesCacheAt = ref({})
+  const dashboardCacheAt = ref({})
 
-  const isFresh = (ts, ttl) => !!ts && (nowMs() - ts) < ttl;
+  const isFresh = (ts, ttl) => !!ts && nowMs() - ts < ttl
 
   // fetchSalesAnalytics
   /**
@@ -33,49 +32,60 @@ export const useAnalyticsStore = defineStore('analytics', () => {
    */
   const fetchSalesAnalytics = async (startDateOrObj, endDate, sessionId = null) => {
     // normalize params — يقبل object أو positional
-    let startDate, branchId, force, signal;
+    let startDate, branchId, force, signal
     if (startDateOrObj && typeof startDateOrObj === 'object' && !Array.isArray(startDateOrObj)) {
-      ({ startDate, endDate, sessionId = null, branchId = null, force = false, signal = undefined } = startDateOrObj);
+      ;({
+        startDate,
+        endDate,
+        sessionId = null,
+        branchId = null,
+        force = false,
+        signal = undefined,
+      } = startDateOrObj)
     } else {
-      startDate = startDateOrObj;
-      branchId  = null;
-      force     = false;
+      startDate = startDateOrObj
+      branchId = null
+      force = false
     }
 
-    const cacheKey = `${startDate}_${endDate}_${sessionId || 'none'}_${branchId || 'all'}`;
-    const cachedAt = salesCacheAt.value[cacheKey] || 0;
+    const cacheKey = `${startDate}_${endDate}_${sessionId || 'none'}_${branchId || 'all'}`
+    const cachedAt = salesCacheAt.value[cacheKey] || 0
 
     if (!force && salesDataCache.value[cacheKey] && isFresh(cachedAt, TTL.sales)) {
-      return { status: 'success', data: salesDataCache.value[cacheKey], message: '' };
+      return { status: 'success', data: salesDataCache.value[cacheKey], message: '' }
     }
 
-    loading.value = true;
+    loading.value = true
     try {
-      const useLocalDates = !!sessionId;
-      const startUtcIso   = useLocalDates ? startDate : (localDateRangeToUTC(startDate, endDate).startUtcIso || startDate);
-      const endUtcIso     = useLocalDates ? endDate   : (localDateRangeToUTC(startDate, endDate).endUtcIso   || endDate);
+      const useLocalDates = !!sessionId
+      const startUtcIso = useLocalDates
+        ? startDate
+        : localDateRangeToUTC(startDate, endDate).startUtcIso || startDate
+      const endUtcIso = useLocalDates
+        ? endDate
+        : localDateRangeToUTC(startDate, endDate).endUtcIso || endDate
 
       const response = await analyticsService.getSalesAnalytics(
         startUtcIso,
         endUtcIso,
         branchId || undefined,
         sessionId || undefined,
-        signal
-      );
-      const data     = response?.data?.data;
+        signal,
+      )
+      const data = response?.data?.data
 
-      salesData.value          = data;
-      salesDataCache.value[cacheKey] = data;
-      salesCacheAt.value[cacheKey] = nowMs();
+      salesData.value = data
+      salesDataCache.value[cacheKey] = data
+      salesCacheAt.value[cacheKey] = nowMs()
 
-      return { status: 'success', data, message: '' };
+      return { status: 'success', data, message: '' }
     } catch (err) {
-      error.value = err.message;
-      return { status: 'error', data: null, message: err.message || 'فشل تحميل تحليلات المبيعات' };
+      error.value = err.message
+      return { status: 'error', data: null, message: err.message || 'فشل تحميل تحليلات المبيعات' }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // fetchDashboardSummary
   /**
@@ -86,53 +96,53 @@ export const useAnalyticsStore = defineStore('analytics', () => {
    *   });
    */
   const fetchDashboardSummary = async ({
-    branchId  = null,
+    branchId = null,
     sessionId = null,
     startDate = null,
-    endDate   = null,
-    force     = false,
-    signal    = undefined,
+    endDate = null,
+    force = false,
+    signal = undefined,
   } = {}) => {
-    const cacheKey = `dashboard_${branchId || 'all'}_${sessionId || 'none'}`;
-    const cachedAt = dashboardCacheAt.value[cacheKey] || 0;
+    const cacheKey = `dashboard_${branchId || 'all'}_${sessionId || 'none'}`
+    const cachedAt = dashboardCacheAt.value[cacheKey] || 0
 
     if (!force && dashboardSummary.value[cacheKey] && isFresh(cachedAt, TTL.dashboard)) {
-      return { status: 'success', data: dashboardSummary.value[cacheKey], message: '' };
+      return { status: 'success', data: dashboardSummary.value[cacheKey], message: '' }
     }
 
-    loading.value = true;
+    loading.value = true
     try {
-      const params = {};
-      if (branchId)  params.branchId  = String(branchId);
-      if (sessionId) params.sessionId = String(sessionId);
-      if (startDate) params.startDate = startDate;
-      if (endDate)   params.endDate   = endDate;
+      const params = {}
+      if (branchId) params.branchId = String(branchId)
+      if (sessionId) params.sessionId = String(sessionId)
+      if (startDate) params.startDate = startDate
+      if (endDate) params.endDate = endDate
 
-      const response = await analyticsService.getCashierDashboardSummary(params, signal);
-      const data = response?.data?.data;
+      const response = await analyticsService.getCashierDashboardSummary(params, signal)
+      const data = response?.data?.data
 
-      dashboardSummary.value[cacheKey]  = data;
-      dashboardCacheAt.value[cacheKey]  = nowMs();
+      dashboardSummary.value[cacheKey] = data
+      dashboardCacheAt.value[cacheKey] = nowMs()
 
-      return { status: 'success', data, message: '' };
+      return { status: 'success', data, message: '' }
     } catch (err) {
-      error.value = err.message;
-      return { status: 'error', data: null, message: err.message || 'فشل تحميل ملخص لوحة التحكم' };
+      error.value = err.message
+      return { status: 'error', data: null, message: err.message || 'فشل تحميل ملخص لوحة التحكم' }
     } finally {
-      loading.value = false;
+      loading.value = false
     }
-  };
+  }
 
   // clearState
   const clearState = () => {
-    salesData.value          = null;
-    salesDataCache.value     = {};
-    dashboardSummary.value   = {};
-    salesCacheAt.value       = {};
-    dashboardCacheAt.value   = {};
-    loading.value            = false;
-    error.value              = null;
-  };
+    salesData.value = null
+    salesDataCache.value = {}
+    dashboardSummary.value = {}
+    salesCacheAt.value = {}
+    dashboardCacheAt.value = {}
+    loading.value = false
+    error.value = null
+  }
 
   return {
     // State
@@ -144,5 +154,5 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     fetchSalesAnalytics,
     fetchDashboardSummary,
     clearState,
-  };
-});
+  }
+})

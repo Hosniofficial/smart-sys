@@ -7,7 +7,7 @@ export const useReportsStore = defineStore('reports', () => {
   // State
   const loading = ref(false)
   const error = ref(null)
-  
+
   // تقرير المبيعات
   const salesData = ref(null)
   const inventoryData = ref(null)
@@ -26,15 +26,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data: response.data,
-        message: ''
+        message: '',
       }
-
     } catch (err) {
       error.value = 'حدث خطأ في تحميل تحليلات المخزون'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل تحليلات المخزون'
+        message: err?.message || 'فشل تحميل تحليلات المخزون',
       }
     } finally {
       loading.value = false
@@ -54,15 +53,15 @@ export const useReportsStore = defineStore('reports', () => {
         userId: userId !== 'all' ? userId : undefined,
         branchId: branchId || undefined,
         page,
-        perPage: 50
+        perPage: 50,
       })
-      
+
       // Return the full response including pagination data
       return {
         status: 'success',
         data: response.data,
         meta: response.data?.meta || {},
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل سجلات النظام'
@@ -71,31 +70,43 @@ export const useReportsStore = defineStore('reports', () => {
         status: 'error',
         data: null,
         meta: {},
-        message: err?.message || 'فشل تحميل سجلات النظام'
+        message: err?.message || 'فشل تحميل سجلات النظام',
       }
     } finally {
       loading.value = false
     }
   }
 
-  async function fetchProfitLossReport(startDate, endDate, mode = 'cogs', expenseSource = 'vouchers', branchId = null) {
+  async function fetchProfitLossReport(
+    startDate,
+    endDate,
+    mode = 'cogs',
+    expenseSource = 'vouchers',
+    branchId = null,
+  ) {
     loading.value = true
     error.value = null
     try {
       const { startUtcIso: plStart, endUtcIso: plEnd } = localDateRangeToUTC(startDate, endDate)
-      const response = await reportsService.getProfitLossReport(plStart || startDate, plEnd || endDate, branchId, mode, expenseSource)
+      const response = await reportsService.getProfitLossReport(
+        plStart || startDate,
+        plEnd || endDate,
+        branchId,
+        mode,
+        expenseSource,
+      )
       profitLossData.value = response.data
       return {
         status: 'success',
         data: response.data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل تقرير الأرباح والخسائر'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل تقرير الأرباح والخسائر'
+        message: err?.message || 'فشل تحميل تقرير الأرباح والخسائر',
       }
     } finally {
       loading.value = false
@@ -107,19 +118,25 @@ export const useReportsStore = defineStore('reports', () => {
     error.value = null
     try {
       // The inventory movements endpoint compares against local database dates.
-      const response = await reportsService.getInventoryMovements(startDate, endDate, productId, branchId, type)
+      const response = await reportsService.getInventoryMovements(
+        startDate,
+        endDate,
+        productId,
+        branchId,
+        type,
+      )
       inventoryMovements.value = response.data
       return {
         status: 'success',
         data: response.data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل حركات المخزون'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل حركات المخزون'
+        message: err?.message || 'فشل تحميل حركات المخزون',
       }
     } finally {
       loading.value = false
@@ -137,7 +154,7 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل قيمة المخزون'
@@ -145,7 +162,7 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل قيمة المخزون'
+        message: err?.message || 'فشل تحميل قيمة المخزون',
       }
     } finally {
       loading.value = false
@@ -162,7 +179,7 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل قيمة المخزون حسب الفرع'
@@ -170,7 +187,7 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل قيمة المخزون حسب الفرع'
+        message: err?.message || 'فشل تحميل قيمة المخزون حسب الفرع',
       }
     } finally {
       loading.value = false
@@ -188,14 +205,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل ملخص المبيعات'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل ملخص المبيعات'
+        message: err?.message || 'فشل تحميل ملخص المبيعات',
       }
     } finally {
       loading.value = false
@@ -211,14 +228,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل قائمة نقاط البيع'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل قائمة نقاط البيع'
+        message: err?.message || 'فشل تحميل قائمة نقاط البيع',
       }
     } finally {
       loading.value = false
@@ -236,7 +253,7 @@ export const useReportsStore = defineStore('reports', () => {
       // For cashier dashboard, use local date without UTC conversion when session_id is provided
       const useLocalDates = sessionId !== null
       let posStart, posEnd
-      
+
       if (useLocalDates) {
         // Use local dates for session-based queries
         posStart = startDate
@@ -247,19 +264,25 @@ export const useReportsStore = defineStore('reports', () => {
         posStart = startUtcIso || startDate
         posEnd = endUtcIso || endDate
       }
-      
-      const response = await reportsService.getPosPerformance(posStart, posEnd, branchId, sessionId, signal)
+
+      const response = await reportsService.getPosPerformance(
+        posStart,
+        posEnd,
+        branchId,
+        sessionId,
+        signal,
+      )
       return {
         status: 'success',
         data: response.data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل أداء نقاط البيع'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل أداء نقاط البيع'
+        message: err?.message || 'فشل تحميل أداء نقاط البيع',
       }
     } finally {
       loading.value = false
@@ -276,14 +299,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل ميزان المراجعة'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل ميزان المراجعة'
+        message: err?.message || 'فشل تحميل ميزان المراجعة',
       }
     } finally {
       loading.value = false
@@ -300,14 +323,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل قائمة الدخل'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل قائمة الدخل'
+        message: err?.message || 'فشل تحميل قائمة الدخل',
       }
     } finally {
       loading.value = false
@@ -324,14 +347,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل الميزانية العمومية'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل الميزانية العمومية'
+        message: err?.message || 'فشل تحميل الميزانية العمومية',
       }
     } finally {
       loading.value = false
@@ -363,14 +386,14 @@ export const useReportsStore = defineStore('reports', () => {
       return {
         status: 'success',
         data,
-        message: ''
+        message: '',
       }
     } catch (err) {
       error.value = 'حدث خطأ في تحميل تغطية الحسابات'
       return {
         status: 'error',
         data: null,
-        message: err?.message || 'فشل تحميل تغطية الحسابات'
+        message: err?.message || 'فشل تحميل تغطية الحسابات',
       }
     } finally {
       loading.value = false
@@ -388,7 +411,9 @@ export const useReportsStore = defineStore('reports', () => {
     } catch (err) {
       error.value = 'حدث خطأ في تحميل تقرير تقادم الذمم'
       return { status: 'error', data: null, message: err?.message || 'فشل التحميل' }
-    } finally { loading.value = false }
+    } finally {
+      loading.value = false
+    }
   }
 
   async function postBadDebtProvision(amount, asOf = null) {
@@ -402,7 +427,9 @@ export const useReportsStore = defineStore('reports', () => {
       const msg = err?.response?.data?.message || err?.message || 'فشل تسجيل المخصص'
       error.value = msg
       return { status: 'error', data: null, message: msg }
-    } finally { loading.value = false }
+    } finally {
+      loading.value = false
+    }
   }
 
   // fetchCashFlow — IAS 7
@@ -469,7 +496,7 @@ export const useReportsStore = defineStore('reports', () => {
     profitLossData,
     inventoryMovements,
     inventoryValue,
-    
+
     // Actions
     fetchInventoryAnalytics,
     fetchAuditLogs,
@@ -494,6 +521,6 @@ export const useReportsStore = defineStore('reports', () => {
     // Getters
     isLoading,
     getError,
-    hasError
+    hasError,
   }
 })

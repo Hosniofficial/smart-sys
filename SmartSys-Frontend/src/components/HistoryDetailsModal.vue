@@ -1,10 +1,5 @@
 <template>
-  <BaseModal
-    :show="show"
-    @close="$emit('close')"
-    :maxWidth="maxWidth"
-    variant="standard"
-  >
+  <BaseModal :show="show" @close="$emit('close')" :maxWidth="maxWidth" variant="standard">
     <template #header>
       <ModalHeading :title="title" :description="subtitle" :icon="icon" />
     </template>

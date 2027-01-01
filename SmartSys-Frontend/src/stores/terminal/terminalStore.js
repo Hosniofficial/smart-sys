@@ -1,37 +1,35 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import terminalsService from '@/services/terminals';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import terminalsService from '@/services/terminals'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useTerminalStore = defineStore('terminal', () => {
-
   // Cache TTL
   const TTL = {
-    terminals:      2  * 60 * 1000, // دقيقتان
-    terminalStatus: 30 * 1000,      // 30 ثانية (real-time)
-  };
+    terminals: 2 * 60 * 1000, // دقيقتان
+    terminalStatus: 30 * 1000, // 30 ثانية (real-time)
+  }
 
-  const terminalsByBranch          = ref({});
-  const terminalsFetchedAtByBranch = ref({});
-  const terminalsInFlightByBranch  = ref({});
+  const terminalsByBranch = ref({})
+  const terminalsFetchedAtByBranch = ref({})
+  const terminalsInFlightByBranch = ref({})
 
-  const terminalStatusByBranch          = ref({});
-  const terminalStatusFetchedAtByBranch = ref({});
-  const terminalStatusInFlightByBranch  = ref({});
+  const terminalStatusByBranch = ref({})
+  const terminalStatusFetchedAtByBranch = ref({})
+  const terminalStatusInFlightByBranch = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // invalidateBranchStatus
   /**
    * يمسح status cache لفرع معين عند أي تغيير على الأجهزة
    */
   const invalidateBranchStatus = (branchId) => {
-    const bid = String(branchId);
-    delete terminalStatusByBranch.value[bid];
-    delete terminalStatusFetchedAtByBranch.value[bid];
-  };
+    const bid = String(branchId)
+    delete terminalStatusByBranch.value[bid]
+    delete terminalStatusFetchedAtByBranch.value[bid]
+  }
 
   // fetchTerminals
   /**
@@ -40,40 +38,47 @@ export const useTerminalStore = defineStore('terminal', () => {
    *   const terminals = await terminalStore.fetchTerminals(branchId);
    */
   const fetchTerminals = async (branchId, { force = false, status = 'active' } = {}) => {
-    const bid = branchId == null ? '' : String(branchId);
-    if (!bid) return [];
+    const bid = branchId == null ? '' : String(branchId)
+    if (!bid) return []
 
     if (status === 'all') {
-      return await terminalsService.list({ branchId: bid, status });
+      return await terminalsService.list({ branchId: bid, status })
     }
 
-    const fetchedAt = terminalsFetchedAtByBranch.value[bid] || 0;
+    const fetchedAt = terminalsFetchedAtByBranch.value[bid] || 0
 
-    if (!force && isFresh(fetchedAt, TTL.terminals) && Array.isArray(terminalsByBranch.value[bid])) {
-      return terminalsByBranch.value[bid];
+    if (
+      !force &&
+      isFresh(fetchedAt, TTL.terminals) &&
+      Array.isArray(terminalsByBranch.value[bid])
+    ) {
+      return terminalsByBranch.value[bid]
     }
 
     if (!force && terminalsInFlightByBranch.value[bid])
-      return await terminalsInFlightByBranch.value[bid];
+      return await terminalsInFlightByBranch.value[bid]
 
     const promise = (async () => {
       try {
-        const list = await terminalsService.list({ branchId: bid, status });
+        const list = await terminalsService.list({ branchId: bid, status })
 
-        terminalsByBranch.value          = { ...terminalsByBranch.value,          [bid]: Array.isArray(list) ? list : [] };
-        terminalsFetchedAtByBranch.value = { ...terminalsFetchedAtByBranch.value, [bid]: nowMs() };
+        terminalsByBranch.value = {
+          ...terminalsByBranch.value,
+          [bid]: Array.isArray(list) ? list : [],
+        }
+        terminalsFetchedAtByBranch.value = { ...terminalsFetchedAtByBranch.value, [bid]: nowMs() }
 
-        return terminalsByBranch.value[bid];
+        return terminalsByBranch.value[bid]
       } finally {
-        const next = { ...terminalsInFlightByBranch.value };
-        delete next[bid];
-        terminalsInFlightByBranch.value = next;
+        const next = { ...terminalsInFlightByBranch.value }
+        delete next[bid]
+        terminalsInFlightByBranch.value = next
       }
-    })();
+    })()
 
-    terminalsInFlightByBranch.value = { ...terminalsInFlightByBranch.value, [bid]: promise };
-    return await promise;
-  };
+    terminalsInFlightByBranch.value = { ...terminalsInFlightByBranch.value, [bid]: promise }
+    return await promise
+  }
 
   // fetchTerminalStatus
   /**
@@ -83,39 +88,47 @@ export const useTerminalStore = defineStore('terminal', () => {
    *   statusMap[terminalId] // 'active' | 'inactive'
    */
   const fetchTerminalStatus = async (branchId, { force = false } = {}) => {
-    const bid = branchId == null ? '' : String(branchId);
-    if (!bid) return {};
+    const bid = branchId == null ? '' : String(branchId)
+    if (!bid) return {}
 
-    const fetchedAt = terminalStatusFetchedAtByBranch.value[bid] || 0;
+    const fetchedAt = terminalStatusFetchedAtByBranch.value[bid] || 0
 
     if (!force && isFresh(fetchedAt, TTL.terminalStatus) && terminalStatusByBranch.value[bid])
-      return terminalStatusByBranch.value[bid];
+      return terminalStatusByBranch.value[bid]
 
     if (!force && terminalStatusInFlightByBranch.value[bid])
-      return await terminalStatusInFlightByBranch.value[bid];
+      return await terminalStatusInFlightByBranch.value[bid]
 
     const promise = (async () => {
       try {
-        const list      = await terminalsService.list({ branchId: bid, status: 'all' });
-        const statusMap = {};
+        const list = await terminalsService.list({ branchId: bid, status: 'all' })
+        const statusMap = {}
         if (Array.isArray(list)) {
-          list.forEach(terminal => { statusMap[terminal.id] = terminal.status; });
+          list.forEach((terminal) => {
+            statusMap[terminal.id] = terminal.status
+          })
         }
 
-        terminalStatusByBranch.value          = { ...terminalStatusByBranch.value,          [bid]: statusMap };
-        terminalStatusFetchedAtByBranch.value = { ...terminalStatusFetchedAtByBranch.value, [bid]: nowMs() };
+        terminalStatusByBranch.value = { ...terminalStatusByBranch.value, [bid]: statusMap }
+        terminalStatusFetchedAtByBranch.value = {
+          ...terminalStatusFetchedAtByBranch.value,
+          [bid]: nowMs(),
+        }
 
-        return statusMap;
+        return statusMap
       } finally {
-        const next = { ...terminalStatusInFlightByBranch.value };
-        delete next[bid];
-        terminalStatusInFlightByBranch.value = next;
+        const next = { ...terminalStatusInFlightByBranch.value }
+        delete next[bid]
+        terminalStatusInFlightByBranch.value = next
       }
-    })();
+    })()
 
-    terminalStatusInFlightByBranch.value = { ...terminalStatusInFlightByBranch.value, [bid]: promise };
-    return await promise;
-  };
+    terminalStatusInFlightByBranch.value = {
+      ...terminalStatusInFlightByBranch.value,
+      [bid]: promise,
+    }
+    return await promise
+  }
 
   // createTerminal
   /**
@@ -126,31 +139,31 @@ export const useTerminalStore = defineStore('terminal', () => {
    */
   const createTerminal = async (payload) => {
     try {
-      const res      = await terminalsService.create(payload);
-      const terminal = res?.data?.data;
+      const res = await terminalsService.create(payload)
+      const terminal = res?.data?.data
 
       // أضف الجهاز للـ cache المحلي — branch_id من الـ response هو المرجع
-      const bid = terminal?.branchId ? String(terminal.branchId) : null;
+      const bid = terminal?.branchId ? String(terminal.branchId) : null
       if (bid && terminal?.id) {
-        if (!terminalsByBranch.value[bid]) terminalsByBranch.value[bid] = [];
-        terminalsByBranch.value[bid].push(terminal);
-        invalidateBranchStatus(bid);
+        if (!terminalsByBranch.value[bid]) terminalsByBranch.value[bid] = []
+        terminalsByBranch.value[bid].push(terminal)
+        invalidateBranchStatus(bid)
       }
 
       return {
         status: 'success',
-        data:   terminal,
-        message: null
-      };
+        data: terminal,
+        message: null,
+      }
     } catch (err) {
-      console.error('createTerminal failed:', err);
+      console.error('createTerminal failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // updateTerminal
   /**
@@ -161,70 +174,68 @@ export const useTerminalStore = defineStore('terminal', () => {
    */
   const updateTerminal = async (id, payload) => {
     try {
-      const res     = await terminalsService.update(id, payload);
-      const updated = res?.data?.data;
+      const res = await terminalsService.update(id, payload)
+      const updated = res?.data?.data
 
       // حدّث الجهاز في كل الفروع (في حالة تغيير الفرع)
       for (const bid of Object.keys(terminalsByBranch.value)) {
-        const index = terminalsByBranch.value[bid].findIndex(t => String(t.id) === String(id));
+        const index = terminalsByBranch.value[bid].findIndex((t) => String(t.id) === String(id))
         if (index >= 0) {
           terminalsByBranch.value[bid][index] = {
             ...terminalsByBranch.value[bid][index],
             ...updated,
-          };
-          invalidateBranchStatus(bid);
+          }
+          invalidateBranchStatus(bid)
         }
       }
 
       return {
         status: 'success',
-        data:   updated,
-        message: null
-      };
+        data: updated,
+        message: null,
+      }
     } catch (err) {
-      console.error('updateTerminal failed:', err);
+      console.error('updateTerminal failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // Computed Getters
   const getTerminalsForBranch = (branchId) => {
-    const bid = branchId == null ? '' : String(branchId);
-    return computed(() => terminalsByBranch.value[bid] || []);
-  };
+    const bid = branchId == null ? '' : String(branchId)
+    return computed(() => terminalsByBranch.value[bid] || [])
+  }
 
   const getActiveTerminalsForBranch = (branchId) => {
-    const bid = branchId == null ? '' : String(branchId);
-    return computed(() =>
-      (terminalsByBranch.value[bid] || []).filter(t => t.status === 'active')
-    );
-  };
+    const bid = branchId == null ? '' : String(branchId)
+    return computed(() => (terminalsByBranch.value[bid] || []).filter((t) => t.status === 'active'))
+  }
 
   const getTerminalById = (id) =>
     computed(() => {
       for (const list of Object.values(terminalsByBranch.value)) {
-        const found = list.find(t => String(t.id) === String(id));
-        if (found) return found;
+        const found = list.find((t) => String(t.id) === String(id))
+        if (found) return found
       }
-      return null;
-    });
+      return null
+    })
 
   const isTerminalActive = (terminalId) =>
-    computed(() => getTerminalById(terminalId).value?.status === 'active');
+    computed(() => getTerminalById(terminalId).value?.status === 'active')
 
   // Cache Clearers
   const clear = () => {
-    terminalsByBranch.value          = {};
-    terminalsFetchedAtByBranch.value = {};
-    terminalsInFlightByBranch.value  = {};
-    terminalStatusByBranch.value          = {};
-    terminalStatusFetchedAtByBranch.value = {};
-    terminalStatusInFlightByBranch.value  = {};
-  };
+    terminalsByBranch.value = {}
+    terminalsFetchedAtByBranch.value = {}
+    terminalsInFlightByBranch.value = {}
+    terminalStatusByBranch.value = {}
+    terminalStatusFetchedAtByBranch.value = {}
+    terminalStatusInFlightByBranch.value = {}
+  }
 
   // Return
   return {
@@ -247,5 +258,5 @@ export const useTerminalStore = defineStore('terminal', () => {
 
     // Cache
     clear,
-  };
-});
+  }
+})

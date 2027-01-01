@@ -1,19 +1,19 @@
 /**
  * useSearchDropdown - Unified Search Dropdown Composable with Keyboard Navigation
- * 
+ *
  * يوفر منطق موحد للبحث مع قائمة منسدلة وتحديث الموضع التلقائي
- * 
+ *
  * ✨ FIX: أضيف debounce (300ms) داخل الكومبوزابل نفسه بدل ما كل صفحة
  *    تعيد تطبيقه يدويًا (كان بيتسبب في استدعاء API على كل حرف).
  * ✨ FIX: أضيف دعم فعلي لـ options.onClear — يُستدعى تلقائيًا لما يتفضى
  *    مربع البحث، بدل ما يكون parameter بلا تأثير كما كان سابقًا.
- * 
+ *
  * يُستخدم في:
  * - PurchaseManagement (بحث عن الفاتورة)
  * - CashVouchers (بحث عن السند)
  * - ReturnsManagement (بحث عن المرتجع)
  * - ReturnForm (بحث عن الفاتورة + keyboard nav) — لسه لم يُطبَّق، معلّق
- * 
+ *
  * Features:
  * - Search results with dropdown
  * - Debounced search (300ms) with automatic onSearch/onClear callbacks
@@ -21,37 +21,37 @@
  * - Optional keyboard navigation (up/down/enter/escape)
  * - Auto-hide on blur
  * - Teleport to body for z-index management
- * 
+ *
  * options:
  *   onSearch(query): يُستدعى بعد 300ms من توقف الكتابة، لما query غير فارغ
  *   onClear(): يُستدعى فورًا لما يتفضى مربع البحث (بدون debounce)
  *   onSelectResult(result): يُستدعى عند اختيار نتيجة من القائمة
  */
 
-import {ref, watch, onMounted, onBeforeUnmount} from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 
 export const useSearchDropdown = (options = {}) => {
   // States
-  const search = ref('');
-  const searchResults = ref([]);
-  const isLoadingSearch = ref(false);
-  const showSearchDropdown = ref(false);
-  
+  const search = ref('')
+  const searchResults = ref([])
+  const isLoadingSearch = ref(false)
+  const showSearchDropdown = ref(false)
+
   // Refs
-  const searchInputRef = ref(null);
-  const searchDropdownRef = ref(null);
+  const searchInputRef = ref(null)
+  const searchDropdownRef = ref(null)
 
   // Dropdown Positioning (for Teleport)
-  const searchDropdownPosition = ref({});
-  const searchDropdownPositionUpdate = ref(0); // Trigger for position recalculation
-  
+  const searchDropdownPosition = ref({})
+  const searchDropdownPositionUpdate = ref(0) // Trigger for position recalculation
+
   // Keyboard Navigation (Optional)
-  const highlightedIdx = ref(-1);
+  const highlightedIdx = ref(-1)
 
   // Timers for Debounce/Scroll/Resize
-  let searchDebounceTimer = null;
-  let scrollThrottleTimer = null;
-  let resizeDebounceTimer = null;
+  let searchDebounceTimer = null
+  let scrollThrottleTimer = null
+  let resizeDebounceTimer = null
 
   // Calculate Dropdown Position
   /**
@@ -59,15 +59,15 @@ export const useSearchDropdown = (options = {}) => {
    * يُستخدم عند: focus, scroll, resize
    */
   const updateDropdownPosition = () => {
-    if (!searchInputRef.value) return;
+    if (!searchInputRef.value) return
 
-    const rect = searchInputRef.value.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-    const dropdownMaxHeight = 320; // max-h-80 ~ 320px
-    
+    const rect = searchInputRef.value.getBoundingClientRect()
+    const windowHeight = window.innerHeight
+    const dropdownMaxHeight = 320 // max-h-80 ~ 320px
+
     // تحديد ما إذا كان يجب وضع القائمة أسفل أم أعلى
-    const spaceBelow = windowHeight - rect.bottom;
-    const showAbove = spaceBelow < dropdownMaxHeight && rect.top > dropdownMaxHeight;
+    const spaceBelow = windowHeight - rect.bottom
+    const showAbove = spaceBelow < dropdownMaxHeight && rect.top > dropdownMaxHeight
 
     searchDropdownPosition.value = {
       position: 'fixed',
@@ -76,8 +76,8 @@ export const useSearchDropdown = (options = {}) => {
       maxHeight: '320px',
       top: showAbove ? `${rect.top - dropdownMaxHeight}px` : `${rect.bottom}px`,
       zIndex: 99999,
-    };
-  };
+    }
+  }
 
   // Handle Scroll & Resize
   /**
@@ -85,27 +85,27 @@ export const useSearchDropdown = (options = {}) => {
    * يحدّث موضع القائمة عندما يتمرر المستخدم
    */
   const handleScroll = () => {
-    if (scrollThrottleTimer) return;
+    if (scrollThrottleTimer) return
     scrollThrottleTimer = setTimeout(() => {
       if (showSearchDropdown.value) {
-        updateDropdownPosition();
+        updateDropdownPosition()
       }
-      scrollThrottleTimer = null;
-    }, 16); // ~60fps
-  };
+      scrollThrottleTimer = null
+    }, 16) // ~60fps
+  }
 
   /**
    * مستمع resize بـ debounce
    * يحدّث موضع القائمة عندما يغير المستخدم حجم النافذة
    */
   const handleResize = () => {
-    clearTimeout(resizeDebounceTimer);
+    clearTimeout(resizeDebounceTimer)
     resizeDebounceTimer = setTimeout(() => {
       if (showSearchDropdown.value) {
-        updateDropdownPosition();
+        updateDropdownPosition()
       }
-    }, 100);
-  };
+    }, 100)
+  }
 
   // Search Input Blur Handler
   /**
@@ -116,11 +116,11 @@ export const useSearchDropdown = (options = {}) => {
     setTimeout(() => {
       // فقط أخفِ إذا كان التركيز بعيداً عن dropdown أيضاً
       if (document.activeElement !== searchDropdownRef.value) {
-        showSearchDropdown.value = false;
-        highlightedIdx.value = -1;
+        showSearchDropdown.value = false
+        highlightedIdx.value = -1
       }
-    }, 150);
-  };
+    }, 150)
+  }
 
   // Select Search Result
   /**
@@ -129,11 +129,11 @@ export const useSearchDropdown = (options = {}) => {
    */
   const selectSearchResult = (result) => {
     if (options.onSelectResult) {
-      options.onSelectResult(result);
+      options.onSelectResult(result)
     }
-    showSearchDropdown.value = false;
-    highlightedIdx.value = -1;
-  };
+    showSearchDropdown.value = false
+    highlightedIdx.value = -1
+  }
 
   // Keyboard Navigation (Optional)
   /**
@@ -141,12 +141,9 @@ export const useSearchDropdown = (options = {}) => {
    * يزيد highlighted index وينقل focus
    */
   const selectNextResult = () => {
-    if (!searchResults.value.length) return;
-    highlightedIdx.value = Math.min(
-      highlightedIdx.value + 1,
-      searchResults.value.length - 1
-    );
-  };
+    if (!searchResults.value.length) return
+    highlightedIdx.value = Math.min(highlightedIdx.value + 1, searchResults.value.length - 1)
+  }
 
   /**
    * التنقل لأعلى في النتائج (Arrow Up)
@@ -154,9 +151,9 @@ export const useSearchDropdown = (options = {}) => {
    */
   const selectPrevResult = () => {
     if (highlightedIdx.value > 0) {
-      highlightedIdx.value--;
+      highlightedIdx.value--
     }
-  };
+  }
 
   /**
    * تحديد النتيجة المسلطة الضوء عليها (Enter)
@@ -164,9 +161,9 @@ export const useSearchDropdown = (options = {}) => {
    */
   const selectHighlightedResult = () => {
     if (highlightedIdx.value >= 0 && searchResults.value[highlightedIdx.value]) {
-      selectSearchResult(searchResults.value[highlightedIdx.value]);
+      selectSearchResult(searchResults.value[highlightedIdx.value])
     }
-  };
+  }
 
   // Watch Search Query (مع Debounce + onClear)
   /**
@@ -175,23 +172,23 @@ export const useSearchDropdown = (options = {}) => {
    * - لو اتفضى: نادِ onClear فورًا (بدون تأخير) عشان الجدول يرجع لحالته الطبيعية
    */
   watch(search, (newValue) => {
-    clearTimeout(searchDebounceTimer);
-    highlightedIdx.value = -1;
+    clearTimeout(searchDebounceTimer)
+    highlightedIdx.value = -1
 
     if (newValue && newValue.trim().length > 0) {
-      showSearchDropdown.value = true;
+      showSearchDropdown.value = true
       searchDebounceTimer = setTimeout(() => {
         if (options.onSearch) {
-          options.onSearch(newValue);
+          options.onSearch(newValue)
         }
-      }, 300);
+      }, 300)
     } else {
-      searchResults.value = [];
+      searchResults.value = []
       if (options.onClear) {
-        options.onClear();
+        options.onClear()
       }
     }
-  });
+  })
 
   // Watch showSearchDropdown
   /**
@@ -201,10 +198,10 @@ export const useSearchDropdown = (options = {}) => {
     if (isOpen) {
       // تأخير صغير للسماح لـ DOM بالتحديث
       setTimeout(() => {
-        updateDropdownPosition();
-      }, 0);
+        updateDropdownPosition()
+      }, 0)
     }
-  });
+  })
 
   // Watch Position Update Trigger
   /**
@@ -212,24 +209,24 @@ export const useSearchDropdown = (options = {}) => {
    */
   watch(searchDropdownPositionUpdate, () => {
     if (showSearchDropdown.value) {
-      updateDropdownPosition();
+      updateDropdownPosition()
     }
-  });
+  })
 
   // Lifecycle: Setup Listeners
   onMounted(() => {
-    window.addEventListener('scroll', handleScroll, true); // Capture phase
-    window.addEventListener('resize', handleResize);
-  });
+    window.addEventListener('scroll', handleScroll, true) // Capture phase
+    window.addEventListener('resize', handleResize)
+  })
 
   // Lifecycle: Cleanup Listeners
   onBeforeUnmount(() => {
-    window.removeEventListener('scroll', handleScroll, true);
-    window.removeEventListener('resize', handleResize);
-    clearTimeout(scrollThrottleTimer);
-    clearTimeout(resizeDebounceTimer);
-    clearTimeout(searchDebounceTimer);
-  });
+    window.removeEventListener('scroll', handleScroll, true)
+    window.removeEventListener('resize', handleResize)
+    clearTimeout(scrollThrottleTimer)
+    clearTimeout(resizeDebounceTimer)
+    clearTimeout(searchDebounceTimer)
+  })
 
   return {
     // States
@@ -260,5 +257,5 @@ export const useSearchDropdown = (options = {}) => {
     selectNextResult,
     selectPrevResult,
     selectHighlightedResult,
-  };
-};
+  }
+}

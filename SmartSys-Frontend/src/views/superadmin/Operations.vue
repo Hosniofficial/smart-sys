@@ -10,21 +10,37 @@
         :selectedBranch="null"
       >
         <template #controls>
-          <button type="button" class="h-9 rounded-md border border-slate-200 bg-white px-4 text-xs font-bold disabled:opacity-50" :disabled="loading" @click="load">
+          <button
+            type="button"
+            class="h-9 rounded-md border border-slate-200 bg-white px-4 text-xs font-bold disabled:opacity-50"
+            :disabled="loading"
+            @click="load"
+          >
             {{ loading ? 'جارٍ التحديث...' : 'تحديث الحالة' }}
           </button>
         </template>
       </PageHeader>
 
-      <p v-if="errorMessage" role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">
+      <p
+        v-if="errorMessage"
+        role="alert"
+        class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700"
+      >
         {{ errorMessage }}
       </p>
 
       <section v-if="overview" class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <article v-for="check in healthChecks" :key="check.label" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article
+          v-for="check in healthChecks"
+          :key="check.label"
+          class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-bold text-slate-500">{{ check.label }}</h2>
-            <span :class="stateClass(check.status)" class="rounded-full border px-2.5 py-1 text-[10px] font-black">
+            <span
+              :class="stateClass(check.status)"
+              class="rounded-full border px-2.5 py-1 text-[10px] font-black"
+            >
               {{ stateLabel(check.status) }}
             </span>
           </div>
@@ -32,9 +48,15 @@
         </article>
       </section>
 
-      <section v-if="railway?.status === 'not_configured'" class="rounded-xl border border-amber-200 bg-amber-50 p-5">
+      <section
+        v-if="railway?.status === 'not_configured'"
+        class="rounded-xl border border-amber-200 bg-amber-50 p-5"
+      >
         <h2 class="font-black text-amber-900">تكامل Railway غير مهيأ</h2>
-        <p class="mt-1 text-xs text-amber-800">أضف المتغيرات التالية إلى خدمة API على Railway. استخدم Project Access Token محدودًا ببيئة الإنتاج، ولا تضع الرمز في الواجهة أو المستودع.</p>
+        <p class="mt-1 text-xs text-amber-800">
+          أضف المتغيرات التالية إلى خدمة API على Railway. استخدم Project Access Token محدودًا ببيئة
+          الإنتاج، ولا تضع الرمز في الواجهة أو المستودع.
+        </p>
         <ul class="mt-3 list-inside list-disc space-y-1 font-mono text-[11px] text-amber-900">
           <li v-for="name in railway.missingConfiguration" :key="name">{{ name }}</li>
         </ul>
@@ -42,19 +64,32 @@
           لم تُضف معرّفات وحدات التخزين؛ ستظل النسخ غير معروضة حتى ضبط RAILWAY_VOLUME_INSTANCE_IDS.
         </p>
       </section>
-      <p v-else-if="railway?.status === 'unavailable'" role="status" class="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm font-bold text-rose-700">
+      <p
+        v-else-if="railway?.status === 'unavailable'"
+        role="status"
+        class="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm font-bold text-rose-700"
+      >
         {{ railway.message || 'تعذر تحميل حالة Railway.' }}
       </p>
 
       <section v-if="railway?.status === 'available'" class="space-y-4">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <article v-for="service in serviceCards" :key="service.label" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article
+            v-for="service in serviceCards"
+            :key="service.label"
+            class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
             <div class="flex items-start justify-between gap-4">
               <div>
                 <h2 class="font-black text-slate-800">{{ service.label }}</h2>
-                <p class="mt-1 text-xs text-slate-500">{{ service.data?.name || 'الخدمة غير موجودة في البيئة المحددة' }}</p>
+                <p class="mt-1 text-xs text-slate-500">
+                  {{ service.data?.name || 'الخدمة غير موجودة في البيئة المحددة' }}
+                </p>
               </div>
-              <span :class="deploymentClass(service.data?.status)" class="rounded-full border px-2.5 py-1 text-[10px] font-black">
+              <span
+                :class="deploymentClass(service.data?.status)"
+                class="rounded-full border px-2.5 py-1 text-[10px] font-black"
+              >
                 {{ deploymentLabel(service.data?.status) }}
               </span>
             </div>
@@ -65,11 +100,15 @@
               </div>
               <div>
                 <dt class="text-slate-400">آخر نشر ناجح/حديث</dt>
-                <dd class="mt-1 font-bold text-slate-700">{{ formatDate(service.data.latestDeploymentAt) }}</dd>
+                <dd class="mt-1 font-bold text-slate-700">
+                  {{ formatDate(service.data.latestDeploymentAt) }}
+                </dd>
               </div>
               <div v-if="service.data.healthcheckPath" class="col-span-2">
                 <dt class="text-slate-400">مسار فحص Railway</dt>
-                <dd class="mt-1 font-mono font-bold text-slate-700">{{ service.data.healthcheckPath }}</dd>
+                <dd class="mt-1 font-mono font-bold text-slate-700">
+                  {{ service.data.healthcheckPath }}
+                </dd>
               </div>
             </dl>
           </article>
@@ -78,25 +117,44 @@
         <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div class="border-b border-slate-100 px-5 py-4">
             <h2 class="font-black text-slate-800">نسخ وحدات التخزين</h2>
-            <p class="mt-1 text-xs text-slate-500">عرض النسخ والجداول فقط؛ الإنشاء والاستعادة تتم من لوحة Railway بعد مراجعة أثرها.</p>
+            <p class="mt-1 text-xs text-slate-500">
+              عرض النسخ والجداول فقط؛ الإنشاء والاستعادة تتم من لوحة Railway بعد مراجعة أثرها.
+            </p>
           </div>
           <div v-if="railway.volumes?.length" class="divide-y divide-slate-100">
             <section v-for="volume in railway.volumes" :key="volume.id" class="p-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <h3 class="font-bold text-slate-800">وحدة تخزين <span class="font-mono text-xs text-slate-500">#{{ volume.id }}</span></h3>
-                <span :class="stateClass(volume.status)" class="rounded-full border px-2.5 py-1 text-[10px] font-black">
+                <h3 class="font-bold text-slate-800">
+                  وحدة تخزين <span class="font-mono text-xs text-slate-500">#{{ volume.id }}</span>
+                </h3>
+                <span
+                  :class="stateClass(volume.status)"
+                  class="rounded-full border px-2.5 py-1 text-[10px] font-black"
+                >
                   {{ stateLabel(volume.status) }}
                 </span>
               </div>
-              <p v-if="volume.message" role="status" class="mt-3 text-xs font-bold text-rose-600">{{ volume.message }}</p>
+              <p v-if="volume.message" role="status" class="mt-3 text-xs font-bold text-rose-600">
+                {{ volume.message }}
+              </p>
               <div v-else class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <div>
-                  <h4 class="mb-2 text-[11px] font-black text-slate-500">النسخ المتاحة ({{ volume.backups?.length || 0 }})</h4>
+                  <h4 class="mb-2 text-[11px] font-black text-slate-500">
+                    النسخ المتاحة ({{ volume.backups?.length || 0 }})
+                  </h4>
                   <div v-if="volume.backups?.length" class="space-y-2">
-                    <div v-for="backup in sortedBackups(volume.backups)" :key="backup.id" class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 p-3 text-xs">
+                    <div
+                      v-for="backup in sortedBackups(volume.backups)"
+                      :key="backup.id"
+                      class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 p-3 text-xs"
+                    >
                       <div>
-                        <div class="font-bold text-slate-700">{{ backup.name || 'نسخة تلقائية' }}</div>
-                        <div class="mt-1 text-[10px] text-slate-400">تاريخ الإنشاء: {{ formatDate(backup.createdAt) }}</div>
+                        <div class="font-bold text-slate-700">
+                          {{ backup.name || 'نسخة تلقائية' }}
+                        </div>
+                        <div class="mt-1 text-[10px] text-slate-400">
+                          تاريخ الإنشاء: {{ formatDate(backup.createdAt) }}
+                        </div>
                       </div>
                       <div class="text-left text-[10px] text-slate-500">
                         <div>{{ formatSize(backup.usedMB) }}</div>
@@ -104,25 +162,38 @@
                       </div>
                     </div>
                   </div>
-                  <p v-else class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">لا توجد نسخ ظاهرة لهذه الوحدة.</p>
+                  <p v-else class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+                    لا توجد نسخ ظاهرة لهذه الوحدة.
+                  </p>
                 </div>
                 <div>
-                  <h4 class="mb-2 text-[11px] font-black text-slate-500">جدول النسخ ({{ volume.schedules?.length || 0 }})</h4>
+                  <h4 class="mb-2 text-[11px] font-black text-slate-500">
+                    جدول النسخ ({{ volume.schedules?.length || 0 }})
+                  </h4>
                   <div v-if="volume.schedules?.length" class="space-y-2">
-                    <div v-for="schedule in volume.schedules" :key="schedule.id" class="rounded-lg bg-slate-50 p-3 text-xs">
-                      <div class="font-bold text-slate-700">{{ schedule.name || schedule.kind }}</div>
+                    <div
+                      v-for="schedule in volume.schedules"
+                      :key="schedule.id"
+                      class="rounded-lg bg-slate-50 p-3 text-xs"
+                    >
+                      <div class="font-bold text-slate-700">
+                        {{ schedule.name || schedule.kind }}
+                      </div>
                       <div class="mt-1 text-[10px] text-slate-500">
                         {{ schedule.cron }} · احتفاظ {{ retentionLabel(schedule.retentionSeconds) }}
                       </div>
                     </div>
                   </div>
-                  <p v-else class="rounded-lg bg-amber-50 p-3 text-xs font-bold text-amber-800">لا يظهر جدول نسخ مهيأ لهذه الوحدة.</p>
+                  <p v-else class="rounded-lg bg-amber-50 p-3 text-xs font-bold text-amber-800">
+                    لا يظهر جدول نسخ مهيأ لهذه الوحدة.
+                  </p>
                 </div>
               </div>
             </section>
           </div>
           <p v-else class="p-5 text-sm font-bold text-amber-800">
-            لا توجد وحدات تخزين مضافة إلى التكامل. أضف معرّفات volumes الخاصة بقاعدة البيانات وملفات التطبيق في RAILWAY_VOLUME_INSTANCE_IDS.
+            لا توجد وحدات تخزين مضافة إلى التكامل. أضف معرّفات volumes الخاصة بقاعدة البيانات وملفات
+            التطبيق في RAILWAY_VOLUME_INSTANCE_IDS.
           </p>
         </article>
       </section>
@@ -149,13 +220,24 @@ const railway = computed(() => overview.value?.railway || null)
 const healthChecks = computed(() => {
   if (!overview.value) return []
   return [
-    { label: 'واجهة النظام', status: overview.value.application?.status || 'unknown', detail: 'تم الرد على طلب لوحة الإدارة.' },
+    {
+      label: 'واجهة النظام',
+      status: overview.value.application?.status || 'unknown',
+      detail: 'تم الرد على طلب لوحة الإدارة.',
+    },
     {
       label: 'قاعدة البيانات',
       status: overview.value.database?.status || 'unknown',
-      detail: overview.value.database?.latencyMs != null ? `زمن الاستجابة ${overview.value.database.latencyMs} ms` : '',
+      detail:
+        overview.value.database?.latencyMs != null
+          ? `زمن الاستجابة ${overview.value.database.latencyMs} ms`
+          : '',
     },
-    { label: 'واجهة Railway', status: railway.value?.status || 'unknown', detail: railway.value?.environmentId ? `بيئة ${railway.value.environmentId}` : '' },
+    {
+      label: 'واجهة Railway',
+      status: railway.value?.status || 'unknown',
+      detail: railway.value?.environmentId ? `بيئة ${railway.value.environmentId}` : '',
+    },
   ]
 })
 const serviceCards = computed(() => [
@@ -164,15 +246,19 @@ const serviceCards = computed(() => [
 ])
 
 function stateLabel(status) {
-  return ({
-    online: 'متصل',
-    connected: 'متصلة',
-    available: 'متاح',
-    not_configured: 'غير مهيأ',
-    unavailable: 'غير متاح',
-    error: 'خطأ',
-    unknown: 'غير معروف',
-  })[status] || status || 'غير معروف'
+  return (
+    {
+      online: 'متصل',
+      connected: 'متصلة',
+      available: 'متاح',
+      not_configured: 'غير مهيأ',
+      unavailable: 'غير متاح',
+      error: 'خطأ',
+      unknown: 'غير معروف',
+    }[status] ||
+    status ||
+    'غير معروف'
+  )
 }
 
 function stateClass(status) {
@@ -184,19 +270,23 @@ function stateClass(status) {
 }
 
 function deploymentLabel(status) {
-  return ({
-    SUCCESS: 'نشر ناجح',
-    BUILDING: 'قيد البناء',
-    DEPLOYING: 'قيد النشر',
-    FAILED: 'فشل النشر',
-    CRASHED: 'توقف بعد النشر',
-    QUEUED: 'في قائمة الانتظار',
-    WAITING: 'بانتظار الموافقة',
-    SLEEPING: 'في وضع السكون',
-    REMOVED: 'محذوف',
-    no_deployment: 'لا يوجد نشر',
-    not_found: 'غير موجود',
-  })[status] || status || 'غير معروف'
+  return (
+    {
+      SUCCESS: 'نشر ناجح',
+      BUILDING: 'قيد البناء',
+      DEPLOYING: 'قيد النشر',
+      FAILED: 'فشل النشر',
+      CRASHED: 'توقف بعد النشر',
+      QUEUED: 'في قائمة الانتظار',
+      WAITING: 'بانتظار الموافقة',
+      SLEEPING: 'في وضع السكون',
+      REMOVED: 'محذوف',
+      no_deployment: 'لا يوجد نشر',
+      not_found: 'غير موجود',
+    }[status] ||
+    status ||
+    'غير معروف'
+  )
 }
 
 function deploymentClass(status) {

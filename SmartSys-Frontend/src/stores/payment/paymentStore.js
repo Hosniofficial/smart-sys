@@ -1,33 +1,31 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import paymentService from '@/services/payment';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import paymentService from '@/services/payment'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const usePaymentStore = defineStore('payment', () => {
-
   // Cache TTL
   const TTL = {
     paymentMethods: 10 * 60 * 1000, // 10 دقائق
-  };
+  }
 
-  const paymentMethods          = ref([]);
-  const paymentMethodsFetchedAt = ref(0);
-  const paymentMethodsInFlight  = ref(null);
+  const paymentMethods = ref([])
+  const paymentMethodsFetchedAt = ref(0)
+  const paymentMethodsInFlight = ref(null)
 
-  const searchCache          = ref({});
-  const searchCacheFetchedAt = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   const normalizeArray = (res) => {
-    const root = res?.data || res || {};
-    const data = root?.data ?? root;
-    if (Array.isArray(data))        return data;
-    if (Array.isArray(data?.items)) return data.items;
-    return [];
-  };
+    const root = res?.data || res || {}
+    const data = root?.data ?? root
+    if (Array.isArray(data)) return data
+    if (Array.isArray(data?.items)) return data.items
+    return []
+  }
 
   // fetchPaymentMethods
   /**
@@ -46,50 +44,51 @@ export const usePaymentStore = defineStore('payment', () => {
       ) {
         return {
           status: 'success',
-          data:   paymentMethods.value,
-          message: null
-        };
+          data: paymentMethods.value,
+          message: null,
+        }
       }
 
       if (!force && paymentMethodsInFlight.value) {
-        const result = await paymentMethodsInFlight.value;
+        const result = await paymentMethodsInFlight.value
         return {
           status: 'success',
-          data:   result,
-          message: null
-        };
+          data: result,
+          message: null,
+        }
       }
 
-      const promise = paymentService.getPaymentMethods()
+      const promise = paymentService
+        .getPaymentMethods()
         .then((res) => {
-          const list = normalizeArray(res);
-          paymentMethods.value = list;
-          paymentMethodsFetchedAt.value = nowMs();
-          return list;
+          const list = normalizeArray(res)
+          paymentMethods.value = list
+          paymentMethodsFetchedAt.value = nowMs()
+          return list
         })
         .finally(() => {
           if (paymentMethodsInFlight.value === promise) {
-            paymentMethodsInFlight.value = null;
+            paymentMethodsInFlight.value = null
           }
-        });
+        })
 
-      paymentMethodsInFlight.value = promise;
-      const result = await promise;
+      paymentMethodsInFlight.value = promise
+      const result = await promise
 
       return {
         status: 'success',
-        data:   result,
-        message: null
-      };
+        data: result,
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchPaymentMethods failed:', err);
+      console.error('fetchPaymentMethods failed:', err)
       return {
         status: 'error',
-        data:   [],
-        message: err.response?.data?.message || err.message
-      };
+        data: [],
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // fetchPayments
   /**
@@ -101,69 +100,69 @@ export const usePaymentStore = defineStore('payment', () => {
   const fetchPayments = async ({
     contactId,
     contactType,
-    page    = 1,
+    page = 1,
     perPage = 50,
-    force   = false,
-    signal  = null,
+    force = false,
+    signal = null,
     params: queryParams = {},
   } = {}) => {
     try {
-      const isContactRequest = Boolean(contactId && contactType);
-      const endpoint = contactType === 'customers' ? '/receipts' : '/payments';
-      const idKey = contactType === 'customers' ? 'customerId' : 'supplierId';
+      const isContactRequest = Boolean(contactId && contactType)
+      const endpoint = contactType === 'customers' ? '/receipts' : '/payments'
+      const idKey = contactType === 'customers' ? 'customerId' : 'supplierId'
       const params = {
         ...queryParams,
         page: String(queryParams.page ?? page),
         perPage: String(queryParams.perPage ?? perPage),
-      };
-      if (isContactRequest) params[idKey] = String(contactId);
+      }
+      if (isContactRequest) params[idKey] = String(contactId)
 
-      const cacheKey = `payments_${endpoint}_${JSON.stringify(params)}`;
-      const cached   = searchCache.value[cacheKey];
-      const cachedAt = searchCacheFetchedAt.value[cacheKey];
+      const cacheKey = `payments_${endpoint}_${JSON.stringify(params)}`
+      const cached = searchCache.value[cacheKey]
+      const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, 60 * 1000)) {
         return {
           status: 'success',
-          data:   cached,
-          message: null
-        };
+          data: cached,
+          message: null,
+        }
       }
 
-      const response = await paymentService.getPayments(endpoint, params, signal);
-      const raw      = response?.data?.data ?? {};
-      const list     = Array.isArray(raw) ? raw : (raw.items || []);
-      const responseMeta = response?.data?.meta || {};
+      const response = await paymentService.getPayments(endpoint, params, signal)
+      const raw = response?.data?.data ?? {}
+      const list = Array.isArray(raw) ? raw : raw.items || []
+      const responseMeta = response?.data?.meta || {}
 
       const filteredList = isContactRequest
-        ? list.filter(item => String(item[idKey]) === String(contactId))
-        : list;
+        ? list.filter((item) => String(item[idKey]) === String(contactId))
+        : list
 
       const structuredResponse = {
-        items:   filteredList,
-        total:   parseInt(responseMeta.total ?? list.length) || 0,
-        page:    parseInt(responseMeta.page ?? params.page) || 1,
+        items: filteredList,
+        total: parseInt(responseMeta.total ?? list.length) || 0,
+        page: parseInt(responseMeta.page ?? params.page) || 1,
         perPage: parseInt(responseMeta.perPage ?? params.perPage) || 50,
         meta: responseMeta,
-      };
+      }
 
-      searchCache.value[cacheKey]          = structuredResponse;
-      searchCacheFetchedAt.value[cacheKey] = nowMs();
+      searchCache.value[cacheKey] = structuredResponse
+      searchCacheFetchedAt.value[cacheKey] = nowMs()
 
       return {
         status: 'success',
-        data:   structuredResponse,
-        message: null
-      };
+        data: structuredResponse,
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchPayments failed:', err);
+      console.error('fetchPayments failed:', err)
       return {
         status: 'error',
-        data:   { items: [], total: 0, page: 1, perPage },
-        message: err.response?.data?.message || err.message
-      };
+        data: { items: [], total: 0, page: 1, perPage },
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // createPaymentMethod
   /**
@@ -174,23 +173,23 @@ export const usePaymentStore = defineStore('payment', () => {
    */
   const createPaymentMethod = async (payload) => {
     try {
-      await paymentService.createPaymentMethod(payload);
-      await fetchPaymentMethods({ force: true });
+      await paymentService.createPaymentMethod(payload)
+      await fetchPaymentMethods({ force: true })
 
       return {
         status: 'success',
-        data:   null,
-        message: null
-      };
+        data: null,
+        message: null,
+      }
     } catch (err) {
-      console.error('createPaymentMethod failed:', err);
+      console.error('createPaymentMethod failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // updatePaymentMethodKind
   /**
@@ -201,78 +200,81 @@ export const usePaymentStore = defineStore('payment', () => {
    */
   const updatePaymentMethodKind = async (id, kind, accountId = null, liquiditySettings = {}) => {
     try {
-      await paymentService.updatePaymentMethodKind(id, kind, accountId, liquiditySettings);
-      await fetchPaymentMethods({ force: true });
+      await paymentService.updatePaymentMethodKind(id, kind, accountId, liquiditySettings)
+      await fetchPaymentMethods({ force: true })
 
       return {
         status: 'success',
-        data:   null,
-        message: null
-      };
+        data: null,
+        message: null,
+      }
     } catch (err) {
-      console.error('updatePaymentMethodKind failed:', err);
+      console.error('updatePaymentMethodKind failed:', err)
       return {
         status: 'error',
-        data:   null,
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // Computed Getters
   const methodsByKind = computed(() => ({
-    cash:   paymentMethods.value.filter(m => m.kind === 'cash'),
-    credit: paymentMethods.value.filter(m => m.kind === 'credit'),
-  }));
+    cash: paymentMethods.value.filter((m) => m.kind === 'cash'),
+    credit: paymentMethods.value.filter((m) => m.kind === 'credit'),
+  }))
 
-  const getPaymentMethodsByKind = (kind) =>
-    computed(() => methodsByKind.value[kind] || []);
+  const getPaymentMethodsByKind = (kind) => computed(() => methodsByKind.value[kind] || [])
 
-  const getCashMethods   = () => computed(() => methodsByKind.value.cash);
-  const getCreditMethods = () => computed(() => methodsByKind.value.credit);
+  const getCashMethods = () => computed(() => methodsByKind.value.cash)
+  const getCreditMethods = () => computed(() => methodsByKind.value.credit)
 
   const getPaymentMethodById = (id) =>
-    computed(() => paymentMethods.value.find(m => String(m.id) === String(id)));
+    computed(() => paymentMethods.value.find((m) => String(m.id) === String(id)))
 
   // Cache Clearers
   const clear = () => {
-    paymentMethods.value          = [];
-    paymentMethodsFetchedAt.value = 0;
-    paymentMethodsInFlight.value  = null;
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    paymentMethods.value = []
+    paymentMethodsFetchedAt.value = 0
+    paymentMethodsInFlight.value = null
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   // Export to CSV
   const exportToCsv = (filename, rows) => {
-    const headers = Object.keys(rows[0] || {});
+    const headers = Object.keys(rows[0] || {})
     const csv = [
       headers.join(','),
-      ...rows.map(row => headers.map(h => {
-        let v = row[h];
-        if (v === null || v === undefined) return '';
-        if (typeof v === 'string' && (v.includes(',') || v.includes('"') || v.includes('\n'))) {
-          return `"${v.replace(/"/g, '""')}"`;
-        }
-        return v;
-      }).join(','))
-    ].join('\n');
-    
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+      ...rows.map((row) =>
+        headers
+          .map((h) => {
+            let v = row[h]
+            if (v === null || v === undefined) return ''
+            if (typeof v === 'string' && (v.includes(',') || v.includes('"') || v.includes('\n'))) {
+              return `"${v.replace(/"/g, '""')}"`
+            }
+            return v
+          })
+          .join(','),
+      ),
+    ].join('\n')
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', filename)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
   // Return
   return {
@@ -300,5 +302,5 @@ export const usePaymentStore = defineStore('payment', () => {
     // Cache
     clear,
     clearSearchCache,
-  };
-});
+  }
+})

@@ -1,19 +1,23 @@
-import { getPrintConfig, clearPrintConfigCache } from './printConfig';
-import { esc, fmt, getCompanyData } from './printHelpers';
+import { getPrintConfig, clearPrintConfigCache } from './printConfig'
+import { esc, fmt, getCompanyData } from './printHelpers'
 
 const itemPurchaseTotal = (it) =>
-  parseFloat(it.netTotal || it.total || ((it.quantity || it.qty || 0) * (it.price || it.unitPrice || 0)) || 0);
+  parseFloat(
+    it.netTotal || it.total || (it.quantity || it.qty || 0) * (it.price || it.unitPrice || 0) || 0,
+  )
 
 /**
  * Thermal template for purchase invoices (76mm roll)
  */
 const buildPurchaseThermalHtml = (doc, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(null);
-  const docDate = doc.invoiceDate || doc.createdAt || new Date().toISOString();
-  const remaining = (parseFloat(doc.totalAmount) || 0) - (parseFloat(doc.paidAmount) || 0);
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(null)
+  const docDate = doc.invoiceDate || doc.createdAt || new Date().toISOString()
+  const remaining = (parseFloat(doc.totalAmount) || 0) - (parseFloat(doc.paidAmount) || 0)
 
-  const itemsHtml = (doc.items || []).map((it, idx) => `
+  const itemsHtml = (doc.items || [])
+    .map(
+      (it, idx) => `
     <div style="margin-bottom:8px;font-size:12px;">
       <div style="display:flex;justify-content:space-between;font-weight:bold;">
         <span>${idx + 1}. ${esc(it.productName || it.name)}</span>
@@ -22,7 +26,9 @@ const buildPurchaseThermalHtml = (doc, options = {}) => {
       <div style="font-size:11px;color:#555;">
         ${fmt(it.quantity || it.qty)} × ${fmt(it.price || it.unitPrice || 0)}
       </div>
-    </div>`).join('');
+    </div>`,
+    )
+    .join('')
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>فاتورة شراء ${esc(doc.invoiceNumber || doc.id || '')}</title>
@@ -59,9 +65,11 @@ const buildPurchaseThermalHtml = (doc, options = {}) => {
       <div style="text-align:left"><strong>الفرع:</strong> ${esc(doc.branchName || '-')}</div>
     </div>
 
-    ${cfg.headerEnabled && cfg.headerText
-      ? `<div class="text-center" style="font-size:12px;margin-bottom:10px;">${esc(cfg.headerText)}</div>`
-      : ''}
+    ${
+      cfg.headerEnabled && cfg.headerText
+        ? `<div class="text-center" style="font-size:12px;margin-bottom:10px;">${esc(cfg.headerText)}</div>`
+        : ''
+    }
 
     <div>${itemsHtml}</div>
 
@@ -71,36 +79,47 @@ const buildPurchaseThermalHtml = (doc, options = {}) => {
       ${remaining > 0.01 ? `<div class="total-row" style="color:#dc2626"><span>المتبقي:</span><span>${fmt(remaining)}</span></div>` : ''}
     </div>
 
-    ${cfg.footerEnabled && cfg.footerText
-      ? `<div class="text-center" style="font-size:12px;margin-top:15px;font-weight:bold;">${esc(cfg.footerText)}</div>`
-      : ''}
+    ${
+      cfg.footerEnabled && cfg.footerText
+        ? `<div class="text-center" style="font-size:12px;margin-top:15px;font-weight:bold;">${esc(cfg.footerText)}</div>`
+        : ''
+    }
     <div class="text-center" style="font-size:9px;color:#aaa;margin-top:15px;">Powered by POS System</div>
   </div>
   <script>window.onload=()=>{window.print();setTimeout(()=>{(${clearPrintConfigCache.toString()})();window.close();},500);};<\/script>
-  </body></html>`;
-};
+  </body></html>`
+}
 
 /**
  * A4 template for purchase invoices
  */
 const buildPurchaseA4Html = (doc, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(null);
-  const docDate = doc.invoiceDate || doc.createdAt || new Date().toISOString();
-  const remaining = (parseFloat(doc.totalAmount) || 0) - (parseFloat(doc.paidAmount) || 0);
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(null)
+  const docDate = doc.invoiceDate || doc.createdAt || new Date().toISOString()
+  const remaining = (parseFloat(doc.totalAmount) || 0) - (parseFloat(doc.paidAmount) || 0)
 
-  const statusLabel = doc.status === 'paid' ? 'مدفوعة بالكامل'
-    : doc.status === 'partial' ? 'مدفوعة جزئياً' : 'غير مدفوعة';
-  const statusColor = doc.status === 'paid' ? '#16a34a' : doc.status === 'partial' ? '#d97706' : '#dc2626';
+  const statusLabel =
+    doc.status === 'paid'
+      ? 'مدفوعة بالكامل'
+      : doc.status === 'partial'
+        ? 'مدفوعة جزئياً'
+        : 'غير مدفوعة'
+  const statusColor =
+    doc.status === 'paid' ? '#16a34a' : doc.status === 'partial' ? '#d97706' : '#dc2626'
 
-  const itemsHtml = (doc.items || []).map((it, idx) => `
+  const itemsHtml = (doc.items || [])
+    .map(
+      (it, idx) => `
     <tr>
       <td>${idx + 1}</td>
       <td>${esc(it.productName || it.name)}</td>
       <td style="text-align:center">${fmt(it.quantity || it.qty)}</td>
       <td style="text-align:center">${fmt(it.price || it.unitPrice || 0)}</td>
       <td style="text-align:center">${fmt(itemPurchaseTotal(it))}</td>
-    </tr>`).join('');
+    </tr>`,
+    )
+    .join('')
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>فاتورة شراء ${esc(doc.invoiceNumber || doc.id || '')}</title>
@@ -159,18 +178,22 @@ const buildPurchaseA4Html = (doc, options = {}) => {
       <div class="totals-final"><span>الإجمالي النهائي:</span><span>${fmt(doc.totalAmount)}</span></div>
     </div>
 
-    ${cfg.footerEnabled && cfg.footerText
-      ? `<p style="text-align:center;margin-top:30px;font-size:13px;color:#64748b;">${esc(cfg.footerText)}</p>`
-      : ''}
+    ${
+      cfg.footerEnabled && cfg.footerText
+        ? `<p style="text-align:center;margin-top:30px;font-size:13px;color:#64748b;">${esc(cfg.footerText)}</p>`
+        : ''
+    }
   <script>window.onload=()=>{window.print();setTimeout(()=>{(${clearPrintConfigCache.toString()})();window.close();},500);};<\/script>
-  </body></html>`;
-};
+  </body></html>`
+}
 
 /**
  * Returns the appropriate builder based on template setting
  */
 export const buildPurchaseHtml = (doc, options = {}) => {
-  const t = String(options.template || localStorage.getItem('pos_print_template') || 'thermal-compact').toLowerCase();
-  const isA4 = t === 'a4-simple' || t === 'a4-professional' || t === 'a4';
-  return isA4 ? buildPurchaseA4Html(doc, options) : buildPurchaseThermalHtml(doc, options);
-};
+  const t = String(
+    options.template || localStorage.getItem('pos_print_template') || 'thermal-compact',
+  ).toLowerCase()
+  const isA4 = t === 'a4-simple' || t === 'a4-professional' || t === 'a4'
+  return isA4 ? buildPurchaseA4Html(doc, options) : buildPurchaseThermalHtml(doc, options)
+}

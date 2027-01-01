@@ -39,7 +39,7 @@ const RepairOrdersService = {
       throw new Error(data?.message || 'تعذر إصدار فاتورة الصيانة.')
     }
     return data.data
-  }
+  },
 }
 
 export default RepairOrdersService

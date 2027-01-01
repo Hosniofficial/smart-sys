@@ -3,7 +3,7 @@
  * ─────────────────────────────────────────────
  * Shared utilities used by all print templates
  */
-import { getImageUrl } from '@/utils';
+import { getImageUrl } from '@/utils'
 
 /**
  * Escape HTML to prevent XSS
@@ -15,12 +15,12 @@ export const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/'/g, '&#039;')
 
 /**
  * Format a numeric value to 2 decimal places
  */
-export const fmt = (v) => parseFloat(v || 0).toFixed(2);
+export const fmt = (v) => parseFloat(v || 0).toFixed(2)
 
 /**
  * Get display data for the invoice header.
@@ -39,24 +39,24 @@ export const fmt = (v) => parseFloat(v || 0).toFixed(2);
  */
 export const getCompanyData = (sale = null) => {
   const company = {
-    name:    localStorage.getItem('pos_company_name')       || '',
-    phone:   localStorage.getItem('pos_company_phone')      || '',
-    tax:     localStorage.getItem('pos_company_tax_number') || '',
-    logo:    getImageUrl(localStorage.getItem('pos_company_logo')) || '',
-    address: localStorage.getItem('pos_company_address')    || '',
-    website: localStorage.getItem('pos_company_website')    || '',
-  };
+    name: localStorage.getItem('pos_company_name') || '',
+    phone: localStorage.getItem('pos_company_phone') || '',
+    tax: localStorage.getItem('pos_company_tax_number') || '',
+    logo: getImageUrl(localStorage.getItem('pos_company_logo')) || '',
+    address: localStorage.getItem('pos_company_address') || '',
+    website: localStorage.getItem('pos_company_website') || '',
+  }
 
-  if (!sale) return { ...company, branchName: null, branchEmail: null };
+  if (!sale) return { ...company, branchName: null, branchEmail: null }
 
   return {
     ...company,
-    branchName:  sale.branchName  || null,
+    branchName: sale.branchName || null,
     branchEmail: sale.branchEmail || null,
-    phone:        sale.branchPhone    || company.phone,
-    address:      sale.branchLocation || company.address,
-  };
-};
+    phone: sale.branchPhone || company.phone,
+    address: sale.branchLocation || company.address,
+  }
+}
 
 /**
  * Build a single item row — same logic for all templates
@@ -64,15 +64,19 @@ export const getCompanyData = (sale = null) => {
  * falls back to quantity × price
  */
 export const itemTotal = (it) =>
-  parseFloat(it.netTotal || it.total || (it.quantity * (it.salePrice || it.netPrice || 0)) || 0);
+  parseFloat(it.netTotal || it.total || it.quantity * (it.salePrice || it.netPrice || 0) || 0)
 
 export const isSaleTaxInclusive = (sale) =>
   [true, 1, '1', 'true', 'yes', 'on'].includes(
-    typeof sale?.taxInclusive === 'string' ? sale.taxInclusive.trim().toLowerCase() : sale?.taxInclusive
-  );
+    typeof sale?.taxInclusive === 'string'
+      ? sale.taxInclusive.trim().toLowerCase()
+      : sale?.taxInclusive,
+  )
 
 export const saleGrandTotal = (sale) =>
-  Number((
-    (parseFloat(sale?.netTotalAmount ?? sale?.totalAmount) || 0)
-    + (parseFloat(sale?.taxAmount) || 0)
-  ).toFixed(2));
+  Number(
+    (
+      (parseFloat(sale?.netTotalAmount ?? sale?.totalAmount) || 0) +
+      (parseFloat(sale?.taxAmount) || 0)
+    ).toFixed(2),
+  )

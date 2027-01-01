@@ -1,36 +1,49 @@
-import { getPrintConfig, clearPrintConfigCache } from './printConfig';
-import { esc, fmt, getCompanyData } from './printHelpers';
+import { getPrintConfig, clearPrintConfigCache } from './printConfig'
+import { esc, fmt, getCompanyData } from './printHelpers'
 
 const itemReturnTotal = (it) =>
-  parseFloat(it.subtotal ?? it.netTotal ?? it.total ?? (it.quantity * (it.unitPrice || it.salePrice || 0)) ?? 0);
+  parseFloat(
+    it.subtotal ??
+      it.netTotal ??
+      it.total ??
+      it.quantity * (it.unitPrice || it.salePrice || 0) ??
+      0,
+  )
 
-const isPurchaseReturn = (doc) => String(doc.returnType || '').toLowerCase() === 'purchase';
-const returnTypeLabel = (doc) => doc.returnTypeLabel || (isPurchaseReturn(doc) ? 'مرتجع مشتريات' : 'مرتجع مبيعات');
-const returnPartyLabel = (doc) => isPurchaseReturn(doc) ? 'المورد' : 'العميل';
-const returnPartyName = (doc) => doc.partyName || (isPurchaseReturn(doc) ? doc.supplierName : doc.customerName) || (isPurchaseReturn(doc) ? 'غير محدد' : 'عميل نقدي');
+const isPurchaseReturn = (doc) => String(doc.returnType || '').toLowerCase() === 'purchase'
+const returnTypeLabel = (doc) =>
+  doc.returnTypeLabel || (isPurchaseReturn(doc) ? 'مرتجع مشتريات' : 'مرتجع مبيعات')
+const returnPartyLabel = (doc) => (isPurchaseReturn(doc) ? 'المورد' : 'العميل')
+const returnPartyName = (doc) =>
+  doc.partyName ||
+  (isPurchaseReturn(doc) ? doc.supplierName : doc.customerName) ||
+  (isPurchaseReturn(doc) ? 'غير محدد' : 'عميل نقدي')
 const returnSettlementRows = (doc, rowClass) => {
-  const cashRefund = Math.max(0, Number(doc.cashRefundAmount ?? doc.paidAmount ?? 0));
-  const offset = Math.max(0, Number(doc.offsetAmount ?? 0));
-  const net = Number(doc.netSettlementAmount ?? cashRefund + offset);
-  const cashLabel = Number(doc.isCash) === 1 ? 'المبلغ المسترد نقدًا:' : 'المبلغ المسترد:';
+  const cashRefund = Math.max(0, Number(doc.cashRefundAmount ?? doc.paidAmount ?? 0))
+  const offset = Math.max(0, Number(doc.offsetAmount ?? 0))
+  const net = Number(doc.netSettlementAmount ?? cashRefund + offset)
+  const cashLabel = Number(doc.isCash) === 1 ? 'المبلغ المسترد نقدًا:' : 'المبلغ المسترد:'
   return `${offset > 0 ? `<div class="${rowClass}"><span>المبلغ المُقاصّ:</span><span>${fmt(offset)}</span></div>` : ''}
     ${cashRefund > 0 ? `<div class="${rowClass}"><span>${cashLabel}</span><span>${fmt(cashRefund)}</span></div>` : ''}
-    <div class="${rowClass}"><span>صافي التسوية:</span><span>${fmt(net)}</span></div>`;
-};
-const returnTaxRow = (doc, rowClass) => Number(doc.taxAmount) > 0
-  ? `<div class="${rowClass}"><span>الضريبة (ضمن إجمالي المرتجع):</span><span>${fmt(doc.taxAmount)}</span></div>`
-  : '';
+    <div class="${rowClass}"><span>صافي التسوية:</span><span>${fmt(net)}</span></div>`
+}
+const returnTaxRow = (doc, rowClass) =>
+  Number(doc.taxAmount) > 0
+    ? `<div class="${rowClass}"><span>الضريبة (ضمن إجمالي المرتجع):</span><span>${fmt(doc.taxAmount)}</span></div>`
+    : ''
 
 /**
  * Thermal template for return documents (76mm roll)
  */
 const buildReturnThermalHtml = (doc, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(doc);
-  const returnDate = doc.returnDate || doc.createdAt || new Date().toISOString();
-  const createdAt = doc.createdAt || returnDate;
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(doc)
+  const returnDate = doc.returnDate || doc.createdAt || new Date().toISOString()
+  const createdAt = doc.createdAt || returnDate
 
-  const itemsHtml = (doc.items || []).map((it, idx) => `
+  const itemsHtml = (doc.items || [])
+    .map(
+      (it, idx) => `
     <div style="margin-bottom:8px;font-size:12px;">
       <div style="display:flex;justify-content:space-between;font-weight:bold;">
         <span>${idx + 1}. ${esc(it.productName || it.name)}</span>
@@ -39,7 +52,9 @@ const buildReturnThermalHtml = (doc, options = {}) => {
       <div style="font-size:11px;color:#555;">
         ${fmt(it.quantity)} × ${fmt(it.unitPrice || it.salePrice || 0)}
       </div>
-    </div>`).join('');
+    </div>`,
+    )
+    .join('')
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>إشعار ${esc(returnTypeLabel(doc))} ${esc(doc.returnNumber || doc.id || '')}</title>
@@ -79,9 +94,11 @@ const buildReturnThermalHtml = (doc, options = {}) => {
       <div><strong>تاريخ ووقت الإنشاء:</strong> ${new Date(createdAt).toLocaleString('en-US')}</div>
     </div>
 
-    ${cfg.headerEnabled && cfg.headerText
-      ? `<div class="text-center" style="font-size:12px;margin-bottom:10px;">${esc(cfg.headerText)}</div>`
-      : ''}
+    ${
+      cfg.headerEnabled && cfg.headerText
+        ? `<div class="text-center" style="font-size:12px;margin-bottom:10px;">${esc(cfg.headerText)}</div>`
+        : ''
+    }
 
     <div style="font-size:10px;color:#666;margin:6px 0;">مبالغ الأصناف قبل الضريبة؛ إجمالي المرتجع أدناه هو المبلغ النهائي شامل الضريبة.</div>
     <div>${itemsHtml}</div>
@@ -90,35 +107,41 @@ const buildReturnThermalHtml = (doc, options = {}) => {
       <div class="total-row"><span>إجمالي المرتجع (شامل الضريبة):</span><span>${fmt(doc.grandTotal || doc.totalAmount)}</span></div>
       ${returnTaxRow(doc, 'total-row')}
       ${returnSettlementRows(doc, 'total-row')}
-      ${(doc.notes || doc.returnReason) ? `<div class="total-row" style="color:#666;font-size:11px;"><span>سبب الإرجاع:</span><span>${esc(doc.notes || doc.returnReason)}</span></div>` : ''}
+      ${doc.notes || doc.returnReason ? `<div class="total-row" style="color:#666;font-size:11px;"><span>سبب الإرجاع:</span><span>${esc(doc.notes || doc.returnReason)}</span></div>` : ''}
     </div>
 
-    ${cfg.footerEnabled && cfg.footerText
-      ? `<div class="text-center" style="font-size:12px;margin-top:15px;font-weight:bold;">${esc(cfg.footerText)}</div>`
-      : ''}
+    ${
+      cfg.footerEnabled && cfg.footerText
+        ? `<div class="text-center" style="font-size:12px;margin-top:15px;font-weight:bold;">${esc(cfg.footerText)}</div>`
+        : ''
+    }
     <div class="text-center" style="font-size:9px;color:#aaa;margin-top:15px;">Powered by POS System</div>
   </div>
   <script>window.onload=()=>{window.print();setTimeout(()=>{(${clearPrintConfigCache.toString()})();window.close();},500);};<\/script>
-  </body></html>`;
-};
+  </body></html>`
+}
 
 /**
  * A4 template for return documents
  */
 const buildReturnA4Html = (doc, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(doc);
-  const returnDate = doc.returnDate || doc.createdAt || new Date().toISOString();
-  const createdAt = doc.createdAt || returnDate;
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(doc)
+  const returnDate = doc.returnDate || doc.createdAt || new Date().toISOString()
+  const createdAt = doc.createdAt || returnDate
 
-  const itemsHtml = (doc.items || []).map((it, idx) => `
+  const itemsHtml = (doc.items || [])
+    .map(
+      (it, idx) => `
     <tr>
       <td>${idx + 1}</td>
       <td>${esc(it.productName || it.name)}</td>
       <td style="text-align:center">${fmt(it.quantity)}</td>
       <td style="text-align:center">${fmt(it.unitPrice || it.salePrice || 0)}</td>
       <td style="text-align:center">${fmt(itemReturnTotal(it))}</td>
-    </tr>`).join('');
+    </tr>`,
+    )
+    .join('')
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>إشعار ${esc(returnTypeLabel(doc))} ${esc(doc.returnNumber || doc.id || '')}</title>
@@ -176,21 +199,25 @@ const buildReturnA4Html = (doc, options = {}) => {
       <div class="totals-row"><span>إجمالي المرتجع (شامل الضريبة):</span><span>${fmt(doc.grandTotal || doc.totalAmount)}</span></div>
       ${returnTaxRow(doc, 'totals-row')}
       ${returnSettlementRows(doc, 'totals-row')}
-      ${(doc.notes || doc.returnReason) ? `<div class="totals-row" style="color:#666"><span>سبب الإرجاع:</span><span>${esc(doc.notes || doc.returnReason)}</span></div>` : ''}
+      ${doc.notes || doc.returnReason ? `<div class="totals-row" style="color:#666"><span>سبب الإرجاع:</span><span>${esc(doc.notes || doc.returnReason)}</span></div>` : ''}
     </div>
 
-    ${cfg.footerEnabled && cfg.footerText
-      ? `<p style="text-align:center;margin-top:30px;font-size:13px;color:#64748b;">${esc(cfg.footerText)}</p>`
-      : ''}
+    ${
+      cfg.footerEnabled && cfg.footerText
+        ? `<p style="text-align:center;margin-top:30px;font-size:13px;color:#64748b;">${esc(cfg.footerText)}</p>`
+        : ''
+    }
   <script>window.onload=()=>{window.print();setTimeout(()=>{(${clearPrintConfigCache.toString()})();window.close();},500);};<\/script>
-  </body></html>`;
-};
+  </body></html>`
+}
 
 /**
  * Returns the appropriate builder based on template setting
  */
 export const buildReturnHtml = (doc, options = {}) => {
-  const t = String(options.template || localStorage.getItem('pos_print_template') || 'thermal-compact').toLowerCase();
-  const isA4 = t === 'a4-simple' || t === 'a4-professional' || t === 'a4';
-  return isA4 ? buildReturnA4Html(doc, options) : buildReturnThermalHtml(doc, options);
-};
+  const t = String(
+    options.template || localStorage.getItem('pos_print_template') || 'thermal-compact',
+  ).toLowerCase()
+  const isA4 = t === 'a4-simple' || t === 'a4-professional' || t === 'a4'
+  return isA4 ? buildReturnA4Html(doc, options) : buildReturnThermalHtml(doc, options)
+}

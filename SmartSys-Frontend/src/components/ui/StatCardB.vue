@@ -36,7 +36,7 @@ defineProps({
   // Value uses leading-none (some views do).
   leadingNone: { type: Boolean, default: false },
   // Icon box uses shadow-inner.
-  iconShadow: { type: Boolean, default: false }
+  iconShadow: { type: Boolean, default: false },
 })
 </script>
 
@@ -53,7 +53,7 @@ defineProps({
           valueSize === '2xl' ? 'text-2xl' : 'text-xl',
           valueColorClass || valueColor,
           mono ? (tracking ? 'font-mono tracking-tighter' : 'font-mono') : '',
-          leadingNone ? 'leading-none' : ''
+          leadingNone ? 'leading-none' : '',
         ]"
       >
         {{ value }}

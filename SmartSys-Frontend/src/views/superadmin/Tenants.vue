@@ -22,7 +22,11 @@
       </PageHeader>
 
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div v-for="card in summaryCards" :key="card.label" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div
+          v-for="card in summaryCards"
+          :key="card.label"
+          class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
           <p class="text-xs font-bold text-slate-400">{{ card.label }}</p>
           <p class="mt-2 text-2xl font-black text-slate-900">{{ card.value }}</p>
         </div>
@@ -38,7 +42,10 @@
             class="h-10 rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-indigo-400"
             @keyup.enter="applyFilters"
           />
-          <select v-model="filters.status" class="h-10 rounded-md border border-slate-200 px-3 text-sm">
+          <select
+            v-model="filters.status"
+            class="h-10 rounded-md border border-slate-200 px-3 text-sm"
+          >
             <option value="">كل الحالات</option>
             <option value="active">نشط</option>
             <option value="trial">تجريبي</option>
@@ -55,7 +62,11 @@
         </div>
       </section>
 
-      <p v-if="errorMessage" role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">
+      <p
+        v-if="errorMessage"
+        role="alert"
+        class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700"
+      >
         {{ errorMessage }}
       </p>
 
@@ -79,13 +90,20 @@
                   <div class="mt-1 font-mono text-[10px] text-slate-400">#{{ tenant.id }}</div>
                 </td>
                 <td class="px-4 py-4">
-                  <span :class="statusClass(tenant.status)" class="rounded-full border px-2.5 py-1 text-[10px] font-bold">
+                  <span
+                    :class="statusClass(tenant.status)"
+                    class="rounded-full border px-2.5 py-1 text-[10px] font-bold"
+                  >
                     {{ statusLabel(tenant.status) }}
                   </span>
                 </td>
                 <td class="px-4 py-4 text-center font-mono text-sm">{{ tenant.userCount }}</td>
                 <td class="px-4 py-4 text-xs font-bold text-slate-600">
-                  {{ Number(tenant.isSetupComplete) === 1 ? 'مكتمل' : (tenant.currentStep || 'غير مكتمل') }}
+                  {{
+                    Number(tenant.isSetupComplete) === 1
+                      ? 'مكتمل'
+                      : tenant.currentStep || 'غير مكتمل'
+                  }}
                 </td>
                 <td class="px-4 py-4 text-xs text-slate-500">{{ formatDate(tenant.createdAt) }}</td>
                 <td class="px-5 py-4 text-center">
@@ -99,32 +117,69 @@
                 </td>
               </tr>
               <tr v-if="!loading && tenants.length === 0">
-                <td colspan="6" class="px-5 py-16 text-center text-sm font-bold text-slate-400">لا توجد نتائج مطابقة.</td>
+                <td colspan="6" class="px-5 py-16 text-center text-sm font-bold text-slate-400">
+                  لا توجد نتائج مطابقة.
+                </td>
               </tr>
               <tr v-if="loading && tenants.length === 0">
-                <td colspan="6" class="px-5 py-16 text-center text-sm font-bold text-slate-400">جارٍ تحميل المستأجرين...</td>
+                <td colspan="6" class="px-5 py-16 text-center text-sm font-bold text-slate-400">
+                  جارٍ تحميل المستأجرين...
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-          <span>النتائج: {{ pagination.total }} · الصفحة {{ pagination.page }} من {{ Math.max(1, pagination.total_pages) }}</span>
+        <div
+          class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500"
+        >
+          <span
+            >النتائج: {{ pagination.total }} · الصفحة {{ pagination.page }} من
+            {{ Math.max(1, pagination.total_pages) }}</span
+          >
           <div class="flex gap-2">
-            <button type="button" class="rounded border px-3 py-1.5 disabled:opacity-40" :disabled="loading || pagination.page <= 1" @click="changePage(pagination.page - 1)">السابق</button>
-            <button type="button" class="rounded border px-3 py-1.5 disabled:opacity-40" :disabled="loading || pagination.page >= pagination.total_pages" @click="changePage(pagination.page + 1)">التالي</button>
+            <button
+              type="button"
+              class="rounded border px-3 py-1.5 disabled:opacity-40"
+              :disabled="loading || pagination.page <= 1"
+              @click="changePage(pagination.page - 1)"
+            >
+              السابق
+            </button>
+            <button
+              type="button"
+              class="rounded border px-3 py-1.5 disabled:opacity-40"
+              :disabled="loading || pagination.page >= pagination.total_pages"
+              @click="changePage(pagination.page + 1)"
+            >
+              التالي
+            </button>
           </div>
         </div>
       </section>
 
-      <div v-if="selectedTenant" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4" @click.self="closeStatusDialog">
-        <form class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-2xl" @submit.prevent="submitStatusChange">
+      <div
+        v-if="selectedTenant"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4"
+        @click.self="closeStatusDialog"
+      >
+        <form
+          class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-2xl"
+          @submit.prevent="submitStatusChange"
+        >
           <div>
-            <h2 class="text-lg font-black text-slate-900">تغيير حالة {{ selectedTenant.companyName }}</h2>
-            <p class="mt-1 text-xs text-slate-500">الحالة الجديدة ستؤثر على إمكانية استخدام المستأجر للنظام.</p>
+            <h2 class="text-lg font-black text-slate-900">
+              تغيير حالة {{ selectedTenant.companyName }}
+            </h2>
+            <p class="mt-1 text-xs text-slate-500">
+              الحالة الجديدة ستؤثر على إمكانية استخدام المستأجر للنظام.
+            </p>
           </div>
           <label class="block space-y-1.5 text-xs font-bold text-slate-600">
             الحالة الجديدة
-            <select v-model="statusForm.status" class="h-10 w-full rounded-md border border-slate-200 px-3">
+            <select
+              v-model="statusForm.status"
+              class="h-10 w-full rounded-md border border-slate-200 px-3"
+            >
               <option value="active">نشط</option>
               <option value="trial">تجريبي</option>
               <option value="inactive">موقوف</option>
@@ -132,11 +187,27 @@
           </label>
           <label class="block space-y-1.5 text-xs font-bold text-slate-600">
             سبب التغيير (إلزامي)
-            <textarea v-model.trim="statusForm.reason" required minlength="5" maxlength="500" rows="3" class="w-full rounded-md border border-slate-200 p-3" />
+            <textarea
+              v-model.trim="statusForm.reason"
+              required
+              minlength="5"
+              maxlength="500"
+              rows="3"
+              class="w-full rounded-md border border-slate-200 p-3"
+            />
           </label>
-          <p v-if="dialogError" role="alert" class="text-xs font-bold text-rose-600">{{ dialogError }}</p>
+          <p v-if="dialogError" role="alert" class="text-xs font-bold text-rose-600">
+            {{ dialogError }}
+          </p>
           <div class="flex justify-end gap-2">
-            <button type="button" class="rounded-md border px-4 py-2 text-xs font-bold" :disabled="saving" @click="closeStatusDialog">إلغاء</button>
+            <button
+              type="button"
+              class="rounded-md border px-4 py-2 text-xs font-bold"
+              :disabled="saving"
+              @click="closeStatusDialog"
+            >
+              إلغاء
+            </button>
             <LoadingButton
               type="submit"
               text="حفظ وتسجيل التدقيق"
@@ -178,12 +249,15 @@ const pagination = reactive({ page: 1, per_page: 20, total: 0, total_pages: 0 })
 
 const summaryCards = computed(() => [
   { label: 'النتائج في الصفحة', value: tenants.value.length },
-  { label: 'المستأجرون النشطون في النتائج', value: tenants.value.filter(item => item.status === 'active').length },
+  {
+    label: 'المستأجرون النشطون في النتائج',
+    value: tenants.value.filter((item) => item.status === 'active').length,
+  },
   { label: 'إجمالي النتائج المطابقة', value: pagination.total },
 ])
 
 function statusLabel(status) {
-  return ({ active: 'نشط', trial: 'تجريبي', inactive: 'موقوف' })[status] || status
+  return { active: 'نشط', trial: 'تجريبي', inactive: 'موقوف' }[status] || status
 }
 
 function statusClass(status) {
@@ -218,7 +292,8 @@ async function load() {
     Object.assign(pagination, payload.pagination || {})
   } catch (error) {
     tenants.value = []
-    errorMessage.value = error.response?.data?.message || error.message || 'تعذر تحميل قائمة المستأجرين.'
+    errorMessage.value =
+      error.response?.data?.message || error.message || 'تعذر تحميل قائمة المستأجرين.'
   } finally {
     loading.value = false
   }
@@ -277,7 +352,8 @@ async function submitStatusChange() {
     selectedTenant.value = null
     await load()
   } catch (error) {
-    dialogError.value = error.response?.data?.message || error.message || 'تعذر تحديث حالة المستأجر.'
+    dialogError.value =
+      error.response?.data?.message || error.message || 'تعذر تحديث حالة المستأجر.'
   } finally {
     saving.value = false
   }

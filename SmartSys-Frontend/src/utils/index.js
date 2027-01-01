@@ -33,37 +33,27 @@ export {
   getTransactionTypeLabel,
   getTransactionBadgeClass,
   getBalanceDisplay,
-  getBalanceColorClass
-} from './formatters/index.js';
+  getBalanceColorClass,
+} from './formatters/index.js'
 
 // Helpers
-export {
-  getImageUrl,
-  deviceFingerprint
-} from './helpers/index.js';
+export { getImageUrl, deviceFingerprint } from './helpers/index.js'
 
 // Services
-export {
-  PrintService,
-  logger
-} from './services/index.js';
+export { PrintService, logger } from './services/index.js'
 
-export {
-  printDocument
-} from './services/PrintService.js';
+export { printDocument } from './services/PrintService.js'
 
 // Validators
 export {
   silentCatch,
   silentCatchAsync,
   isSettingEnabled,
-  getDeviceIdentity
-} from './validators/index.js';
+  getDeviceIdentity,
+} from './validators/index.js'
 
 // Converters
-export {
-  downloadCSV
-} from './converters/index.js';
+export { downloadCSV } from './converters/index.js'
 
 // Global utilities
-export { cleanParams } from './params.js';
+export { cleanParams } from './params.js'

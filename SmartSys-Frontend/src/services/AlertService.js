@@ -1,4 +1,4 @@
-import {reactive} from 'vue'
+import { reactive } from 'vue'
 
 // Global alert state
 const alertState = reactive({
@@ -11,7 +11,7 @@ const alertState = reactive({
   closeOnBackdrop: true,
   persistent: false,
   resolve: null,
-  reject: null
+  reject: null,
 })
 
 // Track auto-close timer to cancel it when a new alert opens
@@ -34,7 +34,7 @@ class AlertService {
       type: 'success',
       title,
       message,
-      ...options
+      ...options,
     })
   }
 
@@ -50,7 +50,7 @@ class AlertService {
       type: 'warning',
       title,
       message,
-      ...options
+      ...options,
     })
   }
 
@@ -66,7 +66,7 @@ class AlertService {
       type: 'error',
       title,
       message,
-      ...options
+      ...options,
     })
   }
 
@@ -82,7 +82,7 @@ class AlertService {
       type: 'info',
       title,
       message,
-      ...options
+      ...options,
     })
   }
 
@@ -103,12 +103,14 @@ class AlertService {
         cancelText: options.cancelText || 'إلغاء',
         closeOnBackdrop: options.closeOnBackdrop !== false,
         persistent: options.persistent || false,
-        ...options
-      }).then(() => {
-        resolve(true)
-      }).catch(() => {
-        resolve(false)
+        ...options,
       })
+        .then(() => {
+          resolve(true)
+        })
+        .catch(() => {
+          resolve(false)
+        })
     })
   }
 
@@ -132,7 +134,7 @@ class AlertService {
         confirmText: config.confirmText || '',
         cancelText: config.cancelText || '',
         closeOnBackdrop: config.closeOnBackdrop !== false,
-        persistent: config.persistent || false
+        persistent: config.persistent || false,
       })
 
       // Cancel any pending auto-close timer from a previous alert
@@ -180,8 +182,8 @@ class AlertService {
   }
 
   /**
-  * Handle cancel action
-  */
+   * Handle cancel action
+   */
   static handleCancel() {
     // For non-confirm alerts, the "cancel" button is effectively an "OK/close" action.
     // Rejecting here can create unhandled promise rejections if the caller didn't attach a catch.
@@ -212,7 +214,7 @@ class AlertService {
       message,
       closeOnBackdrop: false,
       persistent: true,
-      autoClose: false
+      autoClose: false,
     })
   }
 
@@ -230,7 +232,7 @@ class AlertService {
       message,
       title: '',
       timeout: duration,
-      closeOnBackdrop: true
+      closeOnBackdrop: true,
     })
   }
 

@@ -7,7 +7,7 @@ export const analyticsService = {
   async getSalesAnalytics(startDate, endDate, branchId, sessionId = null, signal = undefined) {
     const params = {
       startDate: startDate,
-      endDate: endDate
+      endDate: endDate,
     }
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
@@ -18,7 +18,7 @@ export const analyticsService = {
     return await apiClient.get(`/analytics/sales`, {
       params,
       signal,
-      timeout: ANALYTICS_REQUEST_TIMEOUT
+      timeout: ANALYTICS_REQUEST_TIMEOUT,
     })
   },
 
@@ -26,10 +26,9 @@ export const analyticsService = {
     return await apiClient.get('/analytics/cashier/dashboard-summary', {
       params,
       signal,
-      timeout: ANALYTICS_REQUEST_TIMEOUT
+      timeout: ANALYTICS_REQUEST_TIMEOUT,
     })
   },
-
 }
 
 export default analyticsService

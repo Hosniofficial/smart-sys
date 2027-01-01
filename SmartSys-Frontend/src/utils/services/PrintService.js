@@ -13,27 +13,27 @@
  * @returns {Promise<Window|null>}
  */
 export const printDocument = async (html, preOpened = null) => {
-  return _printBrowser(html, preOpened);
-};
+  return _printBrowser(html, preOpened)
+}
 
 // Browser mode
 
 const _printBrowser = (html, preOpened = null) => {
-  const w = preOpened || window.open('', '_blank');
+  const w = preOpened || window.open('', '_blank')
   if (!w) {
-    console.error('[PrintService] Could not open print window — check popup blocker settings.');
-    return null;
+    console.error('[PrintService] Could not open print window — check popup blocker settings.')
+    return null
   }
   try {
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
+    w.document.open()
+    w.document.write(html)
+    w.document.close()
   } catch (e) {
-    console.error('[PrintService] Error writing to print window:', e);
+    console.error('[PrintService] Error writing to print window:', e)
   }
-  return w;
-};
+  return w
+}
 
 export default {
   printDocument,
-};
+}
