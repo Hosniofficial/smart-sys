@@ -102,6 +102,9 @@ class SalesService
             if (!$sale) {
                 throw new Exception('Sale not found');
             }
+            if ($this->isSaleLockedByEta($tenantId, $saleId)) {
+                throw new \DomainException('لا يمكن تعديل فاتورة تم إرسالها إلى ETA. استخدم الإشعار الضريبي أو إلغاء ETA وفق القواعد المعتمدة.');
+            }
             if ($allowedBranchId !== null && (int) $sale['branch_id'] !== $allowedBranchId) {
                 throw new \DomainException('لا يمكنك تعديل فاتورة خارج نطاق فرعك.');
             }
@@ -804,6 +807,79 @@ class SalesService
         return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
     }
 
+    private function isSaleLockedByEta(int $tenantId, int $saleId): bool
+    {
+        $lockedStatuses = [
+            'submitting',
+            'submitted',
+            'submission_incomplete',
+            'submission_unknown',
+            'duplicate_submission',
+            'valid',
+            'invalid',
+            'rejected',
+            'cancelled',
+        ];
+        $driver = (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+
+        if ($driver === 'sqlite') {
+            $columns = $this->pdo->query("PRAGMA table_info('sales')")->fetchAll(PDO::FETCH_ASSOC);
+            $names = array_map(
+                static fn(array $column): string => (string) ($column['name'] ?? ''),
+                $columns
+            );
+            $hasEtaState = in_array('eta_status', $names, true)
+                && in_array('eta_uuid', $names, true);
+            $documentsTable = (int) $this->pdo->query(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'eta_documents'"
+            )->fetchColumn() === 1;
+        } else {
+            $columnStmt = $this->pdo->prepare(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sales'
+                   AND COLUMN_NAME IN ('eta_status', 'eta_uuid')"
+            );
+            $columnStmt->execute();
+            $hasEtaState = (int) $columnStmt->fetchColumn() === 2;
+            $tableStmt = $this->pdo->prepare(
+                "SELECT COUNT(*) FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'eta_documents'"
+            );
+            $tableStmt->execute();
+            $documentsTable = (int) $tableStmt->fetchColumn() === 1;
+        }
+
+        if ($hasEtaState) {
+            $stmt = $this->pdo->prepare(
+                'SELECT eta_status, eta_uuid FROM sales WHERE id = ? AND tenant_id = ? LIMIT 1'
+            );
+            $stmt->execute([$saleId, $tenantId]);
+            $sale = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($sale && (
+                in_array(strtolower(trim((string) ($sale['eta_status'] ?? ''))), $lockedStatuses, true)
+                || trim((string) ($sale['eta_uuid'] ?? '')) !== ''
+            )) {
+                return true;
+            }
+        }
+
+        if ($documentsTable) {
+            $placeholders = implode(',', array_fill(0, count($lockedStatuses), '?'));
+            $stmt = $this->pdo->prepare(
+                "SELECT 1 FROM eta_documents
+                 WHERE tenant_id = ? AND source_type = 'sale' AND source_id = ?
+                   AND status IN ({$placeholders})
+                 LIMIT 1"
+            );
+            $stmt->execute(array_merge([$tenantId, $saleId], $lockedStatuses));
+            if ($stmt->fetchColumn()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // deleteSale — إلغاء فاتورة (canceled) مع عكس المخزون والقيد
 
     public function deleteSale(int $tenantId, int $saleId, ?string $note = null): array
@@ -811,12 +887,16 @@ class SalesService
         $this->pdo->beginTransaction();
         try {
             $stmt = $this->pdo->prepare(
-                "SELECT status, branch_id, paid_amount FROM sales WHERE id = ? AND tenant_id = ? FOR UPDATE"
+                "SELECT status, branch_id, paid_amount
+                 FROM sales WHERE id = ? AND tenant_id = ? FOR UPDATE"
             );
             $stmt->execute([$saleId, $tenantId]);
             $sale = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$sale) {
                 throw new Exception('Sale not found');
+            }
+            if ($this->isSaleLockedByEta($tenantId, $saleId)) {
+                throw new \DomainException('لا يمكن إلغاء فاتورة تم إرسالها إلى ETA داخليًا؛ يلزم استخدام إلغاء مستند ETA الرسمي ثم مزامنة النتيجة.');
             }
 
             $previousStatus = $sale['status'];

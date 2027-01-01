@@ -445,6 +445,15 @@
                   />
                 </div>
                 <div class="space-y-1.5">
+                  <label class="metadata-label">نوع مستلم الفاتورة الإلكترونية</label>
+                  <select v-model="selectedContact.etaReceiverType" class="filter-input-v2 h-10">
+                    <option value="">تحديد تلقائي من الرقم الضريبي</option>
+                    <option value="B">شركة / جهة (B)</option>
+                    <option value="P">شخص طبيعي (P)</option>
+                    <option value="F">جهة أجنبية (F)</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
                   <label class="metadata-label">حد الائتمان</label>
                   <input
                     type="number"
@@ -456,6 +465,14 @@
                 </div>
               </div>
               <div class="space-y-1.5">
+                <label class="metadata-label">رقم تعريف المستلم (للشخص/الأجنبي عند اللزوم)</label>
+                <input
+                  type="text"
+                  v-model.trim="selectedContact.etaReceiverId"
+                  class="filter-input-v2 h-10 font-mono"
+                />
+              </div>
+              <div class="space-y-1.5">
                 <label class="metadata-label">العنوان</label>
                 <textarea
                   rows="2"
@@ -463,6 +480,64 @@
                   class="filter-input-v2 h-auto py-2 placeholder:text-[11px] placeholder:font-bold"
                   placeholder="أدخل عنوان العميل بالتفصيل..."
                 ></textarea>
+              </div>
+              <div
+                class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2"
+              >
+                <div class="space-y-1.5">
+                  <label class="metadata-label">المحافظة (ETA)</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaGovernorate"
+                    class="filter-input-v2 h-10"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="metadata-label">المدينة / المنطقة (ETA)</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaRegionCity"
+                    class="filter-input-v2 h-10"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="metadata-label">الشارع (ETA)</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaStreet"
+                    class="filter-input-v2 h-10"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="metadata-label">رقم المبنى (ETA)</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaBuildingNumber"
+                    class="filter-input-v2 h-10"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="metadata-label">الرمز البريدي (اختياري)</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaPostalCode"
+                    class="filter-input-v2 h-10"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="metadata-label">كود الدولة</label>
+                  <input
+                    type="text"
+                    v-model.trim="selectedContact.etaCountryCode"
+                    maxlength="2"
+                    class="filter-input-v2 h-10 uppercase"
+                    placeholder="EG"
+                  />
+                </div>
+                <p class="text-[10px] text-slate-500 md:col-span-2">
+                  بيانات ETA لا تحدد وحدها خضوع العميل للضريبة؛ يلزم إدخال بيانات المستلم الصحيحة
+                  وفق حالته الفعلية.
+                </p>
               </div>
               <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
                 <button
@@ -826,6 +901,14 @@ const openAddModal = () => {
     phone: '',
     email: '',
     taxNumber: '',
+    etaReceiverType: '',
+    etaReceiverId: '',
+    etaGovernorate: '',
+    etaRegionCity: '',
+    etaStreet: '',
+    etaBuildingNumber: '',
+    etaPostalCode: '',
+    etaCountryCode: 'EG',
     address: '',
     creditLimit: 0,
     branchId: branchId,
@@ -834,7 +917,19 @@ const openAddModal = () => {
   showFormModal.value = true
 }
 const editContact = (c) => {
-  selectedContact.value = { ...c, creditLimit: Number(c.creditLimit) || 0 }
+  selectedContact.value = {
+    ...c,
+    taxNumber: c.taxNumber ?? c.tax_number ?? '',
+    creditLimit: Number(c.creditLimit ?? c.credit_limit) || 0,
+    etaReceiverType: c.etaReceiverType ?? c.eta_receiver_type ?? '',
+    etaReceiverId: c.etaReceiverId ?? c.eta_receiver_id ?? '',
+    etaGovernorate: c.etaGovernorate ?? c.eta_governate ?? '',
+    etaRegionCity: c.etaRegionCity ?? c.eta_region_city ?? '',
+    etaStreet: c.etaStreet ?? c.eta_street ?? '',
+    etaBuildingNumber: c.etaBuildingNumber ?? c.eta_building_number ?? '',
+    etaPostalCode: c.etaPostalCode ?? c.eta_postal_code ?? '',
+    etaCountryCode: c.etaCountryCode ?? c.eta_country_code ?? 'EG',
+  }
   customerFormErrors.value = { name: '', phone: '', email: '' }
   showFormModal.value = true
 }
@@ -895,8 +990,12 @@ const handleFormSubmit = async (formData) => {
   if (!validateCustomerForm()) return
   isSavingContact.value = true
   try {
-    if (formData.id) await customerStore.updateCustomer(formData.id, formData)
-    else await customerStore.createCustomer(formData)
+    const result = formData.id
+      ? await customerStore.updateCustomer(formData.id, formData)
+      : await customerStore.createCustomer(formData)
+    if (result?.status !== 'success') {
+      throw new Error(result?.message || 'تعذر حفظ بيانات العميل.')
+    }
     showToast('تم الحفظ بنجاح', 'success')
     showFormModal.value = false
     fetchContacts()

@@ -11,9 +11,18 @@ use Slim\Routing\RouteCollectorProxy;
 return function (RouteCollectorProxy $group, Container $container): void {
 
     $handler = new \App\Routing\ContainerHandlerProxy($container, AdminSettingsHandler::class);
+    $etaHandler = new \App\Routing\ContainerHandlerProxy($container, \App\Handlers\EtaHandler::class);
     $db      = $container;
 
-    $group->group('/settings', function (RouteCollectorProxy $group) use ($handler, $db) {
+    $group->group('/settings', function (RouteCollectorProxy $group) use ($handler, $etaHandler, $db) {
+
+        $group->get('/eta', [$etaHandler, 'getTenantConfig'])
+            ->add(PermissionMiddleware::anyOf([
+                Permissions::SETTINGS_VIEW,
+                Permissions::SETTINGS_MANAGE,
+            ], $db)->orOwner());
+        $group->put('/eta', [$etaHandler, 'updateTenantConfig'])
+            ->add(PermissionMiddleware::require(Permissions::SETTINGS_MANAGE, $db));
 
         // Print configuration is intentionally readable by authenticated staff so invoices
         // can use the current branch's settings without granting general settings access.

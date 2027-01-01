@@ -138,6 +138,9 @@
         </nav>
 
         <main class="flex-1 w-full space-y-10">
+          <section v-if="activeTab === 'eta-settings'" class="animate-fadeIn space-y-8">
+            <EtaSettingsPanel />
+          </section>
           <section v-if="activeTab === 'general-settings'" class="animate-fadeIn space-y-8">
             <div
               class="rounded-xl border border-emerald-100 bg-gradient-to-l from-emerald-50 via-white to-white px-6 py-5 shadow-sm"
@@ -1202,6 +1205,7 @@
 </template>
 
 <script setup>
+import EtaSettingsPanel from '@/components/settings/EtaSettingsPanel.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { useAuthStore } from '@/stores/auth/authStore'
@@ -1257,6 +1261,7 @@ const currencyRatesError = ref('')
 const tabs = [
   { id: 'general-settings', label: 'الإعدادات العامة', icon: 'fas fa-cog' },
   { id: 'invoice-settings', label: 'الفواتير والضرائب', icon: 'fas fa-file-invoice' },
+  { id: 'eta-settings', label: 'تكامل ETA', icon: 'fas fa-file-signature' },
   { id: 'pos-settings', label: 'نقطة البيع (POS)', icon: 'fas fa-cash-register' },
   { id: 'accounting-settings', label: 'الحسابات المحاسبية', icon: 'fas fa-balance-scale' },
   { id: 'printers-settings', label: 'إعدادات الطابعات', icon: 'fas fa-print' },

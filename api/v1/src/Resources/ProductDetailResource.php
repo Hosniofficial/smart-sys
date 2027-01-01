@@ -94,6 +94,15 @@ class ProductDetailResource
                 'serial_number'        => $product['default_serial_number'] ?? null,
             ],
 
+            'eta'                   => [
+                'item_type'     => $product['eta_item_type'] ?? null,
+                'item_code'     => $product['eta_item_code'] ?? null,
+                'unit_type'     => $product['eta_unit_type'] ?? null,
+                'tax_type'      => $product['eta_tax_type'] ?? null,
+                'tax_subtype'   => $product['eta_tax_subtype'] ?? null,
+                'tax_rate'      => isset($product['eta_tax_rate']) ? (float) $product['eta_tax_rate'] : null,
+            ],
+
             'accounting'            => [
                 'gl_status'                     => $glStatus,
                 'opening_balance_posted'        => (bool) ($product['opening_balance_posted'] ?? false),
