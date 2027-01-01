@@ -1,10 +1,6 @@
 <template>
   <transition name="fade">
-    <LoadingProgressBar
-      v-if="isLoading"
-      label="جاري تحميل البيانات"
-      global
-    />
+    <LoadingProgressBar v-if="isLoading" label="جاري تحميل البيانات" global />
   </transition>
 </template>
 
@@ -18,6 +14,12 @@ const isLoading = computed(() => ui.loadingCount > 0)
 </script>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active { transition: opacity .15s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 </style>

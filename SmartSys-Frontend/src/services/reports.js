@@ -21,17 +21,23 @@ export const reportsService = {
       }
       return acc
     }, {})
-    
+
     return await apiClient.get('/audit/logs', { params: cleanParams })
   },
 
   // تقرير الأرباح والخسائر (مع branch_id اختياري)
-  async getProfitLossReport(startDate, endDate, branchId, mode = 'cogs', expenseSource = 'vouchers') {
+  async getProfitLossReport(
+    startDate,
+    endDate,
+    branchId,
+    mode = 'cogs',
+    expenseSource = 'vouchers',
+  ) {
     const params = {
       startDate: startDate,
       endDate: endDate,
       mode,
-      expenseSource: expenseSource
+      expenseSource: expenseSource,
     }
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
@@ -44,7 +50,7 @@ export const reportsService = {
     const params = {
       startDate: startDate,
       endDate: endDate,
-      productId: productId
+      productId: productId,
     }
     if (branchId !== undefined && branchId !== null && branchId !== '' && branchId !== 'all') {
       params.branchId = branchId
@@ -52,7 +58,10 @@ export const reportsService = {
     if (type && type !== 'all') {
       params.type = type
     }
-    return await apiClient.get('/branches/reports/inventory/movements', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/branches/reports/inventory/movements', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   // قيمة المخزون (مع branch_id اختياري)
@@ -61,12 +70,18 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       queryParams.branchId = branchId
     }
-    return await apiClient.get('/branches/reports/inventory-value', { params: queryParams, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/branches/reports/inventory-value', {
+      params: queryParams,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   // قيمة المخزون حسب الفرع
   async getInventoryValueByBranch(params = {}) {
-    return await apiClient.get('/branches/reports/inventory-value/by-branch', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/branches/reports/inventory-value/by-branch', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   // ملخص المبيعات اليومي (يتضمن COGS و Gross Profit عبر WAC)
@@ -86,7 +101,7 @@ export const reportsService = {
     }
     return await apiClient.get('/reports/pos', { params: queryParams })
   },
- 
+
   // Accounting Reports
   async getTrialBalance(startDate, endDate, branchId) {
     const params = {}
@@ -95,7 +110,10 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
-    return await apiClient.get('/reports/accounting/trial-balance', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/reports/accounting/trial-balance', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   async getLedger(accountId, startDate, endDate, branchId) {
@@ -105,7 +123,10 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
-    return await apiClient.get(`/reports/accounting/ledger/${accountId}`, { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get(`/reports/accounting/ledger/${accountId}`, {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   async getIncomeStatement(startDate, endDate, branchId) {
@@ -115,7 +136,10 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
-    return await apiClient.get('/reports/accounting/income-statement', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/reports/accounting/income-statement', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   async getBalanceSheet(asOfDate, branchId) {
@@ -124,7 +148,10 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
-    return await apiClient.get('/reports/accounting/balance-sheet', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/reports/accounting/balance-sheet', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   async getBranchAccountCoverage(branchId) {
@@ -132,14 +159,17 @@ export const reportsService = {
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
-    return await apiClient.get('/branches/reports/account-coverage', { params, timeout: REPORT_TIMEOUT })
+    return await apiClient.get('/branches/reports/account-coverage', {
+      params,
+      timeout: REPORT_TIMEOUT,
+    })
   },
 
   // أداء نقاط البيع (POS Performance)
   async getPosPerformance(startDate, endDate, branchId, sessionId = null, signal = null) {
     const params = {
       startDate: startDate,
-      endDate: endDate
+      endDate: endDate,
     }
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
@@ -168,7 +198,7 @@ export const reportsService = {
   async getCashFlow(startDate, endDate, branchId) {
     const params = {}
     if (startDate) params.startDate = startDate
-    if (endDate)   params.endDate   = endDate
+    if (endDate) params.endDate = endDate
     if (branchId !== undefined && branchId !== null && branchId !== '') {
       params.branchId = branchId
     }
@@ -196,5 +226,5 @@ export const reportsService = {
   async postNrvWriteDown(branchId = null) {
     const body = branchId ? { branchId: branchId } : {}
     return await apiClient.post('/reports/accounting/nrv/post-writedown', body)
-  }
+  },
 }

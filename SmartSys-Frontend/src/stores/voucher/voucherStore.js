@@ -1,116 +1,115 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import vouchersService from '@/services/vouchers';
-import { useStatementStore } from '@/stores/statement/statementStore';
-import { useSalesStore } from '@/stores/sales/salesStore';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import vouchersService from '@/services/vouchers'
+import { useStatementStore } from '@/stores/statement/statementStore'
+import { useSalesStore } from '@/stores/sales/salesStore'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useVoucherStore = defineStore('voucher', () => {
-
   // Cache TTL
   const TTL = {
     vouchersList: 5 * 60 * 1000, // 5 دقائق
-  };
+  }
 
-  const vouchersList          = ref({});
-  const vouchersListFetchedAt = ref({});
-  const vouchersListInFlight  = ref(null);
+  const vouchersList = ref({})
+  const vouchersListFetchedAt = ref({})
+  const vouchersListInFlight = ref(null)
 
-  const searchCache           = ref({});
-  const searchCacheFetchedAt  = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // fetchVouchersList
   const fetchVouchersList = async ({
-    branchId  = null,
-    page      = 1,
-    perPage   = 50,
-    type      = null,
-    status    = null,
-    dateFrom  = null,
-    dateTo    = null,
-    search    = null,
-    force     = false,
+    branchId = null,
+    page = 1,
+    perPage = 50,
+    type = null,
+    status = null,
+    dateFrom = null,
+    dateTo = null,
+    search = null,
+    force = false,
   } = {}) => {
     const cacheKey = [
-      branchId || 'all', page, perPage,
-      type || 'all', status || 'all',
-      dateFrom || 'all', dateTo || 'all',
+      branchId || 'all',
+      page,
+      perPage,
+      type || 'all',
+      status || 'all',
+      dateFrom || 'all',
+      dateTo || 'all',
       search || 'all',
-    ].join('_');
+    ].join('_')
 
-    const cached   = vouchersList.value[cacheKey];
-    const cachedAt = vouchersListFetchedAt.value[cacheKey];
+    const cached = vouchersList.value[cacheKey]
+    const cachedAt = vouchersListFetchedAt.value[cacheKey]
 
-    if (!force && cached && isFresh(cachedAt, TTL.vouchersList)) return cached;
+    if (!force && cached && isFresh(cachedAt, TTL.vouchersList)) return cached
     if (!force && vouchersListInFlight.value?.[cacheKey])
-      return await vouchersListInFlight.value[cacheKey];
+      return await vouchersListInFlight.value[cacheKey]
 
     const promise = (async () => {
       try {
-        const params = { page: String(page), perPage: String(perPage) };
-        if (branchId) params.branchId = String(branchId);
-        if (type)     params.type       = type;
-        if (status)   params.status     = status;
-        if (dateFrom) params.startDate = dateFrom;
-        if (dateTo)   params.endDate   = dateTo;
-        if (search)   params.search     = search;
+        const params = { page: String(page), perPage: String(perPage) }
+        if (branchId) params.branchId = String(branchId)
+        if (type) params.type = type
+        if (status) params.status = status
+        if (dateFrom) params.startDate = dateFrom
+        if (dateTo) params.endDate = dateTo
+        if (search) params.search = search
 
-        const response = await vouchersService.list(params);
-        const data = response?.data?.data || {};
+        const response = await vouchersService.list(params)
+        const data = response?.data?.data || {}
         const result = {
-          items: Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []),
+          items: Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [],
           meta: response?.data?.meta || {},
-        };
+        }
 
-        vouchersList.value[cacheKey]          = result;
-        vouchersListFetchedAt.value[cacheKey] = nowMs();
-        return result;
+        vouchersList.value[cacheKey] = result
+        vouchersListFetchedAt.value[cacheKey] = nowMs()
+        return result
       } finally {
-        if (vouchersListInFlight.value?.[cacheKey])
-          delete vouchersListInFlight.value[cacheKey];
+        if (vouchersListInFlight.value?.[cacheKey]) delete vouchersListInFlight.value[cacheKey]
       }
-    })();
+    })()
 
-    if (!vouchersListInFlight.value) vouchersListInFlight.value = {};
-    vouchersListInFlight.value[cacheKey] = promise;
-    return await promise;
-  };
+    if (!vouchersListInFlight.value) vouchersListInFlight.value = {}
+    vouchersListInFlight.value[cacheKey] = promise
+    return await promise
+  }
 
   // searchVouchers
   const searchVouchers = async ({
-    query    = '',
+    query = '',
     branchId = null,
-    type     = null,
-    limit    = 50,
-    force    = false,
+    type = null,
+    limit = 50,
+    force = false,
   } = {}) => {
-    if (!query || query.trim().length < 2) return [];
+    if (!query || query.trim().length < 2) return []
 
-    const q        = query.trim();
-    const cacheKey = `${q}_${branchId || 'all'}_${type || 'all'}_${limit}`;
-    const cached   = searchCache.value[cacheKey];
-    const cachedAt = searchCacheFetchedAt.value[cacheKey];
+    const q = query.trim()
+    const cacheKey = `${q}_${branchId || 'all'}_${type || 'all'}_${limit}`
+    const cached = searchCache.value[cacheKey]
+    const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
-    if (!force && cached && isFresh(cachedAt, TTL.vouchersList)) return cached;
+    if (!force && cached && isFresh(cachedAt, TTL.vouchersList)) return cached
 
-    const params = { q, limit: String(limit) };
-    if (branchId) params.branchId = String(branchId);
-    if (type)     params.type      = type;
+    const params = { q, limit: String(limit) }
+    if (branchId) params.branchId = String(branchId)
+    if (type) params.type = type
 
-    const response = await vouchersService.list(params);
-    const data     = response?.data?.data || {};
-    const items    = Array.isArray(data?.items)
-      ? data.items
-      : (Array.isArray(data) ? data : []);
+    const response = await vouchersService.list(params)
+    const data = response?.data?.data || {}
+    const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []
 
-    searchCache.value[cacheKey]          = items;
-    searchCacheFetchedAt.value[cacheKey] = nowMs();
-    return items;
-  };
+    searchCache.value[cacheKey] = items
+    searchCacheFetchedAt.value[cacheKey] = nowMs()
+    return items
+  }
 
   // createVoucher
   /**
@@ -119,21 +118,21 @@ export const useVoucherStore = defineStore('voucher', () => {
    * @returns {{ status: 'success', data: Object }}
    */
   const createVoucher = async (payload, idempotencyKey) => {
-    const response = await vouchersService.create(payload, idempotencyKey);
+    const response = await vouchersService.create(payload, idempotencyKey)
 
     // امسح قائمة السندات عشان الـ refetch يجيب البيانات الجديدة
-    clearVouchersListCache();
-    clearSearchCache();
-    useStatementStore().clear();
-    useSalesStore().clearSalesListCache();
-    useSalesStore().clearDetailsCache();
-    useSalesStore().clearSearchCache();
+    clearVouchersListCache()
+    clearSearchCache()
+    useStatementStore().clear()
+    useSalesStore().clearSalesListCache()
+    useSalesStore().clearDetailsCache()
+    useSalesStore().clearSearchCache()
 
     return {
       status: 'success',
-      data:   response?.data?.data || {},
-    };
-  };
+      data: response?.data?.data || {},
+    }
+  }
 
   // updateVoucher
   /**
@@ -143,22 +142,22 @@ export const useVoucherStore = defineStore('voucher', () => {
    * @returns {{ status: 'success', data: Object }}
    */
   const updateVoucher = async (voucherId, payload) => {
-    if (!voucherId) throw new Error('Voucher ID is required');
+    if (!voucherId) throw new Error('Voucher ID is required')
 
-    const response = await vouchersService.update(voucherId, payload);
+    const response = await vouchersService.update(voucherId, payload)
 
-    clearVouchersListCache();
-    clearSearchCache();
-    useStatementStore().clear();
-    useSalesStore().clearSalesListCache();
-    useSalesStore().clearDetailsCache();
-    useSalesStore().clearSearchCache();
+    clearVouchersListCache()
+    clearSearchCache()
+    useStatementStore().clear()
+    useSalesStore().clearSalesListCache()
+    useSalesStore().clearDetailsCache()
+    useSalesStore().clearSearchCache()
 
     return {
       status: 'success',
-      data:   response?.data?.data || {},
-    };
-  };
+      data: response?.data?.data || {},
+    }
+  }
 
   // cancelVoucher
   /**
@@ -167,39 +166,39 @@ export const useVoucherStore = defineStore('voucher', () => {
    * @returns {Promise<{ status: 'success' }>}
    */
   const cancelVoucher = async (voucherId) => {
-    if (!voucherId) throw new Error('Voucher ID is required');
+    if (!voucherId) throw new Error('Voucher ID is required')
 
-    await vouchersService.delete(voucherId);
+    await vouchersService.delete(voucherId)
 
-    clearVouchersListCache();
-    clearSearchCache();
-    useStatementStore().clear();
-    useSalesStore().clearSalesListCache();
-    useSalesStore().clearDetailsCache();
-    useSalesStore().clearSearchCache();
+    clearVouchersListCache()
+    clearSearchCache()
+    useStatementStore().clear()
+    useSalesStore().clearSalesListCache()
+    useSalesStore().clearDetailsCache()
+    useSalesStore().clearSearchCache()
 
-    return { status: 'success' };
-  };
+    return { status: 'success' }
+  }
 
   // Cache Clearers
   const clear = () => {
-    vouchersList.value          = {};
-    vouchersListFetchedAt.value = {};
-    vouchersListInFlight.value  = null;
-    searchCache.value           = {};
-    searchCacheFetchedAt.value  = {};
-  };
+    vouchersList.value = {}
+    vouchersListFetchedAt.value = {}
+    vouchersListInFlight.value = null
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearVouchersListCache = () => {
-    vouchersList.value          = {};
-    vouchersListFetchedAt.value = {};
-    vouchersListInFlight.value  = null;
-  };
+    vouchersList.value = {}
+    vouchersListFetchedAt.value = {}
+    vouchersListInFlight.value = null
+  }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   // Return
   return {
@@ -219,5 +218,5 @@ export const useVoucherStore = defineStore('voucher', () => {
     clear,
     clearVouchersListCache,
     clearSearchCache,
-  };
-});
+  }
+})

@@ -161,7 +161,9 @@ const handleLogin = async () => {
 <style scoped>
 .slide-down-enter-active,
 .slide-down-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .slide-down-enter-from,

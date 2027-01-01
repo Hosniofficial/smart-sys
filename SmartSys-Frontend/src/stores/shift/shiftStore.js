@@ -1,24 +1,23 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import { getCurrentShift as getCurrentShiftRequest } from '@/services/shifts';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import { getCurrentShift as getCurrentShiftRequest } from '@/services/shifts'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useShiftStore = defineStore('shift', () => {
   // Cache TTL
   const TTL = {
-    currentShift: 1 * 60 * 1000,  // دقيقة واحدة
-  };
+    currentShift: 1 * 60 * 1000, // دقيقة واحدة
+  }
 
-  const currentShift = ref(null);
-  const currentShiftFetchedAt = ref(null);
-  const isLoading = ref(false);
-  const error = ref(null);
+  const currentShift = ref(null)
+  const currentShiftFetchedAt = ref(null)
+  const isLoading = ref(false)
+  const error = ref(null)
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
-  const isShiftOpen = computed(() => !!currentShift.value);
+  const isShiftOpen = computed(() => !!currentShift.value)
 
   // Actions
 
@@ -31,40 +30,40 @@ export const useShiftStore = defineStore('shift', () => {
         return {
           status: 'success',
           data: currentShift.value,
-        };
+        }
       }
 
-      isLoading.value = true;
-      error.value = null;
+      isLoading.value = true
+      error.value = null
 
-      const response = await getCurrentShiftRequest(branchId, terminalId);
+      const response = await getCurrentShiftRequest(branchId, terminalId)
 
-      currentShift.value = response?.data?.data || null;
-      currentShiftFetchedAt.value = nowMs();
+      currentShift.value = response?.data?.data || null
+      currentShiftFetchedAt.value = nowMs()
 
       return {
         status: 'success',
         data: currentShift.value,
-      };
+      }
     } catch (err) {
       // 404 يعني لا توجد وردية مفتوحة
       if (err.response?.status === 404) {
-        currentShift.value = null;
+        currentShift.value = null
         return {
           status: 'success',
           data: null,
-        };
+        }
       }
 
-      error.value = err.response?.data?.message || err.message || 'فشل جلب الوردية الحالية';
+      error.value = err.response?.data?.message || err.message || 'فشل جلب الوردية الحالية'
       return {
         status: 'error',
         message: error.value,
-      };
+      }
     } finally {
-      isLoading.value = false;
+      isLoading.value = false
     }
-  };
+  }
 
   return {
     // State
@@ -77,5 +76,5 @@ export const useShiftStore = defineStore('shift', () => {
 
     // Actions
     getCurrentShift,
-  };
-});
+  }
+})

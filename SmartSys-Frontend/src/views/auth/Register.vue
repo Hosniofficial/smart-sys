@@ -7,7 +7,9 @@
     <transition name="fade-scale" mode="out-in">
       <section v-if="registered" class="space-y-6" aria-live="polite">
         <div class="text-center">
-          <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <div
+            class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"
+          >
             <i class="fas fa-envelope-circle-check text-3xl" aria-hidden="true"></i>
           </div>
           <h2 class="text-xl font-bold text-slate-900">تم إنشاء حسابك</h2>
@@ -17,17 +19,29 @@
           <p class="mt-1 break-all text-sm font-bold text-blue-600" dir="ltr">{{ form.email }}</p>
         </div>
 
-        <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+        <div
+          class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-800"
+        >
           <p class="flex items-start gap-3">
             <i class="fas fa-circle-info mt-1 shrink-0" aria-hidden="true"></i>
-            <span>إذا لم تجد الرسالة، تحقق من مجلد البريد غير المرغوب فيه أو أعد إرسال الرابط.</span>
+            <span
+              >إذا لم تجد الرسالة، تحقق من مجلد البريد غير المرغوب فيه أو أعد إرسال الرابط.</span
+            >
           </p>
         </div>
 
-        <div v-if="error" class="rounded-xl border border-rose-100 bg-rose-50 p-3.5 text-sm font-semibold text-rose-700" role="alert">
+        <div
+          v-if="error"
+          class="rounded-xl border border-rose-100 bg-rose-50 p-3.5 text-sm font-semibold text-rose-700"
+          role="alert"
+        >
           {{ error }}
         </div>
-        <div v-if="success" class="rounded-xl border border-emerald-100 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-700" role="status">
+        <div
+          v-if="success"
+          class="rounded-xl border border-emerald-100 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-700"
+          role="status"
+        >
           {{ success }}
         </div>
 
@@ -90,7 +104,11 @@
           required
         />
 
-        <div v-if="error" class="rounded-xl border border-rose-100 bg-rose-50 p-3.5 text-sm font-semibold leading-6 text-rose-700" role="alert">
+        <div
+          v-if="error"
+          class="rounded-xl border border-rose-100 bg-rose-50 p-3.5 text-sm font-semibold leading-6 text-rose-700"
+          role="alert"
+        >
           {{ error }}
         </div>
 
@@ -139,7 +157,12 @@ const resendLoading = ref(false)
 const form = ref({ fullName: '', username: '', email: '', password: '' })
 
 function validate() {
-  if (!form.value.fullName.trim() || !form.value.username.trim() || !form.value.email.trim() || !form.value.password) {
+  if (
+    !form.value.fullName.trim() ||
+    !form.value.username.trim() ||
+    !form.value.email.trim() ||
+    !form.value.password
+  ) {
     error.value = 'يرجى تعبئة الحقول المطلوبة'
     return false
   }
@@ -185,7 +208,8 @@ async function submit() {
       error.value = result?.message || 'تعذر إكمال التسجيل'
     }
   } catch (requestError) {
-    error.value = requestError.response?.data?.message || 'حدث خطأ أثناء إنشاء الحساب. حاول مرة أخرى.'
+    error.value =
+      requestError.response?.data?.message || 'حدث خطأ أثناء إنشاء الحساب. حاول مرة أخرى.'
   } finally {
     loading.value = false
   }
@@ -211,7 +235,9 @@ async function resendVerification() {
 <style scoped>
 .fade-scale-enter-active,
 .fade-scale-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .fade-scale-enter-from,

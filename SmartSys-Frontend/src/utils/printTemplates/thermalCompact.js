@@ -1,16 +1,25 @@
-import { getPrintConfig } from './printConfig';
-import { esc, fmt, itemTotal, getCompanyData, isSaleTaxInclusive, saleGrandTotal } from './printHelpers';
-import { getLocalDateISO } from '@/utils';
+import { getPrintConfig } from './printConfig'
+import {
+  esc,
+  fmt,
+  itemTotal,
+  getCompanyData,
+  isSaleTaxInclusive,
+  saleGrandTotal,
+} from './printHelpers'
+import { getLocalDateISO } from '@/utils'
 
 export const buildThermalCompactHtml = (sale, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(sale);
-  const taxInclusive = isSaleTaxInclusive(sale);
-  const saleDate = sale.saleDate || sale.createdAt || getLocalDateISO();
-  const taxRate  = parseFloat(sale.taxRate ?? 0);
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(sale)
+  const taxInclusive = isSaleTaxInclusive(sale)
+  const saleDate = sale.saleDate || sale.createdAt || getLocalDateISO()
+  const taxRate = parseFloat(sale.taxRate ?? 0)
 
   // Items
-  const itemsHtml = (sale.items || []).map((it) => `
+  const itemsHtml = (sale.items || [])
+    .map(
+      (it) => `
     <div style="padding:5px 0;border-bottom:0.3mm dashed #ccc;">
       <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;">
         <span style="flex:1;">${esc(it.productName || it.name)}</span>
@@ -19,21 +28,25 @@ export const buildThermalCompactHtml = (sale, options = {}) => {
       <div style="font-size:11px;color:#555;margin-top:2px;">
         ${fmt(it.quantity)} ${esc(it.unit || '')} × ${fmt(it.salePrice || it.netPrice || 0)}
       </div>
-    </div>`).join('');
+    </div>`,
+    )
+    .join('')
 
-  const d = new Date(saleDate);
-  const dateStr = d.toLocaleDateString('en-US');
-  const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  const paymentName = sale.paymentMethodName || sale.paymentMethod || 'نقداً';
+  const d = new Date(saleDate)
+  const dateStr = d.toLocaleDateString('en-US')
+  const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  const paymentName = sale.paymentMethodName || sale.paymentMethod || 'نقداً'
 
   // Discount: handle both 'percentage' and 'fixed' stored values
-  const rawDiscount  = parseFloat(sale.discountValue) || 0;
-  const discountAmt  = sale.discountType === 'percentage'
-    ? rawDiscount / 100 * (parseFloat(sale.totalAmount) || 0)
-    : rawDiscount;
-  const discountLabel = sale.discountType === 'percentage' && rawDiscount > 0
-    ? `الخصم (${rawDiscount}%):`
-    : 'الخصم (-):';  
+  const rawDiscount = parseFloat(sale.discountValue) || 0
+  const discountAmt =
+    sale.discountType === 'percentage'
+      ? (rawDiscount / 100) * (parseFloat(sale.totalAmount) || 0)
+      : rawDiscount
+  const discountLabel =
+    sale.discountType === 'percentage' && rawDiscount > 0
+      ? `الخصم (${rawDiscount}%):`
+      : 'الخصم (-):'
 
   return `<!doctype html>
 <html dir="rtl">
@@ -64,9 +77,9 @@ export const buildThermalCompactHtml = (sale, options = {}) => {
     ${company.logo ? `<img src="${esc(company.logo)}" style="max-height:55px;max-width:60mm;object-fit:contain;margin-bottom:6px;display:block;margin-left:auto;margin-right:auto;" />` : ''}
     <div style="font-size:20px;font-weight:900;letter-spacing:1px;">${esc(company.name || 'فاتورة مبيعات')}</div>
     ${company.branchName ? `<div style="font-size:11px;color:#444;">${esc(company.branchName)}</div>` : ''}
-    ${company.address     ? `<div style="font-size:11px;color:#555;">${esc(company.address)}</div>` : ''}
-    ${company.phone       ? `<div style="font-size:11px;">هاتف: ${esc(company.phone)}</div>` : ''}
-    ${company.tax         ? `<div style="font-size:10px;font-weight:bold;margin-top:3px;">الرقم الضريبي: ${esc(company.tax)}</div>` : ''}
+    ${company.address ? `<div style="font-size:11px;color:#555;">${esc(company.address)}</div>` : ''}
+    ${company.phone ? `<div style="font-size:11px;">هاتف: ${esc(company.phone)}</div>` : ''}
+    ${company.tax ? `<div style="font-size:10px;font-weight:bold;margin-top:3px;">الرقم الضريبي: ${esc(company.tax)}</div>` : ''}
   </div>
 
   <hr class="hr-solid"/>
@@ -115,5 +128,5 @@ export const buildThermalCompactHtml = (sale, options = {}) => {
 </div>
 <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),500);};</script>
 </body>
-</html>`;
-};
+</html>`
+}

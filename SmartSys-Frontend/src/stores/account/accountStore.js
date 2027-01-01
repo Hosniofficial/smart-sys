@@ -1,28 +1,26 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import accountsService from '@/services/accounts';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import accountsService from '@/services/accounts'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useAccountStore = defineStore('account', () => {
-
   // Cache TTL
   const TTL = {
     accounts: 30 * 60 * 1000, // 30 دقيقة (نادراً ما يتغير)
-  };
+  }
 
   const accounts = ref({
     tenant: [],
     global: [],
-  });
-  const accountsFetchedAt = ref(0);
-  const accountsInFlight  = ref(null);
+  })
+  const accountsFetchedAt = ref(0)
+  const accountsInFlight = ref(null)
 
-  const searchCache          = ref({});
-  const searchCacheFetchedAt = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // fetchGroupedAccounts
   /**
@@ -40,54 +38,54 @@ export const useAccountStore = defineStore('account', () => {
       ) {
         return {
           status: 'success',
-          data:   accounts.value,
-          message: null
-        };
+          data: accounts.value,
+          message: null,
+        }
       }
 
       if (!force && accountsInFlight.value) {
-        const result = await accountsInFlight.value;
+        const result = await accountsInFlight.value
         return {
           status: 'success',
-          data:   result,
-          message: null
-        };
+          data: result,
+          message: null,
+        }
       }
 
       const promise = (async () => {
         try {
-          const response = await accountsService.listGrouped();
-          const payload  = response?.data?.data || {};
+          const response = await accountsService.listGrouped()
+          const payload = response?.data?.data || {}
 
           accounts.value = {
             tenant: payload.tenantAccounts || [],
             global: payload.globalAccounts || [],
-          };
-          accountsFetchedAt.value = nowMs();
+          }
+          accountsFetchedAt.value = nowMs()
 
-          return accounts.value;
+          return accounts.value
         } finally {
-          accountsInFlight.value = null;
+          accountsInFlight.value = null
         }
-      })();
+      })()
 
-      accountsInFlight.value = promise;
-      const result = await promise;
+      accountsInFlight.value = promise
+      const result = await promise
 
       return {
         status: 'success',
-        data:   result,
-        message: null
-      };
+        data: result,
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchGroupedAccounts failed:', err);
+      console.error('fetchGroupedAccounts failed:', err)
       return {
         status: 'error',
-        data:   { tenant: [], global: [] },
-        message: err.response?.data?.message || err.message
-      };
+        data: { tenant: [], global: [] },
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // fetchAccounts
   /**
@@ -98,24 +96,24 @@ export const useAccountStore = defineStore('account', () => {
    */
   const fetchAccounts = async ({ force = false } = {}) => {
     try {
-      const res = await fetchGroupedAccounts({ force });
-      const grouped = res.data || { tenant: [], global: [] };
-      const list    = [...grouped.tenant, ...grouped.global];
+      const res = await fetchGroupedAccounts({ force })
+      const grouped = res.data || { tenant: [], global: [] }
+      const list = [...grouped.tenant, ...grouped.global]
 
       return {
         status: 'success',
-        data:   list,
-        message: null
-      };
+        data: list,
+        message: null,
+      }
     } catch (err) {
-      console.error('fetchAccounts failed:', err);
+      console.error('fetchAccounts failed:', err)
       return {
         status: 'error',
-        data:   [],
-        message: err.response?.data?.message || err.message
-      };
+        data: [],
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // searchAccounts
   /**
@@ -129,106 +127,108 @@ export const useAccountStore = defineStore('account', () => {
       if (!query || query.trim().length < 2) {
         return {
           status: 'success',
-          data:   [],
-          message: null
-        };
+          data: [],
+          message: null,
+        }
       }
 
-      const q          = query.trim().toLowerCase();
-      const cacheKey   = q;
-      const cached     = searchCache.value[cacheKey];
-      const cachedAt   = searchCacheFetchedAt.value[cacheKey];
+      const q = query.trim().toLowerCase()
+      const cacheKey = q
+      const cached = searchCache.value[cacheKey]
+      const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.accounts)) {
         return {
           status: 'success',
-          data:   cached,
-          message: null
-        };
+          data: cached,
+          message: null,
+        }
       }
 
-      const allAccs = [...accounts.value.tenant, ...accounts.value.global];
+      const allAccs = [...accounts.value.tenant, ...accounts.value.global]
 
       // فلتر محلي لو البيانات موجودة
       if (allAccs.length > 0 && !force) {
-        const filtered = allAccs.filter(a =>
-          a.name?.toLowerCase().includes(q)        ||
-          a.code?.toLowerCase().includes(q)        ||
-          a.description?.toLowerCase().includes(q)
-        );
-        searchCache.value[cacheKey]          = filtered;
-        searchCacheFetchedAt.value[cacheKey] = nowMs();
+        const filtered = allAccs.filter(
+          (a) =>
+            a.name?.toLowerCase().includes(q) ||
+            a.code?.toLowerCase().includes(q) ||
+            a.description?.toLowerCase().includes(q),
+        )
+        searchCache.value[cacheKey] = filtered
+        searchCacheFetchedAt.value[cacheKey] = nowMs()
         return {
           status: 'success',
-          data:   filtered,
-          message: null
-        };
+          data: filtered,
+          message: null,
+        }
       }
 
       // وإلا ابحث عبر الـ API مع fallback للفلتر المحلي
       try {
-        const response = await accountsService.search(q);
-        const results  = response?.data?.data || [];
-        const list     = Array.isArray(results) ? results : (results?.items || []);
+        const response = await accountsService.search(q)
+        const results = response?.data?.data || []
+        const list = Array.isArray(results) ? results : results?.items || []
 
-        searchCache.value[cacheKey]          = list;
-        searchCacheFetchedAt.value[cacheKey] = nowMs();
+        searchCache.value[cacheKey] = list
+        searchCacheFetchedAt.value[cacheKey] = nowMs()
 
         return {
           status: 'success',
-          data:   list,
-          message: null
-        };
+          data: list,
+          message: null,
+        }
       } catch {
         // لو الـ endpoint مش موجود — فلتر من الـ cache المتاح
-        const fallback = allAccs.filter(a =>
-          a.name?.toLowerCase().includes(q)        ||
-          a.code?.toLowerCase().includes(q)        ||
-          a.description?.toLowerCase().includes(q)
-        );
-        searchCache.value[cacheKey]          = fallback;
-        searchCacheFetchedAt.value[cacheKey] = nowMs();
+        const fallback = allAccs.filter(
+          (a) =>
+            a.name?.toLowerCase().includes(q) ||
+            a.code?.toLowerCase().includes(q) ||
+            a.description?.toLowerCase().includes(q),
+        )
+        searchCache.value[cacheKey] = fallback
+        searchCacheFetchedAt.value[cacheKey] = nowMs()
 
         return {
           status: 'success',
-          data:   fallback,
-          message: null
-        };
+          data: fallback,
+          message: null,
+        }
       }
     } catch (err) {
-      console.error('searchAccounts failed:', err);
+      console.error('searchAccounts failed:', err)
       return {
         status: 'error',
-        data:   [],
-        message: err.response?.data?.message || err.message
-      };
+        data: [],
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // Computed Getters
   const getAccountById = (id) =>
     computed(() => {
-      const all = [...accounts.value.tenant, ...accounts.value.global];
-      return all.find(a => String(a.id) === String(id));
-    });
+      const all = [...accounts.value.tenant, ...accounts.value.global]
+      return all.find((a) => String(a.id) === String(id))
+    })
 
-  const tenantAccounts = computed(() => accounts.value.tenant);
-  const globalAccounts = computed(() => accounts.value.global);
-  const allAccounts    = computed(() => [...accounts.value.tenant, ...accounts.value.global]);
+  const tenantAccounts = computed(() => accounts.value.tenant)
+  const globalAccounts = computed(() => accounts.value.global)
+  const allAccounts = computed(() => [...accounts.value.tenant, ...accounts.value.global])
 
   // Cache Clearers
   const clear = () => {
-    accounts.value          = { tenant: [], global: [] };
-    accountsFetchedAt.value = 0;
-    accountsInFlight.value  = null;
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    accounts.value = { tenant: [], global: [] }
+    accountsFetchedAt.value = 0
+    accountsInFlight.value = null
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   // Return
   return {
@@ -249,5 +249,5 @@ export const useAccountStore = defineStore('account', () => {
     // Cache
     clear,
     clearSearchCache,
-  };
-});
+  }
+})

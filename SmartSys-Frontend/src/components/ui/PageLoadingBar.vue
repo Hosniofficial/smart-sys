@@ -10,8 +10,8 @@ import LoadingProgressBar from '@/components/ui/LoadingProgressBar.vue'
 const props = defineProps({
   active: {
     type: [Boolean, Number, String],
-    default: false
-  }
+    default: false,
+  },
 })
 
 const ui = useUiStore()

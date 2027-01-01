@@ -5,7 +5,9 @@
     :style="{ right: sidebarCollapsed ? '72px' : '256px' }"
     :aria-label="`التنقل داخل ${section.name}`"
   >
-    <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-100 shrink-0">
+    <div
+      class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-100 shrink-0"
+    >
       <div class="flex items-center gap-2 min-w-0">
         <component :is="section.icon" :size="18" class="text-blue-600 shrink-0" />
         <h2 class="text-sm font-bold text-slate-900 truncate">{{ section.name }}</h2>
@@ -21,7 +23,9 @@
     </div>
 
     <div v-if="section.items?.length > 8" class="px-3 pt-3 shrink-0">
-      <label :for="`section-search-${section.key}`" class="sr-only">البحث في {{ section.name }}</label>
+      <label :for="`section-search-${section.key}`" class="sr-only"
+        >البحث في {{ section.name }}</label
+      >
       <input
         :id="`section-search-${section.key}`"
         v-model="searchQuery"
@@ -33,7 +37,10 @@
 
     <nav class="flex-1 overflow-y-auto p-3 custom-scroll" :aria-label="section.name">
       <div v-for="group in groups" :key="group.key" class="mb-4 last:mb-0">
-        <h3 v-if="group.name" class="px-2 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        <h3
+          v-if="group.name"
+          class="px-2 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+        >
           {{ group.name }}
         </h3>
         <div v-if="group.name" class="h-px bg-slate-100 mb-1.5"></div>
@@ -42,7 +49,11 @@
           :key="child.path"
           :to="child.path"
           class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-md text-[11px] font-bold transition-all"
-          :class="isLeafActive(child) ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+          :class="
+            isLeafActive(child)
+              ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-600'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+          "
           @click="$emit('navigate', child)"
         >
           <component :is="child.icon" :size="15" class="shrink-0" />
@@ -56,7 +67,10 @@
         </router-link>
       </div>
 
-      <p v-if="section.items?.length > 8 && groups.length === 0" class="px-2 py-6 text-center text-[11px] text-slate-400">
+      <p
+        v-if="section.items?.length > 8 && groups.length === 0"
+        class="px-2 py-6 text-center text-[11px] text-slate-400"
+      >
         لا توجد نتائج مطابقة
       </p>
     </nav>
@@ -71,16 +85,16 @@ import { useActiveRoute } from '@/composables/useActiveRoute'
 const props = defineProps({
   section: {
     type: Object,
-    default: null
+    default: null,
   },
   badgeCounts: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   sidebarCollapsed: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 })
 
 defineEmits(['close', 'navigate'])
@@ -99,7 +113,7 @@ const groupNames = {
   system: 'تقارير النظام',
   settings: 'الضبط',
   analytics: 'التحليلات',
-  general: 'عام'
+  general: 'عام',
 }
 
 const groups = computed(() => {
@@ -107,7 +121,7 @@ const groups = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   const grouped = new Map()
 
-  props.section.items.forEach(item => {
+  props.section.items.forEach((item) => {
     if (query && !item.name.toLowerCase().includes(query)) return
     const key = item.group || 'general'
     if (!grouped.has(key)) grouped.set(key, [])
@@ -117,7 +131,7 @@ const groups = computed(() => {
   const result = Array.from(grouped, ([key, items]) => ({
     key,
     name: groupNames[key] || key,
-    items
+    items,
   }))
 
   // إذا كان هناك مجموعة واحدة فقط وهي المجموعة الافتراضية، نخفي العنوان
@@ -130,7 +144,6 @@ const groups = computed(() => {
 </script>
 
 <style scoped>
-
 .custom-scroll::-webkit-scrollbar-track {
   background: transparent;
 }

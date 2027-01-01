@@ -1,155 +1,153 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import salesService from '@/services/sales';
-import { useStatementStore } from '@/stores/statement/statementStore';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import salesService from '@/services/sales'
+import { useStatementStore } from '@/stores/statement/statementStore'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useSalesStore = defineStore('sales', () => {
-
   // Cache TTL
   const TTL = {
-    salesList:      2 * 60 * 1000, // 2 دقيقة
-    saleDetails:    5 * 60 * 1000, // 5 دقائق
+    salesList: 2 * 60 * 1000, // 2 دقيقة
+    saleDetails: 5 * 60 * 1000, // 5 دقائق
     salesAnalytics: 1 * 60 * 1000, // دقيقة واحدة
-  };
+  }
 
   const fetchQuotations = async ({ page = 1, perPage = 50, query = '', status = '' } = {}) => {
     try {
-      const params = { page: String(page), perPage: String(perPage) };
-      if (query.trim()) params.q = query.trim();
-      if (status) params.status = status;
-      const response = await salesService.listQuotations(params);
+      const params = { page: String(page), perPage: String(perPage) }
+      if (query.trim()) params.q = query.trim()
+      if (status) params.status = status
+      const response = await salesService.listQuotations(params)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         meta: response?.data?.meta || {},
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('fetchQuotations failed:', error);
+      console.error('fetchQuotations failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر تحميل عروض الأسعار',
-      };
+      }
     }
-  };
+  }
 
   const fetchQuotation = async (quotationId) => {
     try {
-      const response = await salesService.getQuotation(quotationId);
+      const response = await salesService.getQuotation(quotationId)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('fetchQuotation failed:', error);
+      console.error('fetchQuotation failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر تحميل عرض السعر',
-      };
+      }
     }
-  };
+  }
 
   const createQuotation = async (payload) => {
     try {
-      const response = await salesService.createQuotation(payload);
+      const response = await salesService.createQuotation(payload)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('createQuotation failed:', error);
+      console.error('createQuotation failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر إنشاء عرض السعر',
-      };
+      }
     }
-  };
+  }
 
   const fetchPriceCampaigns = async ({ page = 1, perPage = 20, query = '', status = '' } = {}) => {
     try {
-      const params = { page: String(page), perPage: String(perPage) };
-      if (query.trim()) params.q = query.trim();
-      if (status) params.status = status;
-      const response = await salesService.listPriceCampaigns(params);
+      const params = { page: String(page), perPage: String(perPage) }
+      if (query.trim()) params.q = query.trim()
+      if (status) params.status = status
+      const response = await salesService.listPriceCampaigns(params)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         meta: response?.data?.meta || {},
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('fetchPriceCampaigns failed:', error);
+      console.error('fetchPriceCampaigns failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر تحميل الحملات السعرية',
-      };
+      }
     }
-  };
+  }
 
   const createPriceCampaign = async (payload) => {
     try {
-      const response = await salesService.createPriceCampaign(payload);
+      const response = await salesService.createPriceCampaign(payload)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('createPriceCampaign failed:', error);
+      console.error('createPriceCampaign failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر إنشاء الحملة السعرية',
-      };
+      }
     }
-  };
+  }
 
   const setPriceCampaignStatus = async (campaignId, status) => {
     try {
-      const response = await salesService.updatePriceCampaignStatus(campaignId, status);
+      const response = await salesService.updatePriceCampaignStatus(campaignId, status)
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
         message: response?.data?.message || null,
-      };
+      }
     } catch (error) {
-      console.error('setPriceCampaignStatus failed:', error);
+      console.error('setPriceCampaignStatus failed:', error)
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || error.message || 'تعذر تحديث حالة الحملة',
-      };
+      }
     }
-  };
+  }
 
-  const salesList          = ref({});
-  const salesListFetchedAt = ref({});
-  const salesListInFlight  = ref({});
+  const salesList = ref({})
+  const salesListFetchedAt = ref({})
+  const salesListInFlight = ref({})
 
-  const detailsCache          = ref({});
-  const detailsCacheFetchedAt = ref({});
+  const detailsCache = ref({})
+  const detailsCacheFetchedAt = ref({})
 
-  const analyticsCache          = ref({});
-  const analyticsCacheFetchedAt = ref({});
+  const analyticsCache = ref({})
+  const analyticsCacheFetchedAt = ref({})
 
-  const searchCache          = ref({});
-  const searchCacheFetchedAt = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   const pick = (candidates) =>
     candidates
-      .map(v => (v == null ? null : parseFloat(v)))
-      .find(v => typeof v === 'number' && !isNaN(v)) ?? null;
+      .map((v) => (v == null ? null : parseFloat(v)))
+      .find((v) => typeof v === 'number' && !isNaN(v)) ?? null
 
   // fetchSalesList
   const fetchSalesList = async ({
@@ -168,7 +166,7 @@ export const useSalesStore = defineStore('sales', () => {
     cursorAt = null,
     cursorId = null,
     cursorDirection = 'next',
-    force         = false,
+    force = false,
   } = {}) => {
     try {
       const cacheKey = JSON.stringify({
@@ -187,100 +185,109 @@ export const useSalesStore = defineStore('sales', () => {
         cursorAt,
         cursorId,
         cursorDirection,
-      });
-      const cached   = salesList.value[cacheKey];
-      const cachedAt = salesListFetchedAt.value[cacheKey];
+      })
+      const cached = salesList.value[cacheKey]
+      const cachedAt = salesListFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.salesList)) {
         return {
           status: 'success',
           data: cached,
-          message: null
-        };
+          message: null,
+        }
       }
-      
+
       if (!force && salesListInFlight.value?.[cacheKey]) {
-        const result = await salesListInFlight.value[cacheKey];
+        const result = await salesListInFlight.value[cacheKey]
         return {
           status: 'success',
           data: result,
-          message: null
-        };
+          message: null,
+        }
       }
 
       const promise = (async () => {
         try {
-          const params = { page: String(page), perPage: String(perPage) };
-          if (branchId)      params.branchId      = String(branchId);
-          if (status)        params.status         = status;
-          if (customerId)    params.customerId    = String(customerId);
-          if (dateFrom)      params.dateFrom      = dateFrom;
-          if (dateTo)        params.dateTo        = dateTo;
-          if (search)        params.q              = search;
-          if (sort)          params.sort           = sort;
-          if (order)         params.order          = order;
-          if (includeTotals) params.includeTotals = '1';
+          const params = { page: String(page), perPage: String(perPage) }
+          if (branchId) params.branchId = String(branchId)
+          if (status) params.status = status
+          if (customerId) params.customerId = String(customerId)
+          if (dateFrom) params.dateFrom = dateFrom
+          if (dateTo) params.dateTo = dateTo
+          if (search) params.q = search
+          if (sort) params.sort = sort
+          if (order) params.order = order
+          if (includeTotals) params.includeTotals = '1'
           if (cursorMode) {
-            params.cursor = '1';
-            params.cursorDirection = cursorDirection;
-            if (cursorAt) params.cursorAt = cursorAt;
-            if (cursorId) params.cursorId = String(cursorId);
+            params.cursor = '1'
+            params.cursorDirection = cursorDirection
+            if (cursorAt) params.cursorAt = cursorAt
+            if (cursorId) params.cursorId = String(cursorId)
           }
 
-          const response = await salesService.list(params);
-          const data     = response?.data?.data || [];
-          const list     = Array.isArray(data) ? data : (data?.items || []);
-          const meta     = response?.data?.meta || {};
-          const total    = data.total ?? meta.total ?? data.count ?? null;
-          const summary  = data.summary || {};
-          const kpiSum = pick([
-  data.sumGrossTotal,
-  summary.sumGrossTotal,
-]) ?? list.reduce((s, v) => s
-  + parseFloat(v.totalAmount || 0), 0);
-          const kpiTax   = pick([data.sumTax, data.totalTax, summary.sumTax, summary.taxTotal, summary.tax]);
-          const kpiDiscount = pick([data.sumDiscount, data.totalDiscount, summary.sumDiscount, summary.discountTotal, summary.discount]);
+          const response = await salesService.list(params)
+          const data = response?.data?.data || []
+          const list = Array.isArray(data) ? data : data?.items || []
+          const meta = response?.data?.meta || {}
+          const total = data.total ?? meta.total ?? data.count ?? null
+          const summary = data.summary || {}
+          const kpiSum =
+            pick([data.sumGrossTotal, summary.sumGrossTotal]) ??
+            list.reduce((s, v) => s + parseFloat(v.totalAmount || 0), 0)
+          const kpiTax = pick([
+            data.sumTax,
+            data.totalTax,
+            summary.sumTax,
+            summary.taxTotal,
+            summary.tax,
+          ])
+          const kpiDiscount = pick([
+            data.sumDiscount,
+            data.totalDiscount,
+            summary.sumDiscount,
+            summary.discountTotal,
+            summary.discount,
+          ])
 
           const fullResponse = {
-            items:       list,
-            page:        parseInt(data.page || meta.page || meta.currentPage || page),
-            perPage:     parseInt(data.perPage || meta.perPage || perPage),
-            total:       total === null ? null : parseInt(total),
+            items: list,
+            page: parseInt(data.page || meta.page || meta.currentPage || page),
+            perPage: parseInt(data.perPage || meta.perPage || perPage),
+            total: total === null ? null : parseInt(total),
             summary,
-            pagination:  meta,
+            pagination: meta,
             kpiSum,
             kpiTax,
             kpiDiscount,
             ...data,
-          };
+          }
 
-          salesList.value[cacheKey]          = fullResponse;
-          salesListFetchedAt.value[cacheKey] = nowMs();
-          return fullResponse;
+          salesList.value[cacheKey] = fullResponse
+          salesListFetchedAt.value[cacheKey] = nowMs()
+          return fullResponse
         } finally {
-          if (salesListInFlight.value?.[cacheKey])
-            delete salesListInFlight.value[cacheKey];
+          if (salesListInFlight.value?.[cacheKey]) delete salesListInFlight.value[cacheKey]
         }
-      })();
+      })()
 
-      if (!salesListInFlight.value) salesListInFlight.value = {};
-      salesListInFlight.value[cacheKey] = promise;
-      const result = await promise;
-      
+      if (!salesListInFlight.value) salesListInFlight.value = {}
+      salesListInFlight.value[cacheKey] = promise
+      const result = await promise
+
       return {
         status: 'success',
         data: result,
-        message: null
-      };
+        message: null,
+      }
     } catch (error) {
-      console.error('fetchSalesList failed:', error);
+      console.error('fetchSalesList failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // fetchSaleDetails
   const fetchSaleDetails = async (saleId, { force = false } = {}) => {
@@ -289,42 +296,42 @@ export const useSalesStore = defineStore('sales', () => {
         return {
           status: 'error',
           data: null,
-          message: 'Sale ID is required'
-        };
+          message: 'Sale ID is required',
+        }
       }
 
-      const cacheKey = String(saleId);
-      const cached   = detailsCache.value[cacheKey];
-      const cachedAt = detailsCacheFetchedAt.value[cacheKey];
+      const cacheKey = String(saleId)
+      const cached = detailsCache.value[cacheKey]
+      const cachedAt = detailsCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.saleDetails)) {
         return {
           status: 'success',
           data: cached,
-          message: null
-        };
+          message: null,
+        }
       }
 
-      const response = await salesService.get(saleId);
-      const data     = response?.data?.data;
+      const response = await salesService.get(saleId)
+      const data = response?.data?.data
 
-      detailsCache.value[cacheKey]          = data;
-      detailsCacheFetchedAt.value[cacheKey] = nowMs();
-      
+      detailsCache.value[cacheKey] = data
+      detailsCacheFetchedAt.value[cacheKey] = nowMs()
+
       return {
         status: 'success',
         data: data,
-        message: null
-      };
+        message: null,
+      }
     } catch (error) {
-      console.error('fetchSaleDetails failed:', error);
+      console.error('fetchSaleDetails failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // searchSales
   const searchSales = async ({ query, branchId, limit = 50, force = false } = {}) => {
@@ -333,47 +340,47 @@ export const useSalesStore = defineStore('sales', () => {
         return {
           status: 'success',
           data: [],
-          message: null
-        };
+          message: null,
+        }
       }
 
-      const q        = query.trim();
-      const cacheKey = `${q}_${branchId || 'all'}_${limit}`;
-      const cached   = searchCache.value[cacheKey];
-      const cachedAt = searchCacheFetchedAt.value[cacheKey];
+      const q = query.trim()
+      const cacheKey = `${q}_${branchId || 'all'}_${limit}`
+      const cached = searchCache.value[cacheKey]
+      const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.salesList)) {
         return {
           status: 'success',
           data: cached,
-          message: null
-        };
+          message: null,
+        }
       }
 
-      const params = { q, limit: String(limit) };
-      if (branchId) params.branchId = String(branchId);
+      const params = { q, limit: String(limit) }
+      if (branchId) params.branchId = String(branchId)
 
-      const response = await salesService.list(params);
-      const data     = response?.data?.data || [];
-      const list     = Array.isArray(data) ? data : (data?.items || []);
+      const response = await salesService.list(params)
+      const data = response?.data?.data || []
+      const list = Array.isArray(data) ? data : data?.items || []
 
-      searchCache.value[cacheKey]          = list;
-      searchCacheFetchedAt.value[cacheKey] = nowMs();
-      
+      searchCache.value[cacheKey] = list
+      searchCacheFetchedAt.value[cacheKey] = nowMs()
+
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: list,
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('searchSales failed:', error);
+      console.error('searchSales failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // createSale
   /**
@@ -382,26 +389,26 @@ export const useSalesStore = defineStore('sales', () => {
    */
   const createSale = async (payload) => {
     try {
-      const response = await salesService.create(payload);
+      const response = await salesService.create(payload)
 
-    // امسح الـ cache عشان القائمة تتحدث
-      clearSalesListCache();
-      clearSearchCache();
-      useStatementStore().clearCustomerCache();
+      // امسح الـ cache عشان القائمة تتحدث
+      clearSalesListCache()
+      clearSearchCache()
+      useStatementStore().clearCustomerCache()
 
       return {
         status: response?.data?.status || 'success',
-        data: response?.data?.data
-      };
+        data: response?.data?.data,
+      }
     } catch (error) {
-      console.error('createSale failed:', error);
+      console.error('createSale failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error?.response?.data?.message || 'Sale creation failed'
-      };
+        message: error?.response?.data?.message || 'Sale creation failed',
+      }
     }
-  };
+  }
 
   // payDebt
   /**
@@ -410,138 +417,137 @@ export const useSalesStore = defineStore('sales', () => {
    */
   const payDebt = async (payload) => {
     try {
-      const response = await salesService.payDebt(payload);
+      const response = await salesService.payDebt(payload)
 
       // clear details cache for this invoice + list
       if (payload?.saleId) {
-        const cacheKey = String(payload.saleId);
-        delete detailsCache.value[cacheKey];
-        delete detailsCacheFetchedAt.value[cacheKey];
+        const cacheKey = String(payload.saleId)
+        delete detailsCache.value[cacheKey]
+        delete detailsCacheFetchedAt.value[cacheKey]
       }
-      clearSalesListCache();
-      useStatementStore().clearCustomerCache();
-
-      return {
-        status: response?.data?.status || 'success',
-        data: response?.data?.data
-      };
-    } catch (error) {
-      console.error('payDebt failed:', error);
-      return {
-        status: 'error',
-        data: null,
-        message: error?.response?.data?.message || 'Payment failed'
-      };
-    }
-  };
-
-  const addSalePayment = async (payload, idempotencyKey) => {
-    try {
-      const response = await salesService.addPayment(payload, idempotencyKey);
-
-      if (payload?.saleId) {
-        const cacheKey = String(payload.saleId);
-        delete detailsCache.value[cacheKey];
-        delete detailsCacheFetchedAt.value[cacheKey];
-      }
-      clearSalesListCache();
-      useStatementStore().clearCustomerCache();
+      clearSalesListCache()
+      useStatementStore().clearCustomerCache()
 
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
-      };
+      }
     } catch (error) {
-      console.error('addSalePayment failed:', error);
+      console.error('payDebt failed:', error)
+      return {
+        status: 'error',
+        data: null,
+        message: error?.response?.data?.message || 'Payment failed',
+      }
+    }
+  }
+
+  const addSalePayment = async (payload, idempotencyKey) => {
+    try {
+      const response = await salesService.addPayment(payload, idempotencyKey)
+
+      if (payload?.saleId) {
+        const cacheKey = String(payload.saleId)
+        delete detailsCache.value[cacheKey]
+        delete detailsCacheFetchedAt.value[cacheKey]
+      }
+      clearSalesListCache()
+      useStatementStore().clearCustomerCache()
+
+      return {
+        status: response?.data?.status || 'success',
+        data: response?.data?.data,
+      }
+    } catch (error) {
+      console.error('addSalePayment failed:', error)
       return {
         status: 'error',
         data: null,
         httpStatus: Number(error?.response?.status || 0),
         message: error?.response?.data?.message || error.message || 'Payment failed',
-      };
+      }
     }
-  };
+  }
 
   const voidSale = async (saleId, note = null) => {
     try {
-      const response = await salesService.void(saleId, note);
-      delete detailsCache.value[String(saleId)];
-      delete detailsCacheFetchedAt.value[String(saleId)];
-      clearSalesListCache();
-      clearSearchCache();
-      useStatementStore().clearCustomerCache();
+      const response = await salesService.void(saleId, note)
+      delete detailsCache.value[String(saleId)]
+      delete detailsCacheFetchedAt.value[String(saleId)]
+      clearSalesListCache()
+      clearSearchCache()
+      useStatementStore().clearCustomerCache()
 
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
-      };
+      }
     } catch (error) {
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || 'تعذر إلغاء فاتورة البيع',
-      };
+      }
     }
-  };
+  }
 
   const updateSale = async (saleId, payload) => {
     try {
-      const response = await salesService.update(saleId, payload);
-      delete detailsCache.value[String(saleId)];
-      delete detailsCacheFetchedAt.value[String(saleId)];
-      clearSalesListCache();
-      clearSearchCache();
+      const response = await salesService.update(saleId, payload)
+      delete detailsCache.value[String(saleId)]
+      delete detailsCacheFetchedAt.value[String(saleId)]
+      clearSalesListCache()
+      clearSearchCache()
 
       return {
         status: response?.data?.status || 'success',
         data: response?.data?.data,
-      };
+      }
     } catch (error) {
       return {
         status: 'error',
         data: null,
         message: error?.response?.data?.message || 'تعذر تعديل فاتورة البيع',
-      };
+      }
     }
-  };
+  }
 
   // getSaleById
-  const getSaleById = (saleId) =>
-    computed(() => detailsCache.value[String(saleId)]);
+  const getSaleById = (saleId) => computed(() => detailsCache.value[String(saleId)])
 
   // Cache Clearers
   const clear = () => {
-    salesList.value          = {};
-    salesListFetchedAt.value = {};
-    salesListInFlight.value  = {};
-    detailsCache.value          = {};
-    detailsCacheFetchedAt.value = {};
-    analyticsCache.value          = {};
-    analyticsCacheFetchedAt.value = {};
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    salesList.value = {}
+    salesListFetchedAt.value = {}
+    salesListInFlight.value = {}
+    detailsCache.value = {}
+    detailsCacheFetchedAt.value = {}
+    analyticsCache.value = {}
+    analyticsCacheFetchedAt.value = {}
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearSalesListCache = () => {
-    salesList.value          = {};
-    salesListFetchedAt.value = {};
-    salesListInFlight.value  = {};
-  };
+    salesList.value = {}
+    salesListFetchedAt.value = {}
+    salesListInFlight.value = {}
+  }
 
   const clearDetailsCache = () => {
-    detailsCache.value          = {};
-    detailsCacheFetchedAt.value = {};
-  };
+    detailsCache.value = {}
+    detailsCacheFetchedAt.value = {}
+  }
 
   const clearAnalyticsCache = () => {
-    analyticsCache.value          = {};
-    analyticsCacheFetchedAt.value = {};
-  };
+    analyticsCache.value = {}
+    analyticsCacheFetchedAt.value = {}
+  }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   // Return
   return {
@@ -573,5 +579,5 @@ export const useSalesStore = defineStore('sales', () => {
     clearDetailsCache,
     clearAnalyticsCache,
     clearSearchCache,
-  };
-});
+  }
+})

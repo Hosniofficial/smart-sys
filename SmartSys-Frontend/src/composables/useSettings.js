@@ -11,7 +11,7 @@ export function useDirtyTracking(sections) {
   // isDirty computed whenever a snapshot is set or cleared.
   // A plain object would NOT trigger Vue's dependency tracking, causing isDirty
   // to stay stale even after setSnapshotsFromCurrent() is called.
-  const snapshots = reactive(Object.fromEntries(sectionKeys.map(k => [k, null])))
+  const snapshots = reactive(Object.fromEntries(sectionKeys.map((k) => [k, null])))
 
   function clone(obj) {
     try {
@@ -46,7 +46,7 @@ export function useDirtyTracking(sections) {
   // isDirty re-evaluates automatically because:
   //   1. snapshots is reactive → mutations trigger re-run
   //   2. each sections[k].value is a Vue ref → mutations trigger re-run
-  const isDirty = computed(() => sectionKeys.some(k => isSectionDirty(k)))
+  const isDirty = computed(() => sectionKeys.some((k) => isSectionDirty(k)))
 
   function resetSectionToSnapshot(sectionKey) {
     if (!sections[sectionKey] || !snapshots[sectionKey]) return

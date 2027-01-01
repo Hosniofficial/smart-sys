@@ -26,12 +26,9 @@ if (import.meta.env.VITE_SENTRY_DSN) {
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.VITE_APP_ENV || import.meta.env.MODE,
     sendDefaultPii: false,
-    integrations: [
-      Sentry.browserTracingIntegration({ router })
-    ],
-    tracesSampleRate: import.meta.env.PROD ? 0.1 : 0
+    integrations: [Sentry.browserTracingIntegration({ router })],
+    tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
   })
-
 }
 
 // Initialize Pinia
@@ -43,7 +40,7 @@ app.config.globalProperties.$logger = logger
 
 logger.info('Vue application initializing', {
   env: import.meta.env.VITE_APP_ENV,
-  logLevel: import.meta.env.VITE_LOG_LEVEL
+  logLevel: import.meta.env.VITE_LOG_LEVEL,
 })
 
 // Validate menuConfig at boot time (fail fast in dev/CI)

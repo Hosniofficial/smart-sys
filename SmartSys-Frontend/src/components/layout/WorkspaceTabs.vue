@@ -9,7 +9,11 @@
         v-for="tab in tabs"
         :key="tab.path"
         class="group flex h-8 max-w-56 items-center rounded-md border transition-colors"
-        :class="isCurrent(tab) ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-transparent text-slate-600 hover:bg-slate-100'"
+        :class="
+          isCurrent(tab)
+            ? 'border-blue-200 bg-blue-50 text-blue-700'
+            : 'border-transparent text-slate-600 hover:bg-slate-100'
+        "
       >
         <button
           type="button"
@@ -65,9 +69,8 @@ function isPositiveId(value) {
 
 function buildTab(routeLike) {
   const kind = routeLike.meta?.workspaceTab
-  const recordId = kind === 'branch' || kind === 'contact'
-    ? routeLike.params?.id
-    : routeLike.query?.id
+  const recordId =
+    kind === 'branch' || kind === 'contact' ? routeLike.params?.id : routeLike.query?.id
 
   if (!isPositiveId(recordId)) return null
 
@@ -112,7 +115,7 @@ function buildTab(routeLike) {
     recordKey,
     path: routeLike.fullPath,
     title,
-    fallbackPath
+    fallbackPath,
   }
 }
 
@@ -140,7 +143,7 @@ function restoreTabs() {
       if (typeof savedTab?.path !== 'string') continue
       const resolvedRoute = router.resolve(savedTab.path)
       const tab = buildTab(resolvedRoute)
-      if (tab && !restoredTabs.some(existing => existing.recordKey === tab.recordKey)) {
+      if (tab && !restoredTabs.some((existing) => existing.recordKey === tab.recordKey)) {
         restoredTabs.push(tab)
       }
     }
@@ -159,14 +162,17 @@ function registerCurrentRoute() {
   const tab = buildTab(route)
   if (!tab) return
 
-  const existingIndex = tabs.value.findIndex(item => item.recordKey === tab.recordKey)
+  const existingIndex = tabs.value.findIndex((item) => item.recordKey === tab.recordKey)
   if (existingIndex >= 0) {
     tabs.value.splice(existingIndex, 1, tab)
     return
   }
 
   if (tabs.value.length >= MAX_TABS) {
-    showToast(`تم بلوغ الحد الأقصى (${MAX_TABS}) من تبويبات السجلات. أغلق تبويبًا لإضافة سجل جديد.`, 'warning')
+    showToast(
+      `تم بلوغ الحد الأقصى (${MAX_TABS}) من تبويبات السجلات. أغلق تبويبًا لإضافة سجل جديد.`,
+      'warning',
+    )
     return
   }
   tabs.value.push(tab)
@@ -177,7 +183,7 @@ function activateTab(tab) {
 }
 
 async function closeTab(tab) {
-  const index = tabs.value.findIndex(item => item.path === tab.path)
+  const index = tabs.value.findIndex((item) => item.path === tab.path)
   if (index < 0) return
 
   const wasCurrent = isCurrent(tab)
@@ -198,10 +204,14 @@ onMounted(() => {
 
 watch(() => route.fullPath, registerCurrentRoute)
 watch(tabs, persistTabs, { deep: true })
-watch(storageKey, (newKey, oldKey) => {
-  if (newKey === oldKey) return
-  tabs.value = []
-  restoreTabs()
-  registerCurrentRoute()
-}, { flush: 'post' })
+watch(
+  storageKey,
+  (newKey, oldKey) => {
+    if (newKey === oldKey) return
+    tabs.value = []
+    restoreTabs()
+    registerCurrentRoute()
+  },
+  { flush: 'post' },
+)
 </script>

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 export const useUiStore = defineStore('ui', {
   state: () => ({
     loadingCount: 0,
-    toasts: [] // { id, message, type }
+    toasts: [], // { id, message, type }
   }),
   actions: {
     showLoader() {
@@ -18,7 +18,7 @@ export const useUiStore = defineStore('ui', {
       setTimeout(() => this.removeToast(id), duration)
     },
     removeToast(id) {
-      this.toasts = this.toasts.filter(t => t.id !== id)
-    }
-  }
+      this.toasts = this.toasts.filter((t) => t.id !== id)
+    },
+  },
 })

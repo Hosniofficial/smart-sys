@@ -29,15 +29,15 @@ export const settingsService = {
   },
 
   getBranchPrintSettings(branchId) {
-    return apiClient.get('/settings/print', { params: { branchId: branchId } });
+    return apiClient.get('/settings/print', { params: { branchId: branchId } })
   },
 
   updateBranchPrintSettings(branchId, settings) {
-    return apiClient.put('/settings/print', { branchId: branchId, settings });
+    return apiClient.put('/settings/print', { branchId: branchId, settings })
   },
 
   resetBranchPrintSettings(branchId) {
-    return apiClient.delete('/settings/print', { params: { branchId: branchId } });
+    return apiClient.delete('/settings/print', { params: { branchId: branchId } })
   },
 
   updateSettings(settings) {

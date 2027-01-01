@@ -1,24 +1,35 @@
-import { getPrintConfig } from './printConfig';
-import { esc, fmt, itemTotal, getCompanyData, isSaleTaxInclusive, saleGrandTotal } from './printHelpers';
-import { getLocalDateISO } from '@/utils';
+import { getPrintConfig } from './printConfig'
+import {
+  esc,
+  fmt,
+  itemTotal,
+  getCompanyData,
+  isSaleTaxInclusive,
+  saleGrandTotal,
+} from './printHelpers'
+import { getLocalDateISO } from '@/utils'
 
 export const buildA4ProfessionalHtml = (sale, options = {}) => {
-  const cfg     = getPrintConfig(options.config);
-  const company = getCompanyData(sale);
-  const taxInclusive = isSaleTaxInclusive(sale);
+  const cfg = getPrintConfig(options.config)
+  const company = getCompanyData(sale)
+  const taxInclusive = isSaleTaxInclusive(sale)
 
-  const qrRaw = `INV:${sale.invoiceNumber || sale.id}|TOTAL:${fmt(saleGrandTotal(sale))}|DATE:${sale.saleDate || getLocalDateISO()}`;
+  const qrRaw = `INV:${sale.invoiceNumber || sale.id}|TOTAL:${fmt(saleGrandTotal(sale))}|DATE:${sale.saleDate || getLocalDateISO()}`
 
-  const rows = (sale.items || []).map((it, idx) => `
+  const rows = (sale.items || [])
+    .map(
+      (it, idx) => `
     <tr>
       <td style='border:1px solid #ddd; padding:6px'>${idx + 1}</td>
       <td style='border:1px solid #ddd; padding:6px'>${esc(it.productName || it.name)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:center'>${fmt(it.quantity)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:right'>${fmt(it.salePrice || it.netPrice)}</td>
       <td style='border:1px solid #ddd; padding:6px; text-align:right'>${fmt(itemTotal(it))}</td>
-    </tr>`).join('');
+    </tr>`,
+    )
+    .join('')
 
-  const saleDate = sale.saleDate || getLocalDateISO();
+  const saleDate = sale.saleDate || getLocalDateISO()
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"/>
   <title>فاتورة ${esc(sale.invoiceNumber || '')}</title>
@@ -50,10 +61,10 @@ export const buildA4ProfessionalHtml = (sale, options = {}) => {
         <h2>${esc(company.name) || 'فاتورة مبيعات'}</h2>
           ${company.branchName ? `<div style="font-size:12px; color:#666; margin-top:2px;">${esc(company.branchName)}</div>` : ''}
         <div class="sub">
-          ${company.phone   ? `<div>هاتف: ${esc(company.phone)}</div>`               : ''}
-          ${company.address ? `<div>${esc(company.address)}</div>`                   : ''}
-          ${company.tax     ? `<div>الرقم الضريبي: ${esc(company.tax)}</div>` : ''}
-          ${company.website ? `<div>${esc(company.website)}</div>`                   : ''}
+          ${company.phone ? `<div>هاتف: ${esc(company.phone)}</div>` : ''}
+          ${company.address ? `<div>${esc(company.address)}</div>` : ''}
+          ${company.tax ? `<div>الرقم الضريبي: ${esc(company.tax)}</div>` : ''}
+          ${company.website ? `<div>${esc(company.website)}</div>` : ''}
         </div>
       </div>
     </div>
@@ -67,9 +78,11 @@ export const buildA4ProfessionalHtml = (sale, options = {}) => {
     <div>العميل: ${esc(sale.customerName || 'عميل نقدي')}</div>
   </div>
 
-  ${cfg.headerEnabled && cfg.headerText
-    ? `<div class="section"><div style='text-align:center'>${esc(cfg.headerText)}</div></div>`
-    : ''}
+  ${
+    cfg.headerEnabled && cfg.headerText
+      ? `<div class="section"><div style='text-align:center'>${esc(cfg.headerText)}</div></div>`
+      : ''
+  }
 
   <table>
     <thead>
@@ -92,15 +105,15 @@ export const buildA4ProfessionalHtml = (sale, options = {}) => {
     <div><strong>المدفوع:</strong> ${fmt(sale.paidAmount)}</div>
   </div>
 
-  ${cfg.footerEnabled && cfg.footerText
-    ? `<div class="footer">${esc(cfg.footerText)}</div>`
-    : ''}
-  ${cfg.termsText
-    ? `<div class="section">
+  ${cfg.footerEnabled && cfg.footerText ? `<div class="footer">${esc(cfg.footerText)}</div>` : ''}
+  ${
+    cfg.termsText
+      ? `<div class="section">
          <strong>الشروط والأحكام</strong>
          <div class="terms">${esc(cfg.termsText).replace(/\n/g, '<br/>')}</div>
        </div>`
-    : ''}
+      : ''
+  }
 
   <script>
     window.onload = () => {
@@ -120,5 +133,5 @@ export const buildA4ProfessionalHtml = (sale, options = {}) => {
       }, 400);
     };
   <\/script>
-  </body></html>`;
-};
+  </body></html>`
+}

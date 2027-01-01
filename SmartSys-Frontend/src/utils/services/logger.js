@@ -1,31 +1,31 @@
 // Production-ready logger utility
-const isDevelopment = import.meta.env.DEV;
+const isDevelopment = import.meta.env.DEV
 
 const logger = {
   log: (...args) => {
     if (isDevelopment) {
-      console.log(...args);
+      console.log(...args)
     }
   },
   warn: (...args) => {
     if (isDevelopment) {
-      console.warn(...args);
+      console.warn(...args)
     }
   },
   error: (...args) => {
     // Always log errors, even in production
-    console.error(...args);
+    console.error(...args)
   },
   info: (...args) => {
     if (isDevelopment) {
-      console.info(...args);
+      console.info(...args)
     }
   },
   debug: (...args) => {
     if (isDevelopment) {
-      console.debug(...args);
+      console.debug(...args)
     }
-  }
-};
+  },
+}
 
-export default logger;
+export default logger

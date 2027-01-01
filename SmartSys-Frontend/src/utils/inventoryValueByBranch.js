@@ -12,7 +12,11 @@ export const normalizeInventoryValueBranchRow = (row) => {
     branchId: rawId === null || rawId === undefined || rawId === '' ? null : toNumber(rawId),
     branchName: row.branchName ?? row.branch_name ?? '—',
     branchLocation: row.branchLocation ?? row.branch_location ?? row.location ?? '',
-    isActive: rawActive === null || rawActive === undefined || rawActive === true || Number(rawActive) === 1,
+    isActive:
+      rawActive === null ||
+      rawActive === undefined ||
+      rawActive === true ||
+      Number(rawActive) === 1,
     itemsCount: toNumber(row.itemsCount ?? row.items_count),
     lowStockCount: toNumber(row.lowStockCount ?? row.low_stock_count),
     outOfStockCount: toNumber(row.outOfStockCount ?? row.out_of_stock_count),

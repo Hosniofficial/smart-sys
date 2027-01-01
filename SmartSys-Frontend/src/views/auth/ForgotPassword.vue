@@ -29,11 +29,19 @@
         <div
           v-if="message"
           class="flex items-start gap-3 rounded-xl border p-3.5 text-sm font-semibold leading-6"
-          :class="ok ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-rose-100 bg-rose-50 text-rose-700'"
+          :class="
+            ok
+              ? 'border-emerald-100 bg-emerald-50 text-emerald-700'
+              : 'border-rose-100 bg-rose-50 text-rose-700'
+          "
           :role="ok ? 'status' : 'alert'"
         >
           <i
-            :class="ok ? 'fas fa-circle-check text-emerald-600' : 'fas fa-circle-exclamation text-rose-500'"
+            :class="
+              ok
+                ? 'fas fa-circle-check text-emerald-600'
+                : 'fas fa-circle-exclamation text-rose-500'
+            "
             class="mt-1 shrink-0"
             aria-hidden="true"
           ></i>
@@ -90,8 +98,8 @@ const submit = async () => {
   try {
     const response = await authStore.requestPasswordReset(normalizedEmail)
     ok.value = true
-    message.value = response?.message
-      || 'إذا كان البريد مرتبطًا بحساب، فستصلك تعليمات استعادة كلمة المرور.'
+    message.value =
+      response?.message || 'إذا كان البريد مرتبطًا بحساب، فستصلك تعليمات استعادة كلمة المرور.'
     email.value = ''
   } catch {
     message.value = 'تعذر إرسال الطلب الآن. يرجى المحاولة مرة أخرى لاحقًا.'
@@ -104,7 +112,9 @@ const submit = async () => {
 <style scoped>
 .slide-down-enter-active,
 .slide-down-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .slide-down-enter-from,

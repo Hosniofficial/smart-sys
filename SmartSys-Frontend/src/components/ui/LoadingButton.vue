@@ -4,10 +4,7 @@
     :disabled="disabled || isLoading"
     :aria-busy="isLoading || undefined"
     class="loading-button inline-flex items-center justify-center gap-2 border-none cursor-pointer transition-all whitespace-nowrap font-bold uppercase"
-    :class="[
-      `loading-button--${variant}`,
-      { 'loading-button--loading': isLoading }
-    ]"
+    :class="[`loading-button--${variant}`, { 'loading-button--loading': isLoading }]"
     v-bind="$attrs"
   >
     <span v-if="isLoading" class="loading-button__spinner" aria-hidden="true"></span>
@@ -26,37 +23,38 @@ defineProps({
   type: {
     type: String,
     default: 'button',
-    validator: (value) => ['button', 'submit', 'reset'].includes(value)
+    validator: (value) => ['button', 'submit', 'reset'].includes(value),
   },
   text: {
     type: String,
-    required: true
+    required: true,
   },
   disabled: {
     type: Boolean,
-    default: false
+    default: false,
   },
   isLoading: {
     type: Boolean,
-    default: false
+    default: false,
   },
   loadingText: {
     type: String,
-    default: 'جاري...'
+    default: 'جاري...',
   },
   icon: {
     type: String,
-    default: null // e.g., 'fas fa-save'
+    default: null, // e.g., 'fas fa-save'
   },
   variant: {
     type: String,
-    default: 'primary',     // primary, secondary, success, indigo, warning, danger
-    validator: (v) => ['primary', 'secondary', 'success', 'indigo', 'warning', 'danger'].includes(v)
+    default: 'primary', // primary, secondary, success, indigo, warning, danger
+    validator: (v) =>
+      ['primary', 'secondary', 'success', 'indigo', 'warning', 'danger'].includes(v),
   },
   showTextDuringLoad: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 })
 </script>
 
@@ -182,7 +180,9 @@ defineProps({
 }
 
 @keyframes loading-button-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

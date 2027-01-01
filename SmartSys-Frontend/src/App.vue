@@ -5,7 +5,11 @@
         <div>
           <component
             :is="Component"
-            :key="route.meta.workspaceTab && ['branch', 'contact'].includes(route.meta.workspaceTab) ? route.fullPath : undefined"
+            :key="
+              route.meta.workspaceTab && ['branch', 'contact'].includes(route.meta.workspaceTab)
+                ? route.fullPath
+                : undefined
+            "
           />
         </div>
       </transition>
@@ -17,7 +21,11 @@
       <div>
         <component
           :is="Component"
-          :key="route.meta.workspaceTab && ['branch', 'contact'].includes(route.meta.workspaceTab) ? route.fullPath : undefined"
+          :key="
+            route.meta.workspaceTab && ['branch', 'contact'].includes(route.meta.workspaceTab)
+              ? route.fullPath
+              : undefined
+          "
         />
       </div>
     </transition>
@@ -25,7 +33,7 @@
 
   <GlobalLoader />
   <GlobalToasts />
-  <AlertComponent 
+  <AlertComponent
     :isVisible="alertState.isVisible"
     :type="alertState.type"
     :title="alertState.title"

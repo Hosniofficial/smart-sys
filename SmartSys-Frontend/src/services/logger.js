@@ -3,11 +3,11 @@
  * Environment-aware logging for Vue.js application
  */
 
-import { getLocalDateISO } from '@/utils/formatters/date';
+import { getLocalDateISO } from '@/utils/formatters/date'
 
 // Get environment variables
-const APP_ENV = import.meta.env.VITE_APP_ENV || 'production';
-const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL || (APP_ENV === 'production' ? 'error' : 'debug');
+const APP_ENV = import.meta.env.VITE_APP_ENV || 'production'
+const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL || (APP_ENV === 'production' ? 'error' : 'debug')
 
 // Log levels with priority
 const levels = {
@@ -15,69 +15,69 @@ const levels = {
   info: 1,
   warning: 2,
   error: 3,
-  critical: 4
-};
+  critical: 4,
+}
 
 /**
  * Check if logging should be enabled for the given level
  */
 const shouldLog = (level) => {
   if (!levels[level] || !levels[LOG_LEVEL]) {
-    return false;
+    return false
   }
-  return levels[level] >= levels[LOG_LEVEL];
-};
+  return levels[level] >= levels[LOG_LEVEL]
+}
 
 /**
  * Core logging function
  */
 const log = (level, message, data = {}) => {
   if (!shouldLog(level)) {
-    return;
+    return
   }
 
-  const prefix = `[${level.toUpperCase()}]`;
+  const prefix = `[${level.toUpperCase()}]`
 
   switch (level) {
     case 'debug':
-      console.log(prefix, message, data);
-      break;
+      console.log(prefix, message, data)
+      break
     case 'info':
-      console.info(prefix, message, data);
-      break;
+      console.info(prefix, message, data)
+      break
     case 'warning':
-      console.warn(prefix, message, data);
-      break;
+      console.warn(prefix, message, data)
+      break
     case 'error':
     case 'critical':
-      console.error(prefix, message, data);
-      break;
+      console.error(prefix, message, data)
+      break
     default:
-      console.log(prefix, message, data);
+      console.log(prefix, message, data)
   }
 
   // Also log to localStorage for debugging in development
   if (APP_ENV !== 'production') {
     try {
-      const logs = JSON.parse(localStorage.getItem('debug_logs') || '[]');
+      const logs = JSON.parse(localStorage.getItem('debug_logs') || '[]')
       logs.push({
         timestamp: Date.now(),
         level,
         message,
-        data
-      });
-      
+        data,
+      })
+
       // Keep only last 100 logs
       if (logs.length > 100) {
-        logs.shift();
+        logs.shift()
       }
-      
-      localStorage.setItem('debug_logs', JSON.stringify(logs));
+
+      localStorage.setItem('debug_logs', JSON.stringify(logs))
     } catch (e) {
       // Ignore localStorage errors
     }
   }
-};
+}
 
 /**
  * Logger service object
@@ -95,8 +95,8 @@ const logger = {
     logger.info(`Auth: ${action}`, {
       action,
       userId,
-      ...data
-    });
+      ...data,
+    })
   },
 
   api: (method, endpoint, status = null, data = {}) => {
@@ -104,16 +104,16 @@ const logger = {
       method,
       endpoint,
       status,
-      ...data
-    });
+      ...data,
+    })
   },
 
   ui: (component, action, data = {}) => {
     logger.debug(`UI: ${component} ${action}`, {
       component,
       action,
-      ...data
-    });
+      ...data,
+    })
   },
 
   performance: (operation, duration, data = {}) => {
@@ -121,35 +121,35 @@ const logger = {
       logger.debug(`Performance: ${operation}`, {
         operation,
         duration,
-        ...data
-      });
+        ...data,
+      })
     }
   },
 
   business: (event, data = {}) => {
-    logger.info(`Business: ${event}`, data);
+    logger.info(`Business: ${event}`, data)
   },
 
   // Utility methods
   group: (label, callback) => {
     if (shouldLog('debug')) {
-      console.group(label);
-      callback();
-      console.groupEnd();
+      console.group(label)
+      callback()
+      console.groupEnd()
     }
   },
 
   // `_label` remains optional for compatibility with existing callers.
   table: (data, _label = 'Table') => {
     if (shouldLog('debug')) {
-      console.table(data);
+      console.table(data)
     }
   },
 
   // Clear localStorage logs
   clearLogs: () => {
     try {
-      localStorage.removeItem('debug_logs');
+      localStorage.removeItem('debug_logs')
     } catch (e) {
       // Ignore errors
     }
@@ -158,24 +158,24 @@ const logger = {
   // Get localStorage logs
   getLogs: () => {
     try {
-      return JSON.parse(localStorage.getItem('debug_logs') || '[]');
+      return JSON.parse(localStorage.getItem('debug_logs') || '[]')
     } catch (e) {
-      return [];
+      return []
     }
   },
 
   // Export logs for debugging
   exportLogs: () => {
-    const logs = logger.getLogs();
-    const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `debug-logs-${getLocalDateISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-};
+    const logs = logger.getLogs()
+    const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `debug-logs-${getLocalDateISO()}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  },
+}
 
 // Global error handler
 window.addEventListener('error', (event) => {
@@ -184,16 +184,16 @@ window.addEventListener('error', (event) => {
     filename: event.filename,
     lineno: event.lineno,
     colno: event.colno,
-    error: event.error?.stack
-  });
-});
+    error: event.error?.stack,
+  })
+})
 
 // Unhandled promise rejection handler
 window.addEventListener('unhandledrejection', (event) => {
   logger.critical('Unhandled Promise Rejection', {
     reason: event.reason,
-    promise: event.promise
-  });
-});
+    promise: event.promise,
+  })
+})
 
-export default logger;
+export default logger

@@ -1,227 +1,237 @@
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import productsService from '@/services/products';
-import inventoryService from '@/services/inventory';
-import { useUiStore } from '@/stores/ui/uiStore';
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import productsService from '@/services/products'
+import inventoryService from '@/services/inventory'
+import { useUiStore } from '@/stores/ui/uiStore'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useProductStore = defineStore('product', () => {
-
   // Cache TTL
   const TTL = {
-    products:      5  * 60 * 1000, // 5 دقائق
-    productSearch: 2  * 60 * 1000, // 2 دقيقة
-    inventory:     1  * 60 * 1000, // دقيقة واحدة
-    batches:       1  * 60 * 1000, // دقيقة واحدة
-    glStatus:      10 * 60 * 1000, // 10 دقائق
-  };
+    products: 5 * 60 * 1000, // 5 دقائق
+    productSearch: 2 * 60 * 1000, // 2 دقيقة
+    inventory: 1 * 60 * 1000, // دقيقة واحدة
+    batches: 1 * 60 * 1000, // دقيقة واحدة
+    glStatus: 10 * 60 * 1000, // 10 دقائق
+  }
 
-  const products          = ref({});
-  const productsFetchedAt = ref({});
-  const productsInFlight  = ref({});
-  const productsTruncated = ref({});
-  const truncationWarningShown = ref({});
+  const products = ref({})
+  const productsFetchedAt = ref({})
+  const productsInFlight = ref({})
+  const productsTruncated = ref({})
+  const truncationWarningShown = ref({})
 
-  const searchCache          = ref({});
-  const searchCacheFetchedAt = ref({});
+  const searchCache = ref({})
+  const searchCacheFetchedAt = ref({})
 
-  const inventoryCache          = ref({});
-  const inventoryCacheFetchedAt = ref({});
+  const inventoryCache = ref({})
+  const inventoryCacheFetchedAt = ref({})
 
-  const batchesCache          = ref({});
-  const batchesCacheFetchedAt = ref({});
+  const batchesCache = ref({})
+  const batchesCacheFetchedAt = ref({})
 
-  const glStatusCache          = ref({});
-  const glStatusCacheFetchedAt = ref({});
+  const glStatusCache = ref({})
+  const glStatusCacheFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // fetchProducts
   const fetchProducts = async ({ branchId = null, force = false } = {}) => {
     try {
-      const cacheKey = branchId ? String(branchId) : 'all';
-      const cached   = products.value[cacheKey];
-      const cachedAt = productsFetchedAt.value[cacheKey];
+      const cacheKey = branchId ? String(branchId) : 'all'
+      const cached = products.value[cacheKey]
+      const cachedAt = productsFetchedAt.value[cacheKey]
 
-      if (!force && cached && isFresh(cachedAt, TTL.products) && Array.isArray(cached) && cached.length) {
+      if (
+        !force &&
+        cached &&
+        isFresh(cachedAt, TTL.products) &&
+        Array.isArray(cached) &&
+        cached.length
+      ) {
         return {
           status: 'success',
           data: cached,
           truncated: Boolean(productsTruncated.value[cacheKey]),
-          message: null
-        };
+          message: null,
+        }
       }
 
       if (!force && productsInFlight.value?.[cacheKey]) {
-        const result = await productsInFlight.value[cacheKey];
+        const result = await productsInFlight.value[cacheKey]
         return {
           status: 'success',
           data: result.products,
           truncated: result.truncated,
-          message: null
-        };
+          message: null,
+        }
       }
 
       const promise = (async () => {
         try {
-          const params = {};
-          if (branchId) params.branchId = String(branchId);
-          
-          const response    = await productsService.list(params);
-          const list        = response?.data?.data || [];
-          const newProducts = Array.isArray(list) ? list : (list?.items || []);
-          const responseTruncated = response?.headers?.get?.('x-result-truncated')
-            ?? response?.headers?.['x-result-truncated'];
-          const truncated = String(responseTruncated || '').toLowerCase() === 'true';
+          const params = {}
+          if (branchId) params.branchId = String(branchId)
 
-          products.value[cacheKey]          = newProducts;
-          productsFetchedAt.value[cacheKey] = nowMs();
-          productsTruncated.value[cacheKey] = truncated;
-          return { products: newProducts, truncated };
+          const response = await productsService.list(params)
+          const list = response?.data?.data || []
+          const newProducts = Array.isArray(list) ? list : list?.items || []
+          const responseTruncated =
+            response?.headers?.get?.('x-result-truncated') ??
+            response?.headers?.['x-result-truncated']
+          const truncated = String(responseTruncated || '').toLowerCase() === 'true'
+
+          products.value[cacheKey] = newProducts
+          productsFetchedAt.value[cacheKey] = nowMs()
+          productsTruncated.value[cacheKey] = truncated
+          return { products: newProducts, truncated }
         } finally {
-          if (productsInFlight.value?.[cacheKey])
-            delete productsInFlight.value[cacheKey];
+          if (productsInFlight.value?.[cacheKey]) delete productsInFlight.value[cacheKey]
         }
-      })();
+      })()
 
-      if (!productsInFlight.value) productsInFlight.value = {};
-      productsInFlight.value[cacheKey] = promise;
-      const result = await promise;
+      if (!productsInFlight.value) productsInFlight.value = {}
+      productsInFlight.value[cacheKey] = promise
+      const result = await promise
       if (result.truncated && !truncationWarningShown.value[cacheKey]) {
-        truncationWarningShown.value[cacheKey] = true;
+        truncationWarningShown.value[cacheKey] = true
         useUiStore().addToast(
           'قائمة المنتجات كبيرة وتم تحميل جزء منها فقط؛ قد لا تظهر كل الأصناف في هذه الشاشة. استخدم البحث المخصص إن توفر.',
           'warning',
-          6000
-        );
+          6000,
+        )
       }
-      
+
       return {
         status: 'success',
         data: result.products,
         truncated: result.truncated,
-        message: null
-      };
+        message: null,
+      }
     } catch (error) {
-      console.error('fetchProducts failed:', error);
+      console.error('fetchProducts failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // searchProducts
-  const searchProducts = async ({ query, branchId, categoryId, limit = 50, force = false } = {}) => {
+  const searchProducts = async ({
+    query,
+    branchId,
+    categoryId,
+    limit = 50,
+    force = false,
+  } = {}) => {
     try {
       if (!query || query.trim().length < 2) {
         return {
           status: 'success',
           data: [],
-          message: null
-        };
+          message: null,
+        }
       }
 
-      const q        = query.trim();
-      const cacheKey = `${q}_${branchId || 'all'}_${categoryId || 'all'}_${limit}`;
-      const cached   = searchCache.value[cacheKey];
-      const cachedAt = searchCacheFetchedAt.value[cacheKey];
+      const q = query.trim()
+      const cacheKey = `${q}_${branchId || 'all'}_${categoryId || 'all'}_${limit}`
+      const cached = searchCache.value[cacheKey]
+      const cachedAt = searchCacheFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.productSearch)) {
         return {
           status: 'success',
           data: cached,
-          message: null
-        };
+          message: null,
+        }
       }
 
-      const params = { q, limit: String(limit) };
-      if (branchId)   params.branchId    = String(branchId);
-      if (categoryId) params.categoryId  = String(categoryId);
+      const params = { q, limit: String(limit) }
+      if (branchId) params.branchId = String(branchId)
+      if (categoryId) params.categoryId = String(categoryId)
 
-      const response = await productsService.search(params);
-      const results  = response?.data?.data || [];
-      const list     = Array.isArray(results) ? results : (results?.items || []);
+      const response = await productsService.search(params)
+      const results = response?.data?.data || []
+      const list = Array.isArray(results) ? results : results?.items || []
 
-      searchCache.value[cacheKey]          = list;
-      searchCacheFetchedAt.value[cacheKey] = nowMs();
-      
+      searchCache.value[cacheKey] = list
+      searchCacheFetchedAt.value[cacheKey] = nowMs()
+
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: list,
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('searchProducts failed:', error);
+      console.error('searchProducts failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // fetchInventoryStock
   const fetchInventoryStock = async ({ productId, branchId, force = false } = {}) => {
-    if (!productId || !branchId) throw new Error('Product ID and Branch ID are required');
+    if (!productId || !branchId) throw new Error('Product ID and Branch ID are required')
 
-    const cacheKey = `${productId}_${branchId}`;
-    const cached   = inventoryCache.value[cacheKey];
-    const cachedAt = inventoryCacheFetchedAt.value[cacheKey];
+    const cacheKey = `${productId}_${branchId}`
+    const cached = inventoryCache.value[cacheKey]
+    const cachedAt = inventoryCacheFetchedAt.value[cacheKey]
 
-    if (!force && cached && isFresh(cachedAt, TTL.inventory)) return cached;
+    if (!force && cached && isFresh(cachedAt, TTL.inventory)) return cached
 
-    const response     = await inventoryService.getProductStock(productId, branchId);
-    const data         = response?.data?.data || [];
+    const response = await inventoryService.getProductStock(productId, branchId)
+    const data = response?.data?.data || []
     const inventoryItem = Array.isArray(data)
-      ? data.find(item => String(item.id) === String(productId))
-      : data;
+      ? data.find((item) => String(item.id) === String(productId))
+      : data
 
-    inventoryCache.value[cacheKey]          = inventoryItem || null;
-    inventoryCacheFetchedAt.value[cacheKey] = nowMs();
-    return inventoryItem;
-  };
+    inventoryCache.value[cacheKey] = inventoryItem || null
+    inventoryCacheFetchedAt.value[cacheKey] = nowMs()
+    return inventoryItem
+  }
 
   // fetchProductBatches
   const fetchProductBatches = async ({ productId, branchId, force = false } = {}) => {
-    if (!productId || !branchId) throw new Error('Product ID and Branch ID are required');
+    if (!productId || !branchId) throw new Error('Product ID and Branch ID are required')
 
-    const cacheKey = `${productId}_${branchId}`;
-    const cached   = batchesCache.value[cacheKey];
-    const cachedAt = batchesCacheFetchedAt.value[cacheKey];
+    const cacheKey = `${productId}_${branchId}`
+    const cached = batchesCache.value[cacheKey]
+    const cachedAt = batchesCacheFetchedAt.value[cacheKey]
 
-    if (!force && cached && isFresh(cachedAt, TTL.batches)) return cached;
+    if (!force && cached && isFresh(cachedAt, TTL.batches)) return cached
 
-    const response = await inventoryService.getProductBatches(productId, branchId);
-    const data     = response?.data?.data || {};
-    const batches  = { batches: data.batches || [], serials: data.serials || [] };
+    const response = await inventoryService.getProductBatches(productId, branchId)
+    const data = response?.data?.data || {}
+    const batches = { batches: data.batches || [], serials: data.serials || [] }
 
-    batchesCache.value[cacheKey]          = batches;
-    batchesCacheFetchedAt.value[cacheKey] = nowMs();
-    return batches;
-  };
+    batchesCache.value[cacheKey] = batches
+    batchesCacheFetchedAt.value[cacheKey] = nowMs()
+    return batches
+  }
 
   // fetchGLStatus
   const fetchGLStatus = async ({ branchId, force = false } = {}) => {
-    if (!branchId) throw new Error('Branch ID is required');
+    if (!branchId) throw new Error('Branch ID is required')
 
-    const cacheKey = String(branchId);
-    const cached   = glStatusCache.value[cacheKey];
-    const cachedAt = glStatusCacheFetchedAt.value[cacheKey];
+    const cacheKey = String(branchId)
+    const cached = glStatusCache.value[cacheKey]
+    const cachedAt = glStatusCacheFetchedAt.value[cacheKey]
 
-    if (!force && cached && isFresh(cachedAt, TTL.glStatus)) return cached;
+    if (!force && cached && isFresh(cachedAt, TTL.glStatus)) return cached
 
-    const response   = await productsService.getBranchStatus(branchId);
-    const data       = response?.data?.data || {};
-    const glProducts = data.products || [];
+    const response = await productsService.getBranchStatus(branchId)
+    const data = response?.data?.data || {}
+    const glProducts = data.products || []
 
-    glStatusCache.value[cacheKey]          = glProducts;
-    glStatusCacheFetchedAt.value[cacheKey] = nowMs();
-    return glProducts;
-  };
+    glStatusCache.value[cacheKey] = glProducts
+    glStatusCacheFetchedAt.value[cacheKey] = nowMs()
+    return glProducts
+  }
 
   // activateProductInBranch
   /**
@@ -234,36 +244,36 @@ export const useProductStore = defineStore('product', () => {
    */
   const activateProductInBranch = async (productId, branchId) => {
     try {
-      if (!productId || !branchId) throw new Error('Product ID and Branch ID are required');
+      if (!productId || !branchId) throw new Error('Product ID and Branch ID are required')
 
-      const response = await productsService.activateInBranch(productId, branchId);
+      const response = await productsService.activateInBranch(productId, branchId)
 
-    // امسح GL status cache للفرع + products cache (+ all branches cache)
-      const bid = String(branchId);
-      delete glStatusCache.value[bid];
-      delete glStatusCacheFetchedAt.value[bid];
-      delete products.value[bid];
-      delete productsFetchedAt.value[bid];
+      // امسح GL status cache للفرع + products cache (+ all branches cache)
+      const bid = String(branchId)
+      delete glStatusCache.value[bid]
+      delete glStatusCacheFetchedAt.value[bid]
+      delete products.value[bid]
+      delete productsFetchedAt.value[bid]
       // امسح 'all' cache حتى تُحدَّث الكميات عند تبديل الفرع
-      delete products.value['all'];
-      delete productsFetchedAt.value['all'];
+      delete products.value['all']
+      delete productsFetchedAt.value['all']
 
-      const apiStatus = response?.data?.status;
+      const apiStatus = response?.data?.status
 
       return {
-        status: (apiStatus === 'success' || apiStatus === 'ACTIVE_IN_BRANCH') ? 'success' : 'error',
+        status: apiStatus === 'success' || apiStatus === 'ACTIVE_IN_BRANCH' ? 'success' : 'error',
         data: response?.data ?? {},
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('activateProductInBranch failed:', error);
+      console.error('activateProductInBranch failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // postOpeningBalance
   /**
@@ -274,67 +284,67 @@ export const useProductStore = defineStore('product', () => {
    */
   const postOpeningBalance = async (payload) => {
     try {
-      const response = await productsService.postOpeningBalance(payload);
+      const response = await productsService.postOpeningBalance(payload)
 
       // ✅ استخدام invalidateCacheForBranch للتوحيد
       if (payload?.branchId) {
-        invalidateCacheForBranch(payload.branchId);
+        invalidateCacheForBranch(payload.branchId)
       }
 
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: response?.data ?? {},
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('postOpeningBalance failed:', error);
+      console.error('postOpeningBalance failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   const fetchActiveOpeningBalances = async (branchId) => {
     try {
-      if (!branchId) throw new Error('Branch ID is required');
-      const response = await productsService.listOpeningBalances(branchId);
-      const data = response?.data?.data || {};
+      if (!branchId) throw new Error('Branch ID is required')
+      const response = await productsService.listOpeningBalances(branchId)
+      const data = response?.data?.data || {}
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: data.openingBalances || [],
         message: response?.data?.message,
-      };
+      }
     } catch (error) {
-      console.error('fetchActiveOpeningBalances failed:', error);
+      console.error('fetchActiveOpeningBalances failed:', error)
       return {
         status: 'error',
         data: [],
         message: error.response?.data?.message || error.message,
-      };
+      }
     }
-  };
+  }
 
   const reverseOpeningBalance = async ({ productId, branchId } = {}) => {
     try {
-      if (!productId || !branchId) throw new Error('Product ID and branch ID are required');
-      const response = await productsService.reverseOpeningBalance(productId, branchId);
-      invalidateCacheForBranch(branchId);
+      if (!productId || !branchId) throw new Error('Product ID and branch ID are required')
+      const response = await productsService.reverseOpeningBalance(productId, branchId)
+      invalidateCacheForBranch(branchId)
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: response?.data?.data || {},
         message: response?.data?.message,
-      };
+      }
     } catch (error) {
-      console.error('reverseOpeningBalance failed:', error);
+      console.error('reverseOpeningBalance failed:', error)
       return {
         status: 'error',
         data: null,
         message: error.response?.data?.message || error.message,
-      };
+      }
     }
-  };
+  }
 
   // deleteProduct
   /**
@@ -344,73 +354,77 @@ export const useProductStore = defineStore('product', () => {
    */
   const deleteProduct = async (id) => {
     try {
-      if (!id) throw new Error('Product ID is required');
+      if (!id) throw new Error('Product ID is required')
 
-      const response = await productsService.delete(id);
+      const response = await productsService.delete(id)
 
-    // امسح المنتج من كل branch cache
-      Object.keys(products.value).forEach(branchKey => {
-        const list = products.value[branchKey];
+      // امسح المنتج من كل branch cache
+      Object.keys(products.value).forEach((branchKey) => {
+        const list = products.value[branchKey]
         if (Array.isArray(list)) {
-          products.value[branchKey] = list.filter(p => String(p.id) !== String(id));
+          products.value[branchKey] = list.filter((p) => String(p.id) !== String(id))
         }
-      });
+      })
 
-    // امسح inventory + batches cache للمنتج ده في كل الفروع
-      const productStr = String(id);
-      [inventoryCache, batchesCache].forEach(cache => {
+      // امسح inventory + batches cache للمنتج ده في كل الفروع
+      const productStr = String(id)
+      ;[inventoryCache, batchesCache].forEach((cache) => {
         Object.keys(cache.value)
-          .filter(k => k.startsWith(`${productStr}_`))
-          .forEach(k => { delete cache.value[k]; });
-      });
-      [inventoryCacheFetchedAt, batchesCacheFetchedAt].forEach(cache => {
+          .filter((k) => k.startsWith(`${productStr}_`))
+          .forEach((k) => {
+            delete cache.value[k]
+          })
+      })
+      ;[inventoryCacheFetchedAt, batchesCacheFetchedAt].forEach((cache) => {
         Object.keys(cache.value)
-          .filter(k => k.startsWith(`${productStr}_`))
-          .forEach(k => { delete cache.value[k]; });
-      });
+          .filter((k) => k.startsWith(`${productStr}_`))
+          .forEach((k) => {
+            delete cache.value[k]
+          })
+      })
 
-      clearSearchCache();
+      clearSearchCache()
 
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: response?.data ?? {},
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('deleteProduct failed:', error);
+      console.error('deleteProduct failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // createProduct
   const createProduct = async (payload) => {
     try {
-      const response = await productsService.create(payload);
-      
-      const newProduct = response?.data?.data;
+      const response = await productsService.create(payload)
+
+      const newProduct = response?.data?.data
       if (newProduct) {
         // Clear all branch caches to force refresh
-        clear();
+        clear()
       }
-      
+
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: newProduct,
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('createProduct failed:', error);
+      console.error('createProduct failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // getProductDetail
   /**
@@ -420,81 +434,80 @@ export const useProductStore = defineStore('product', () => {
    */
   const getProductDetail = async (productId, branchId = null) => {
     try {
-      if (!productId) throw new Error('Product ID is required');
+      if (!productId) throw new Error('Product ID is required')
 
-      const response = await productsService.get(productId, branchId);
-      const data = response?.data?.data;
+      const response = await productsService.get(productId, branchId)
+      const data = response?.data?.data
 
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
         data: data,
-        message: response?.data?.message
-      };
+        message: response?.data?.message,
+      }
     } catch (error) {
-      console.error('getProductDetail failed:', error);
+      console.error('getProductDetail failed:', error)
       return {
         status: 'error',
         data: null,
-        message: error.response?.data?.message || error.message
-      };
+        message: error.response?.data?.message || error.message,
+      }
     }
-  };
+  }
 
   // Computed Getters
   const getProductById = (id) =>
     computed(() => {
       for (const list of Object.values(products.value)) {
-        if (!Array.isArray(list)) continue;
-        const found = list.find(p => String(p.id) === String(id));
-        if (found) return found;
+        if (!Array.isArray(list)) continue
+        const found = list.find((p) => String(p.id) === String(id))
+        if (found) return found
       }
-      return null;
-    });
+      return null
+    })
 
-  const getProductsByBranch = (branchId) =>
-    computed(() => products.value[String(branchId)] || []);
+  const getProductsByBranch = (branchId) => computed(() => products.value[String(branchId)] || [])
 
   const getProductGLStatus = (productId, branchId) =>
     computed(() => {
-      const branchStatus = glStatusCache.value[String(branchId)] || [];
-      return branchStatus.find(p => String(p.productId) === String(productId));
-    });
+      const branchStatus = glStatusCache.value[String(branchId)] || []
+      return branchStatus.find((p) => String(p.productId) === String(productId))
+    })
 
   // Cache Clearers
   const clear = () => {
-    products.value          = {};
-    productsFetchedAt.value = {};
-    productsInFlight.value  = {};
-    productsTruncated.value = {};
-    truncationWarningShown.value = {};
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-    inventoryCache.value          = {};
-    inventoryCacheFetchedAt.value = {};
-    batchesCache.value          = {};
-    batchesCacheFetchedAt.value = {};
-    glStatusCache.value          = {};
-    glStatusCacheFetchedAt.value = {};
-  };
+    products.value = {}
+    productsFetchedAt.value = {}
+    productsInFlight.value = {}
+    productsTruncated.value = {}
+    truncationWarningShown.value = {}
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+    inventoryCache.value = {}
+    inventoryCacheFetchedAt.value = {}
+    batchesCache.value = {}
+    batchesCacheFetchedAt.value = {}
+    glStatusCache.value = {}
+    glStatusCacheFetchedAt.value = {}
+  }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('smartsys:auth-context-changed', clear);
+    window.addEventListener('smartsys:auth-context-changed', clear)
   }
 
   const clearSearchCache = () => {
-    searchCache.value          = {};
-    searchCacheFetchedAt.value = {};
-  };
+    searchCache.value = {}
+    searchCacheFetchedAt.value = {}
+  }
 
   const clearInventoryCache = () => {
-    inventoryCache.value          = {};
-    inventoryCacheFetchedAt.value = {};
-  };
+    inventoryCache.value = {}
+    inventoryCacheFetchedAt.value = {}
+  }
 
   const clearBatchesCache = () => {
-    batchesCache.value          = {};
-    batchesCacheFetchedAt.value = {};
-  };
+    batchesCache.value = {}
+    batchesCacheFetchedAt.value = {}
+  }
 
   // invalidateCacheForBranch
   /**
@@ -503,50 +516,50 @@ export const useProductStore = defineStore('product', () => {
    * حتى تُحدّث الكميات تلقائياً في الجدول عند إعادة البحث
    */
   const invalidateCacheForBranch = (branchId) => {
-    if (!branchId) return;
+    if (!branchId) return
 
-    const bid = String(branchId);
+    const bid = String(branchId)
 
     // امسح products list للفرع الخاص
-    delete products.value[bid];
-    delete productsFetchedAt.value[bid];
-    delete productsTruncated.value[bid];
-    delete truncationWarningShown.value[bid];
+    delete products.value[bid]
+    delete productsFetchedAt.value[bid]
+    delete productsTruncated.value[bid]
+    delete truncationWarningShown.value[bid]
 
     // امسح 'all' branches cache
-    delete products.value['all'];
-    delete productsFetchedAt.value['all'];
-    delete productsTruncated.value['all'];
-    delete truncationWarningShown.value['all'];
+    delete products.value['all']
+    delete productsFetchedAt.value['all']
+    delete productsTruncated.value['all']
+    delete truncationWarningShown.value['all']
 
     // امسح search cache (جميع searches متعلقة بالفرع ده)
-    Object.keys(searchCache.value).forEach(key => {
+    Object.keys(searchCache.value).forEach((key) => {
       if (key.includes(`_${bid}`) || key.includes('_all')) {
-        delete searchCache.value[key];
-        delete searchCacheFetchedAt.value[key];
+        delete searchCache.value[key]
+        delete searchCacheFetchedAt.value[key]
       }
-    });
+    })
 
     // امسح inventory cache للفرع ده
-    Object.keys(inventoryCache.value).forEach(key => {
+    Object.keys(inventoryCache.value).forEach((key) => {
       if (key.endsWith(`_${bid}`)) {
-        delete inventoryCache.value[key];
-        delete inventoryCacheFetchedAt.value[key];
+        delete inventoryCache.value[key]
+        delete inventoryCacheFetchedAt.value[key]
       }
-    });
+    })
 
     // امسح batches cache للفرع ده
-    Object.keys(batchesCache.value).forEach(key => {
+    Object.keys(batchesCache.value).forEach((key) => {
       if (key.endsWith(`_${bid}`)) {
-        delete batchesCache.value[key];
-        delete batchesCacheFetchedAt.value[key];
+        delete batchesCache.value[key]
+        delete batchesCacheFetchedAt.value[key]
       }
-    });
+    })
 
     // امسح GL status cache للفرع ده
-    delete glStatusCache.value[bid];
-    delete glStatusCacheFetchedAt.value[bid];
-  };
+    delete glStatusCache.value[bid]
+    delete glStatusCacheFetchedAt.value[bid]
+  }
 
   // Return
   return {
@@ -578,7 +591,7 @@ export const useProductStore = defineStore('product', () => {
     clearSearchCache,
     clearInventoryCache,
     clearBatchesCache,
-    invalidateCacheForBranch,  // ← مسح cache لفرع عند تغيير الكميات
-    invalidateCache: clear,    // ← alias لـ clear للتوافق مع الاستخدامات الموجودة في الكود
-  };
-});
+    invalidateCacheForBranch, // ← مسح cache لفرع عند تغيير الكميات
+    invalidateCache: clear, // ← alias لـ clear للتوافق مع الاستخدامات الموجودة في الكود
+  }
+})

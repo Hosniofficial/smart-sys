@@ -1,26 +1,24 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import statementsService from '@/services/statements';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import statementsService from '@/services/statements'
 
-const nowMs = () => Date.now();
+const nowMs = () => Date.now()
 
 export const useStatementStore = defineStore('statement', () => {
-
   // Cache TTL
   const TTL = {
     statements: 5 * 60 * 1000, // 5 دقائق
-  };
+  }
 
-  const customerStatements          = ref({});
-  const customerStatementsMeta      = ref({});
-  const customerStatementsFetchedAt = ref({});
+  const customerStatements = ref({})
+  const customerStatementsMeta = ref({})
+  const customerStatementsFetchedAt = ref({})
 
-  const supplierStatements          = ref({});
-  const supplierStatementsMeta      = ref({});
-  const supplierStatementsFetchedAt = ref({});
+  const supplierStatements = ref({})
+  const supplierStatementsMeta = ref({})
+  const supplierStatementsFetchedAt = ref({})
 
-  const isFresh = (fetchedAt, ttl) =>
-    !!fetchedAt && (nowMs() - fetchedAt) < ttl;
+  const isFresh = (fetchedAt, ttl) => !!fetchedAt && nowMs() - fetchedAt < ttl
 
   // fetchCustomerStatement
   /**
@@ -34,48 +32,48 @@ export const useStatementStore = defineStore('statement', () => {
       if (!customerId) {
         return {
           status: 'error',
-          data:   null,
-          message: 'Customer ID is required'
-        };
+          data: null,
+          message: 'Customer ID is required',
+        }
       }
 
-      const cacheKey = `${customerId}_${JSON.stringify(params)}`;
-      const cached   = customerStatements.value[cacheKey];
-      const cachedAt = customerStatementsFetchedAt.value[cacheKey];
+      const cacheKey = `${customerId}_${JSON.stringify(params)}`
+      const cached = customerStatements.value[cacheKey]
+      const cachedAt = customerStatementsFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.statements)) {
         return {
           status: 'success',
-          data:   cached,
-          meta:   customerStatementsMeta.value[cacheKey] || {},
-          message: null
-        };
+          data: cached,
+          meta: customerStatementsMeta.value[cacheKey] || {},
+          message: null,
+        }
       }
 
-      const response  = await statementsService.getCustomerStatement(customerId, params);
-      const statement = response?.data?.data || null;
-      const meta = response?.data?.meta || {};
+      const response = await statementsService.getCustomerStatement(customerId, params)
+      const statement = response?.data?.data || null
+      const meta = response?.data?.meta || {}
 
-      customerStatements.value[cacheKey]          = statement;
-      customerStatementsMeta.value[cacheKey]      = meta;
-      customerStatementsFetchedAt.value[cacheKey] = nowMs();
+      customerStatements.value[cacheKey] = statement
+      customerStatementsMeta.value[cacheKey] = meta
+      customerStatementsFetchedAt.value[cacheKey] = nowMs()
 
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
-        data:   statement,
+        data: statement,
         meta,
-        message: response?.data?.message || null
-      };
+        message: response?.data?.message || null,
+      }
     } catch (err) {
-      console.error('fetchCustomerStatement failed:', err);
+      console.error('fetchCustomerStatement failed:', err)
       return {
         status: 'error',
-        data:   null,
-        meta:   {},
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        meta: {},
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // fetchSupplierStatement
   /**
@@ -89,70 +87,70 @@ export const useStatementStore = defineStore('statement', () => {
       if (!supplierId) {
         return {
           status: 'error',
-          data:   null,
-          message: 'Supplier ID is required'
-        };
+          data: null,
+          message: 'Supplier ID is required',
+        }
       }
 
-      const cacheKey = `${supplierId}_${JSON.stringify(params)}`;
-      const cached   = supplierStatements.value[cacheKey];
-      const cachedAt = supplierStatementsFetchedAt.value[cacheKey];
+      const cacheKey = `${supplierId}_${JSON.stringify(params)}`
+      const cached = supplierStatements.value[cacheKey]
+      const cachedAt = supplierStatementsFetchedAt.value[cacheKey]
 
       if (!force && cached && isFresh(cachedAt, TTL.statements)) {
         return {
           status: 'success',
-          data:   cached,
-          meta:   supplierStatementsMeta.value[cacheKey] || {},
-          message: null
-        };
+          data: cached,
+          meta: supplierStatementsMeta.value[cacheKey] || {},
+          message: null,
+        }
       }
 
-      const response  = await statementsService.getSupplierStatement(supplierId, params);
-      const statement = response?.data?.data || null;
-      const meta = response?.data?.meta || {};
+      const response = await statementsService.getSupplierStatement(supplierId, params)
+      const statement = response?.data?.data || null
+      const meta = response?.data?.meta || {}
 
-      supplierStatements.value[cacheKey]          = statement;
-      supplierStatementsMeta.value[cacheKey]      = meta;
-      supplierStatementsFetchedAt.value[cacheKey] = nowMs();
+      supplierStatements.value[cacheKey] = statement
+      supplierStatementsMeta.value[cacheKey] = meta
+      supplierStatementsFetchedAt.value[cacheKey] = nowMs()
 
       return {
         status: response?.data?.status === 'success' ? 'success' : 'error',
-        data:   statement,
+        data: statement,
         meta,
-        message: response?.data?.message || null
-      };
+        message: response?.data?.message || null,
+      }
     } catch (err) {
-      console.error('fetchSupplierStatement failed:', err);
+      console.error('fetchSupplierStatement failed:', err)
       return {
         status: 'error',
-        data:   null,
-        meta:   {},
-        message: err.response?.data?.message || err.message
-      };
+        data: null,
+        meta: {},
+        message: err.response?.data?.message || err.message,
+      }
     }
-  };
+  }
 
   // Cache Clearers
   const clear = () => {
-    customerStatements.value          = {};
-    customerStatementsMeta.value      = {};
-    customerStatementsFetchedAt.value = {};
-    supplierStatements.value          = {};
-    supplierStatementsMeta.value      = {};
-    supplierStatementsFetchedAt.value = {};
-  };
+    customerStatements.value = {}
+    customerStatementsMeta.value = {}
+    customerStatementsFetchedAt.value = {}
+    supplierStatements.value = {}
+    supplierStatementsMeta.value = {}
+    supplierStatementsFetchedAt.value = {}
+  }
 
   const clearCustomerCache = () => {
-    customerStatements.value          = {};
-    customerStatementsMeta.value      = {};
-    customerStatementsFetchedAt.value = {};
-  };
+    customerStatements.value = {}
+    customerStatementsMeta.value = {}
+    customerStatementsFetchedAt.value = {}
+  }
 
   const clearSupplierCache = () => {
-    supplierStatements.value          = {};
-    supplierStatementsMeta.value      = {};
-    supplierStatementsFetchedAt.value = {};
-  };
+    supplierStatements.value = {}
+    supplierStatementsMeta.value = {}
+    supplierStatementsFetchedAt.value = {}
+  }
 
   // Return
   return {
@@ -168,5 +166,5 @@ export const useStatementStore = defineStore('statement', () => {
     clear,
     clearCustomerCache,
     clearSupplierCache,
-  };
-});
+  }
+})
