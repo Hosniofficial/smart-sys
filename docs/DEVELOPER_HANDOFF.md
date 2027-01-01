@@ -78,6 +78,7 @@
 
 - أُزيل تكرار `SmartSys-Frontend/favicons` لأن النسخة التي تستخدمها Vite هي `SmartSys-Frontend/public/favicons`، مع الإبقاء على ملف manifest الخاص بـ SmartSys.
 - أُزيلت `favicon-2.ico` لأنها مكررة وغير مرجعية في `index.html` أو ملف manifest.
+- أُزيلت أيضًا `public/vite.svg` و`src/assets/vue.svg` لأنهما أصول افتراضية غير مرجعية.
 - نُظفت المسافات الزائدة ونهايات الأسطر في الملفات النصية المتأثرة فقط؛ لم تُجرَ تغييرات دلالية في الكود.
 - نجح `npm run build` و`npm run format:check` محليًا؛ سيعيد CI التحقق على PR قبل الدمج.
 
